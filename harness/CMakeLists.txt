@@ -5,7 +5,7 @@
 # ParseBudget_test.cpp). A project of its own, configured with wasi-sdk's toolchain file; the core's
 # sources are the very ones the native build compiles, unchanged.
 #
-#   cmake -S extensions/orchestrator/harness -B out/orchestrator-harness -G Ninja \
+#   cmake -S harness -B out/orchestrator-harness -G Ninja \
 #       -DCMAKE_BUILD_TYPE=MinSizeRel \
 #       -DWASI_SDK_PREFIX=$WASI_SDK_PREFIX \
 #       -DCMAKE_TOOLCHAIN_FILE=$WASI_SDK_PREFIX/share/cmake/wasi-sdk-p1.cmake \

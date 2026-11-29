@@ -3,7 +3,7 @@
 #
 # A stand-in for `contour` (see ./gh): `contour agent setup --dry-run --json` answers that the agents' status
 # hooks are installed, as recorded in core/testdata/contour/.
-testdata="$(dirname "$0")/../../core/testdata"
+testdata="$(dirname "$0")/../../src/norca/core/testdata"
 case "$1 $2" in
     "agent setup") exec cat "$testdata/contour/setup-hooks-present.json" ;;
     *) echo "contour stub: not a declared command: $*" >&2; exit 2 ;;

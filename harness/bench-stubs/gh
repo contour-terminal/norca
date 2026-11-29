@@ -4,7 +4,7 @@
 # A stand-in for `gh`, for runs of the orchestrator's module that must not reach GitHub (bench-headless with
 # `daemon-extension`): put this directory first on PATH. It answers the declared commands' argv words with the
 # recorded fixtures of core/testdata/github/, the pull request list already in its `--jq` projection.
-testdata="$(dirname "$0")/../../core/testdata"
+testdata="$(dirname "$0")/../../src/norca/core/testdata"
 case "$1 $2" in
     "auth status") exit 0 ;;
     "repo view") exec cat "$testdata/github/default-branch.json" ;;

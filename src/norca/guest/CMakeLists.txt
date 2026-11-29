@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # The orchestrator's WebAssembly module: a wasm32-wasip1 reactor of the daemon world
-# (`terminal-extensions:daemon`, wit/daemon/ in Contour's tree). A project of its own, like harness/, configured
-# with a WASI C++ toolchain; Contour builds it with contour_add_wasm_cxx_guest() (cmake/ContourWasiCxx.cmake)
-# when CONTOUR_EXTENSIONS_ORCHESTRATOR_GUEST is on. The core, the dashboard and the driver are the very sources the native
+# (`terminal-extensions:daemon`, wit/daemon/). A project of its own, like harness/, configured with a WASI C++
+# toolchain; the root project builds it with orchestrator_add_wasm_cxx_guest() (cmake/NorcaWasiGuest.cmake) when
+# ORCHESTRATOR_GUEST is on. The core, the dashboard and the driver are the very sources the native
 # build compiles and tests; only WitHost.cpp, WitEntropy.cpp and Exports.cpp, the adapter to the generated bindings
 # and to WASI, are WebAssembly-only.
 #
@@ -28,11 +28,11 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_compile_options(-Os -flto)
 add_link_options(-flto)
 
-# glaze, core-cpp and libunicode, as the core's own build takes them: Contour hands over the sources it carries.
-include(${CMAKE_CURRENT_SOURCE_DIR}/../cmake/Dependencies.cmake)
+# glaze, core-cpp and libunicode, as the core's own build takes them: the host build hands over the sources it fetched.
+include(${CMAKE_CURRENT_SOURCE_DIR}/../../../cmake/Dependencies.cmake)
 
 # The core, the dashboard and the driver, from the project's own CMakeLists; only what the module links is built.
-add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/.. orchestrator EXCLUDE_FROM_ALL)
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../../.. orchestrator EXCLUDE_FROM_ALL)
 
 add_executable(orchestrator
     Exports.cpp

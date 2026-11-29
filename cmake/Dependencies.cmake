@@ -1,12 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 #
-# The project takes its dependencies from the tree it is built in. Inside Contour every target named here
-# already exists -- Catch2 and glaze from Contour's third-party setup, core::* from its vendored core-cpp --
-# and nothing is fetched; a distribution build must never reach the network. Only a standalone checkout (this
-# directory as the top-level project) fetches what is missing, pinned to the versions Contour carries:
-# Catch2, glaze and libunicode as in cmake/ContourThirdParties.cmake, core-cpp as in vendor/core-cpp/MANIFEST.
-# A WebAssembly guest's sub-build is such a top-level project too, and is handed the sources Contour carries
-# (cmake/ContourWasiCxx.cmake) through FETCHCONTENT_SOURCE_DIR_<NAME>, so it fetches nothing either.
+# The project fetches what it builds with, pinned: Catch2, glaze, libunicode and core-cpp. A WebAssembly guest's
+# sub-build is a top-level project too, and is handed the sources the host build fetched
+# (cmake/NorcaWasiGuest.cmake) through FETCHCONTENT_SOURCE_DIR_<NAME>, so it fetches nothing.
+# A target the including project defines already is used as it is, and not fetched.
 #
 # Each dependency lands with the first code that uses it.
 
@@ -15,15 +12,12 @@ include(FetchContent)
 set(ORCHESTRATOR_CATCH2_VERSION "3.4.0")
 set(ORCHESTRATOR_GLAZE_VERSION "9.0.0")
 set(ORCHESTRATOR_GLAZE_SHA256 "dd7b033c5bf6e4308615bb7834c541291d5b20f64121d9a68222a39414635517")
-set(ORCHESTRATOR_CORE_CPP_COMMIT "190a83f295bb12ed24ae6a3874276ff291f2b065") # core-cpp v0.21.0
+set(ORCHESTRATOR_CORE_CPP_COMMIT "cd1ea902a44be89194bcbba4894336d64332ff02") # core-cpp v0.24.0
 set(ORCHESTRATOR_LIBUNICODE_VERSION "0.9.5")
 
-# Fetches a missing dependency in a standalone build, and refuses to inside a host tree that lacks it.
+# Fetches a dependency unless the including project defines its target already.
 macro(orchestrator_require target name)
     if(NOT TARGET ${target})
-        if(NOT PROJECT_IS_TOP_LEVEL)
-            message(FATAL_ERROR "orchestrator: the host tree defines no ${target}; it is not fetched here.")
-        endif()
         message(STATUS "orchestrator: fetching ${name}")
         FetchContent_Declare(${name} ${ARGN})
         FetchContent_MakeAvailable(${name})
@@ -44,14 +38,9 @@ function(orchestrator_define_glaze)
     endif()
 endfunction()
 
-# glaze, the core's JSON reader. A system package's include directories, which Contour hands a WebAssembly
-# guest's sub-build as ORCHESTRATOR_GLAZE_INCLUDE_DIR (cmake/ContourWasiCxx.cmake), are taken as they are.
-# Otherwise its sources are fetched, or taken from FETCHCONTENT_SOURCE_DIR_GLAZE; its own CMakeLists is never run
-# (glaze 9 requires CMake 3.31, newer than this project does): SOURCE_SUBDIR names a directory without one, so
-# MakeAvailable only populates the sources.
-if(NOT TARGET glaze::glaze AND ORCHESTRATOR_GLAZE_INCLUDE_DIR)
-    orchestrator_define_glaze(${ORCHESTRATOR_GLAZE_INCLUDE_DIR})
-endif()
+# glaze, the core's JSON reader. Its sources are fetched, or taken from FETCHCONTENT_SOURCE_DIR_GLAZE; its own
+# CMakeLists is never run (glaze 9 requires CMake 3.31, newer than this project does): SOURCE_SUBDIR names a
+# directory without one, so MakeAvailable only populates the sources.
 orchestrator_require(glaze::glaze glaze
     URL "https://github.com/stephenberry/glaze/archive/refs/tags/v${ORCHESTRATOR_GLAZE_VERSION}.tar.gz"
     URL_HASH SHA256=${ORCHESTRATOR_GLAZE_SHA256}
@@ -82,7 +71,7 @@ foreach(_target IN LISTS _orchestrator_core_cpp_targets)
     endif()
 endforeach()
 
-if(_orchestrator_core_cpp_missing AND PROJECT_IS_TOP_LEVEL)
+if(_orchestrator_core_cpp_missing)
     # libunicode, which core::tui_core links, comes first, so that core-cpp takes it from here and fetches
     # nothing itself. Just the library: no tests, tools or examples. A WebAssembly guest's sub-build is handed
     # its source tree (FETCHCONTENT_SOURCE_DIR_LIBUNICODE) with the tables a native build generated, since the
