@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 #include <norca/core/Stats.hpp>
 
+#include <glaze/glaze.hpp>
+
 #include <string_view>
 #include <utility>
 
-#include <glaze/glaze.hpp>
 #include <norca/core/Json.hpp>
 #include <norca/core/Sanitize.hpp>
 

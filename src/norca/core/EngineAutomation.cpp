@@ -2,6 +2,8 @@
 //
 // The engine's automation: the switch, the rules' memory, the planner's run at every step's end, and what an
 // automatic dispatch's answer does to its rule.
+#include <glaze/glaze.hpp>
+
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
@@ -14,7 +16,6 @@
 #include <utility>
 #include <vector>
 
-#include <glaze/glaze.hpp>
 #include <norca/core/Automation.hpp>
 #include <norca/core/Engine.hpp>
 #include <norca/core/Json.hpp>

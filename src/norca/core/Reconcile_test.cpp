@@ -544,8 +544,7 @@ TEST_CASE("Reconcile.tabOpenedDuringListing", "[norca][reconcile]")
     // The listing is asked for at 100; the tab opens and the run starts at 120; the listing, answered at 130,
     // cannot show the tab. Only the next listing may end the run.
     auto run = makeRun(std::string(RunIdText), Preparing { .step = PrepareStep::OpenPane }, std::nullopt);
-    std::ignore = norca::advance(
-        run, norca::PaneOpened { .pane = AlivePane, .monoMs = 120 }, context(120));
+    std::ignore = norca::advance(run, norca::PaneOpened { .pane = AlivePane, .monoMs = 120 }, context(120));
     REQUIRE(std::holds_alternative<norca::Running>(run.state));
     auto const runs = std::vector { run };
     CHECK(norca::reconcile(runs, {}, 100, Tagged).empty());
@@ -938,8 +937,8 @@ TEST_CASE("reconcile: a Windows listing matches its runs", "[norca][reconcile]")
     constexpr auto Root = R"(C:\Users\u\wt)"sv;
     constexpr auto Pr = "C:/Users/u/wt/contour/pr-1-20261113-150847"sv;
     constexpr auto Issue = "C:/Users/u/wt/contour/issue-2-20261113-150847"sv;
-    auto const entries = norca::worktreeEntries(
-        readFixture(FixtureRoot::Testdata, "git/worktree-list-windows.porcelain-z"));
+    auto const entries =
+        norca::worktreeEntries(readFixture(FixtureRoot::Testdata, "git/worktree-list-windows.porcelain-z"));
     REQUIRE(entries
             == std::vector {
                 checkout("C:/Users/u/src/contour", "master"),

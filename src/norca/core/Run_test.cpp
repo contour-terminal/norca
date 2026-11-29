@@ -1419,8 +1419,7 @@ TEST_CASE("a run that never reported is its own ended value", "[norca][run]")
           == "persist, run git-head-reachable");
     CHECK(describe(norca::advance(run, CommandOk { "c\trefs/heads/agent/x\n" }, context))
           == "persist, run git-operation-state");
-    CHECK(describe(norca::advance(run, CommandOk { CleanLongStatus }, context))
-          == "persist, run git-status");
+    CHECK(describe(norca::advance(run, CommandOk { CleanLongStatus }, context)) == "persist, run git-status");
     CHECK(describe(norca::advance(run, CommandOk { "" }, context))
           == "persist, run git-worktree-remove path");
     CHECK(describe(norca::advance(run, CommandOk { "" }, context)) == "persist");
@@ -1442,8 +1441,7 @@ TEST_CASE("a worktree gone after its own removal was asked for is removed, not g
     REQUIRE(stored.has_value());
     run = *stored;
     CHECK(describe(norca::advance(run, Lost {}, context)) == "persist, read-git-file");
-    CHECK(describe(norca::advance(run, gitFileError(FileReadError::DirectoryMissing), context))
-          == "persist");
+    CHECK(describe(norca::advance(run, gitFileError(FileReadError::DirectoryMissing), context)) == "persist");
     CHECK(describe(run.state) == "Finished(ended-by-you, removed, new)");
 
     // Without the removal asked for, the same read means someone else removed it.
@@ -1528,8 +1526,7 @@ TEST_CASE("a tab whose opening failed is gone before the worktree is touched", "
         auto run = makeRun(Item::Issue, Preparing { PrepareStep::OpenPane });
         CHECK(describe(norca::advance(run, row.input, context)) == "persist, close-pane");
         // No git file read, no command: only the tab being gone moves it on.
-        CHECK(
-            describe(norca::advance(run, GitFileRead { .content = IntactGitFile }, context)).empty());
+        CHECK(describe(norca::advance(run, GitFileRead { .content = IntactGitFile }, context)).empty());
         CHECK(describe(norca::advance(run, CommandOk {}, context)).empty());
         CHECK(describe(norca::advance(run, PaneGone {}, context)) == "persist, read-git-file");
         CHECK(describe(run.state) == "Ending(verify, preparation-failed)");
@@ -1810,9 +1807,8 @@ TEST_CASE("the values each command is passed", "[norca][run]")
         CAPTURE(row.name);
         auto run = makeRun(row.item, row.state);
         // The fetch is started by beginRun(); every other command by advance().
-        auto const effects = row.command == "git-fetch"
-                                 ? beginEffects(run)
-                                 : norca::advance(run, row.input, knownContext());
+        auto const effects =
+            row.command == "git-fetch" ? beginEffects(run) : norca::advance(run, row.input, knownContext());
         REQUIRE(effects.size() == 2);
         auto const* const declared = std::get_if<RunDeclared>(&effects[1]);
         REQUIRE(declared != nullptr);
@@ -1832,8 +1828,7 @@ TEST_CASE("a value its kind refuses is never passed", "[norca][run]")
     {
         auto run = makeRun(Item::Pr, Preparing { PrepareStep::Fetch });
         run.remote = "--upload-pack=evil";
-        CHECK(norca::beginRun(run, context)
-              == std::unexpected { norca::BeginError::NotStorable });
+        CHECK(norca::beginRun(run, context) == std::unexpected { norca::BeginError::NotStorable });
         CHECK(describe(run.state) == "Preparing(fetch)");
     }
     SECTION("a worktree that is no path is kept instead of removed")
@@ -1865,8 +1860,7 @@ TEST_CASE("a value its kind refuses is never passed", "[norca][run]")
     SECTION("beginRun leaves a started run alone")
     {
         auto run = makeRun(Item::Pr, Running {});
-        CHECK(norca::beginRun(run, context)
-              == std::unexpected { norca::BeginError::NotPreparing });
+        CHECK(norca::beginRun(run, context) == std::unexpected { norca::BeginError::NotPreparing });
         CHECK(describe(run.state) == "Running");
     }
 }
@@ -2078,11 +2072,10 @@ TEST_CASE("gitFileIsIntact: a Windows worktree's .git names its main checkout wi
               == (row.intact == Expect::Yes));
     }
     // Read by the POSIX rule, git's spelling does not name the host's.
-    CHECK_FALSE(
-        norca::gitFileIsIntact("gitdir: C:/Users/u/src/contour/.git/worktrees/pr-1-20261113-150847\n",
-                                      Main,
-                                      Worktree,
-                                      PathStyle::Posix));
+    CHECK_FALSE(norca::gitFileIsIntact("gitdir: C:/Users/u/src/contour/.git/worktrees/pr-1-20261113-150847\n",
+                                       Main,
+                                       Worktree,
+                                       PathStyle::Posix));
 }
 
 TEST_CASE("commonDirIsMain", "[norca][run]")
@@ -2146,8 +2139,7 @@ TEST_CASE("commonDirIsMain: git's Windows spelling", "[norca][run]")
     for (auto const& row: Rows)
     {
         CAPTURE(row.name);
-        CHECK(norca::commonDirIsMain(row.output, Main, PathStyle::Windows)
-              == (row.main == Expect::Yes));
+        CHECK(norca::commonDirIsMain(row.output, Main, PathStyle::Windows) == (row.main == Expect::Yes));
     }
     // Read by the POSIX rule, git's spelling does not name the host's.
     CHECK_FALSE(norca::commonDirIsMain("C:/Users/u/src/contour/.git\n", Main, PathStyle::Posix));
@@ -2324,8 +2316,7 @@ TEST_CASE("runFromJson reads what toJson writes", "[norca][run]")
             }
 }
 
-TEST_CASE("a run stored before asking was told apart reads its blocked agent as waiting",
-          "[norca][run]")
+TEST_CASE("a run stored before asking was told apart reads its blocked agent as waiting", "[norca][run]")
 {
     auto run = makeRun(Item::Pr, Blocked {});
     run.lastStatus = AgentStatus::Waiting;
@@ -2556,8 +2547,7 @@ TEST_CASE("isStorable refuses what could outgrow the store", "[norca][run]")
         Row { .name = "a carriage return in the prompt", .change = [](Run& run) { run.prompt += "\r"; } },
         Row { .name = "a prompt beyond Text",
               .change = [](Run& run) { run.prompt.resize(norca::MaxTextBytes + 1, 'x'); } },
-        Row { .name = "a long url",
-              .change = [](Run& run) { run.url.resize(norca::MaxUrlBytes + 1, 'u'); } },
+        Row { .name = "a long url", .change = [](Run& run) { run.url.resize(norca::MaxUrlBytes + 1, 'u'); } },
         Row { .name = "a quote in the url", .change = [](Run& run) { run.url += "\""; } },
         Row { .name = "a control character in a path", .change = [](Run& run) { run.worktree += "\x01"; } },
         Row { .name = "a tab that is no name", .change = [](Run& run) { run.pane = "pane 7"; } },
@@ -2576,8 +2566,7 @@ TEST_CASE("isStorable refuses what could outgrow the store", "[norca][run]")
                       run.state =
                           Finished { .ended = Ended::Completed,
                                      .fate = Fate::Kept,
-                                     .entries =
-                                         std::vector<std::string>(norca::MaxStatusEntries + 2, "e"),
+                                     .entries = std::vector<std::string>(norca::MaxStatusEntries + 2, "e"),
                                      .seen = Seen::New,
                                      .endedWallMs = 0 };
                   } },
@@ -2598,9 +2587,8 @@ TEST_CASE("isStorable refuses what could outgrow the store", "[norca][run]")
 TEST_CASE("a tab id that is no name fails the opening", "[norca][run]")
 {
     auto run = makeRun(Item::Pr, Preparing { PrepareStep::OpenPane });
-    CHECK(
-        describe(norca::advance(run, PaneOpened { .pane = "pane 7\x1b", .monoMs = 1 }, knownContext()))
-        == "persist, close-pane");
+    CHECK(describe(norca::advance(run, PaneOpened { .pane = "pane 7\x1b", .monoMs = 1 }, knownContext()))
+          == "persist, close-pane");
     CHECK_FALSE(run.pane.has_value());
     CHECK(describe(run.failure) == "open-pane: the tab's id is not a name");
 }
@@ -2609,8 +2597,7 @@ TEST_CASE("preparation runs what the provider row of the run's forge names", "[n
 {
     /// A forge no provider row stands for: every forge has a row now, so a stored value past the last one,
     /// as a newer version might have written it.
-    constexpr auto UnlistedForge =
-        static_cast<norca::Forge>(std::to_underlying(norca::Forge::GitLab) + 1);
+    constexpr auto UnlistedForge = static_cast<norca::Forge>(std::to_underlying(norca::Forge::GitLab) + 1);
     /// Where the run starts from.
     enum class From : uint8_t
     {
@@ -2776,8 +2763,7 @@ TEST_CASE("a run's times are read from its history", "[norca][run]")
     CHECK(timesOf(history) == RunTimes { .wallMs = 12'000, .waitingMs = 6'000 });
 }
 
-TEST_CASE("a topic run round-trips its slug and its text, and nothing else has a topic",
-          "[norca][run]")
+TEST_CASE("a topic run round-trips its slug and its text, and nothing else has a topic", "[norca][run]")
 {
     auto run = makeRun(Item::Issue, Running {});
     run.item = norca::TopicRef { .slug = "fix-the-ci-flake" };
@@ -2918,9 +2904,8 @@ TEST_CASE("a Copilot run's tab takes its model, prompt and set, and nothing of C
     CHECK(norca::agentPaneTemplateOf(run) == norca::AgentPlainPaneTemplate);
     run.envSet.clear();
     CHECK_FALSE(norca::envSetArgumentOf(run).has_value());
-    CHECK(std::ranges::none_of(norca::agentPaneArguments(run), [](norca::Argument const& a) {
-        return a.name == norca::EnvSetArgument;
-    }));
+    CHECK(std::ranges::none_of(norca::agentPaneArguments(run),
+                               [](norca::Argument const& a) { return a.name == norca::EnvSetArgument; }));
 }
 
 TEST_CASE("a closed run is its own ended value, spelled closed", "[norca][run][workers]")
@@ -2936,8 +2921,7 @@ TEST_CASE("a closed run is its own ended value, spelled closed", "[norca][run][w
     CHECK(read->state == run.state);
 }
 
-TEST_CASE("a Copilot run whose tab closed ends closed, whatever it last reported",
-          "[norca][run][workers]")
+TEST_CASE("a Copilot run whose tab closed ends closed, whatever it last reported", "[norca][run][workers]")
 {
     for (auto const lastStatus: { std::optional<AgentStatus> {}, std::optional { AgentStatus::Working } })
     {
@@ -2968,8 +2952,7 @@ TEST_CASE("the steps that fetch or add a worktree write the repository's shared 
     CHECK(sharedRefsOf(PrepareStep::OpenPane) == SharedRefs::Untouched);
 }
 
-TEST_CASE("run origin round-trips, and a run stored before origins reads as the user's",
-          "[norca][run]")
+TEST_CASE("run origin round-trips, and a run stored before origins reads as the user's", "[norca][run]")
 {
     auto run = makeRun(Item::Pr, Running {});
     auto const user = norca::toJson(run);

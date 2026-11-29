@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 #include <norca/core/Config.hpp>
 
+#include <glaze/glaze.hpp>
+
 #include <algorithm>
 #include <array>
 #include <chrono>
@@ -20,7 +22,6 @@
 #include <variant>
 #include <vector>
 
-#include <glaze/glaze.hpp>
 #include <norca/core/ArgumentKinds.hpp>
 #include <norca/core/ConfigJson.hpp>
 #include <norca/core/DashboardKeys.hpp>

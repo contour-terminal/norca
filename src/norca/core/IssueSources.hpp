@@ -42,7 +42,7 @@ struct IssueSourceRow
     std::string_view configKey;   ///< The configuration key that holds the query, such as `jql`.
     std::string_view progressKey; ///< The configuration key that holds its in-progress query:
                                   ///< `in_progress_jql` for Jira; empty for the forge.
-    SiteUse site; ///< Whether the configuration names its site.
+    SiteUse site;                 ///< Whether the configuration names its site.
     std::string_view
         authCheck; ///< The command that succeeds only when its CLI is logged in; empty: the forge's.
     Verification verification; ///< Only a Recorded source is accepted by the configuration.

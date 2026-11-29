@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 #include <norca/core/Run.hpp>
 
+#include <glaze/glaze.hpp>
+
 #include <algorithm>
 #include <array>
 #include <concepts>
@@ -18,7 +20,6 @@
 #include <variant>
 #include <vector>
 
-#include <glaze/glaze.hpp>
 #include <norca/core/Agents.hpp>
 #include <norca/core/ArgumentKinds.hpp>
 #include <norca/core/Commands.hpp>

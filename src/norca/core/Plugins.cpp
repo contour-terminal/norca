@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 #include <norca/core/Plugins.hpp>
 
+#include <glaze/glaze.hpp>
+
 #include <algorithm>
 #include <optional>
 #include <ranges>
@@ -8,7 +10,6 @@
 #include <string_view>
 #include <vector>
 
-#include <glaze/glaze.hpp>
 #include <norca/core/Json.hpp>
 #include <norca/core/PluginsJson.hpp>
 

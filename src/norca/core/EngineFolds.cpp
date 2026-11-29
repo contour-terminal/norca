@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+#include <glaze/glaze.hpp>
+
 #include <algorithm>
 #include <array>
 #include <cstddef>
@@ -10,7 +12,6 @@
 #include <utility>
 #include <vector>
 
-#include <glaze/glaze.hpp>
 #include <norca/core/Engine.hpp>
 #include <norca/core/Json.hpp>
 

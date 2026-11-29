@@ -213,8 +213,8 @@ struct CorpusRow
 /// @return Its rows, in order.
 [[nodiscard]] std::vector<CorpusRow> windowsCorpus(std::string_view file)
 {
-    auto const text = norca::readFixture(norca::FixtureRoot::Contract,
-                                                "windows-paths/" + std::string { file });
+    auto const text =
+        norca::readFixture(norca::FixtureRoot::Contract, "windows-paths/" + std::string { file });
     auto rows = std::vector<CorpusRow> {};
     for (auto const& range: std::views::split(text, '\n'))
     {

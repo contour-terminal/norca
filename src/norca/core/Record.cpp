@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 #include <norca/core/Record.hpp>
 
+#include <glaze/glaze.hpp>
+
 #include <format>
 #include <optional>
 #include <utility>
 #include <variant>
 #include <vector>
 
-#include <glaze/glaze.hpp>
 #include <norca/core/ArgumentKinds.hpp>
 #include <norca/core/Overloaded.hpp>
 

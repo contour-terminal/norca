@@ -407,8 +407,7 @@ TEST_CASE("b is offered on a finished run only while its worktree is there", "[n
                                 UiAction { ShowBoardAction { .run = std::string { KeptId } } }));
 }
 
-TEST_CASE("a kept run's board is read once and says plainly when there is none",
-          "[norca][view][board]")
+TEST_CASE("a kept run's board is read once and says plainly when there is none", "[norca][view][board]")
 {
     auto fixture = DashboardFixture { keptBoardWorld(), Medium };
     openBoard(fixture, KeptId, std::unexpected { FileReadError::NotRegular });

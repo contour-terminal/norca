@@ -550,10 +550,10 @@ void Engine::refreshOrphans()
     {
         auto found = repo.worktrees.empty() || !_config ? std::vector<WorktreeEntry> {}
                                                         : norca::orphans(_runs,
-                                                                                _config->worktreeRoot(),
-                                                                                repo.worktrees,
-                                                                                repo.worktreesListedMonoMs,
-                                                                                _config->pathStyle());
+                                                                         _config->worktreeRoot(),
+                                                                         repo.worktrees,
+                                                                         repo.worktreesListedMonoMs,
+                                                                         _config->pathStyle());
         // The dashboard lists them: a change is drawn.
         if (found != repo.orphans)
         {

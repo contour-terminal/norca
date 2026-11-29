@@ -238,8 +238,7 @@ TEST_CASE("a run outside the configuration the user ended shows its progress", "
     CHECK(row->details.front().value == "outside the configuration");
 }
 
-TEST_CASE("a refused configuration labels no run outside, and the trust hint still shows",
-          "[norca][view]")
+TEST_CASE("a refused configuration labels no run outside, and the trust hint still shows", "[norca][view]")
 {
     auto unreported = storedRun(Running {}, RunningId, ChangeRequestRef { 2375 });
     unreported.lastStatus = std::nullopt;
@@ -302,8 +301,7 @@ namespace
 
 } // namespace
 
-TEST_CASE("a run names its worker beside its model when more than one worker is configured",
-          "[norca][view]")
+TEST_CASE("a run names its worker beside its model when more than one worker is configured", "[norca][view]")
 {
     auto withWork = storedRun(Running {}, RunningId, ChangeRequestRef { 2375 });
     withWork.worker = "work";
@@ -554,8 +552,7 @@ TEST_CASE("no orphan, no section", "[norca][view]")
     CHECK(std::ranges::none_of(rows, [](Row const& row) { return row.kind == RowKind::Orphan; }));
 }
 
-TEST_CASE("an orphan whose path holds a character that draws as nothing offers no command",
-          "[norca][view]")
+TEST_CASE("an orphan whose path holds a character that draws as nothing offers no command", "[norca][view]")
 {
     // `pr-4` and `pr-4` with a zero-width space look the same; the command would name the other one.
     auto const path = std::string { "/home/u/worktrees/contour/pr-4\u200B" };

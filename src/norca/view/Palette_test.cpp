@@ -154,8 +154,7 @@ TEST_CASE("running a command from the palette equals pressing its key", "[norca]
     }
 }
 
-TEST_CASE("the palette's keys: type, move, run; esc closes it and keeps the query",
-          "[norca][view][palette]")
+TEST_CASE("the palette's keys: type, move, run; esc closes it and keeps the query", "[norca][view][palette]")
 {
     auto const live = LiveRun {};
     auto interaction = Interaction {};
@@ -228,8 +227,7 @@ TEST_CASE("the timeline opens from the palette, and esc closes it", "[norca][vie
     CHECK_FALSE(fixture.screen().contains("Last 24 hours"));
 }
 
-TEST_CASE("in the palette every letter types into the query, the vim keys too",
-          "[norca][view][palette]")
+TEST_CASE("in the palette every letter types into the query, the vim keys too", "[norca][view][palette]")
 {
     auto const live = LiveRun {};
     auto interaction = Interaction { .palette = PaletteState {} };
@@ -314,8 +312,7 @@ TEST_CASE("one esc closes the palette from a typed query, keeping the query", "[
     CHECK(fixture.dashboard.interaction().paletteQuery == "re");
 }
 
-TEST_CASE("q closes the timeline opened from a typed filter, which keeps its text",
-          "[norca][view][palette]")
+TEST_CASE("q closes the timeline opened from a typed filter, which keeps its text", "[norca][view][palette]")
 {
     auto fixture = DashboardFixture { World {} };
     CHECK(fixture.dashboard.input("/ab").empty());

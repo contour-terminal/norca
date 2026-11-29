@@ -429,8 +429,7 @@ TEST_CASE("the dashboard shows no cursor, and rests it at the top-left", "[norca
 // }}}
 // {{{ the Fleet
 
-TEST_CASE("the Fleet lists the runs by what they need, the longest waiting first",
-          "[norca][view][fleet]")
+TEST_CASE("the Fleet lists the runs by what they need, the longest waiting first", "[norca][view][fleet]")
 {
     auto const engine = bootEngine(fleetWorld());
     auto const rows = buildRows(engine, StartMonoMs);
@@ -472,8 +471,7 @@ TEST_CASE("a run that never reported is starting, in Working", "[norca][view][fl
     CHECK(row->context == "waiting for the agent's first report");
 }
 
-TEST_CASE("Finished is folded to its newest five; enter on its heading shows all",
-          "[norca][view][fleet]")
+TEST_CASE("Finished is folded to its newest five; enter on its heading shows all", "[norca][view][fleet]")
 {
     auto world = World { .prs = { "github/prs-empty.json" } };
     for (auto const index: std::views::iota(0, 7))
@@ -995,8 +993,7 @@ TEST_CASE("a click on a link asks to open it", "[norca][view][mouse]")
     CHECK(open->url == "https://github.com/contour-terminal/contour/pull/2375");
 }
 
-TEST_CASE("a click on a palette entry runs it; one beside the palette closes it",
-          "[norca][view][mouse]")
+TEST_CASE("a click on a palette entry runs it; one beside the palette closes it", "[norca][view][mouse]")
 {
     auto fixture = Fixture { fleetWorld() };
     CHECK(fixture.dashboard.select(RunningId).empty());
@@ -1148,8 +1145,7 @@ constexpr auto FirstMr = "contour/!2375"sv;
 }
 } // namespace
 
-TEST_CASE("Work mouse: a right-click on a row opens its menu; Open MR opens it",
-          "[norca][view][mouse][work]")
+TEST_CASE("Work mouse: a right-click on a row opens its menu; Open MR opens it", "[norca][view][mouse][work]")
 {
     auto const fixture = workFixture();
     auto& dashboard = fixture->dashboard;
@@ -1256,10 +1252,11 @@ TEST_CASE("Work palette: fold the other groups", "[norca][view][work]")
     auto& dashboard = fixture->dashboard;
     REQUIRE(dashboard.interaction().work.selectedKey == FirstMr);
     CHECK(dashboard.input("other groups").empty());
-    CHECK(dashboard.input("\r")
-          == std::vector<UiAction> { SetFoldAction { .group = "work/ready", .choice = FoldChoice::Folded },
-                                     SetFoldAction { .group = "work/in-review", .choice = FoldChoice::Folded },
-                                     SetFoldAction { .group = "work/no-mr", .choice = FoldChoice::Folded } });
+    CHECK(
+        dashboard.input("\r")
+        == std::vector<UiAction> { SetFoldAction { .group = "work/ready", .choice = FoldChoice::Folded },
+                                   SetFoldAction { .group = "work/in-review", .choice = FoldChoice::Folded },
+                                   SetFoldAction { .group = "work/no-mr", .choice = FoldChoice::Folded } });
     CHECK_FALSE(dashboard.interaction().palette.has_value());
     // The selection stays where it was.
     CHECK(dashboard.interaction().work.selectedKey == FirstMr);
@@ -1315,8 +1312,7 @@ TEST_CASE("Work mouse: the wheel scrolls the list and keeps the selection until 
     CHECK(work.selected == 3);
 }
 
-TEST_CASE("Work mouse: the scrollbar jumps on a click and follows a drag",
-          "[norca][view][mouse][work]")
+TEST_CASE("Work mouse: the scrollbar jumps on a click and follows a drag", "[norca][view][mouse][work]")
 {
     auto world = workWorld();
     world.prs = { .text = manyPrs(60) };
@@ -1381,8 +1377,7 @@ TEST_CASE("Work mouse: double-click on the ticket key opens the ticket", "[norca
                                                      .label = "PRJ-1234" } });
 }
 
-TEST_CASE("Work mouse: a single click on an MR or ticket cell only selects",
-          "[norca][view][mouse][work]")
+TEST_CASE("Work mouse: a single click on an MR or ticket cell only selects", "[norca][view][mouse][work]")
 {
     auto const fixture = workFixture();
     auto& dashboard = fixture->dashboard;
@@ -1541,8 +1536,7 @@ void wheelOver(Dashboard& dashboard, std::span<core::tui::Point const> places)
 }
 } // namespace
 
-TEST_CASE("Work mouse: the wheel over the n box being typed in does nothing",
-          "[norca][view][mouse][start]")
+TEST_CASE("Work mouse: the wheel over the n box being typed in does nothing", "[norca][view][mouse][start]")
 {
     auto const fixture = workFixture(twoWorkersWorld());
     auto& dashboard = fixture->dashboard;
@@ -1625,8 +1619,7 @@ TEST_CASE("Row menu: a key with Alt closes it, as esc does", "[norca][view][work
     CHECK_FALSE(dashboard.interaction().startDialog.has_value());
 }
 
-TEST_CASE("Work mouse: a click on Agents/Work in the top bar switches views",
-          "[norca][view][mouse][work]")
+TEST_CASE("Work mouse: a click on Agents/Work in the top bar switches views", "[norca][view][mouse][work]")
 {
     auto fixture = Fixture { workWorld() };
     auto& dashboard = fixture.dashboard;
@@ -2310,8 +2303,7 @@ TEST_CASE("working rows turn a spinner on the redraws that happen anyway", "[nor
     CHECK(fixture.screen().contains("⠙ pr-2375"));
 }
 
-TEST_CASE("a run that enters Needs you is named on the action bar until selected",
-          "[norca][view][attention]")
+TEST_CASE("a run that enters Needs you is named on the action bar until selected", "[norca][view][attention]")
 {
     auto fixture = Fixture { twoWorking() };
     CHECK(fixture.dashboard.select(OtherId).empty());
@@ -2340,8 +2332,7 @@ TEST_CASE("a run that enters Needs you is named on the action bar until selected
     CHECK(!fixture.screen().contains("needs you · home"));
 }
 
-TEST_CASE("a run with news since the user looked carries a dot until selected",
-          "[norca][view][attention]")
+TEST_CASE("a run with news since the user looked carries a dot until selected", "[norca][view][attention]")
 {
     auto fixture = Fixture { twoWorking() };
     CHECK(fixture.dashboard.select(OtherId).empty());
@@ -2355,8 +2346,7 @@ TEST_CASE("a run with news since the user looked carries a dot until selected",
     CHECK(!fixture.screen().contains("pr-2375 · fix CI •"));
 }
 
-TEST_CASE("a Focus tab whose content grew while another was shown carries a dot",
-          "[norca][view][attention]")
+TEST_CASE("a Focus tab whose content grew while another was shown carries a dot", "[norca][view][attention]")
 {
     auto fixture = Fixture { twoWorking() };
     CHECK(fixture.dashboard.select(RunningId).empty());

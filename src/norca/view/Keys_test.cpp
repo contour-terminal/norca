@@ -219,8 +219,7 @@ TEST_CASE("ending a run asks once", "[norca][view][keys]")
     }
 }
 
-TEST_CASE("Enter and Tab give a live run's Focus the keys; Esc and Tab give them back",
-          "[norca][view][keys]")
+TEST_CASE("Enter and Tab give a live run's Focus the keys; Esc and Tab give them back", "[norca][view][keys]")
 {
     auto const live = LiveRun {};
     auto interaction = Interaction {};
@@ -234,8 +233,7 @@ TEST_CASE("Enter and Tab give a live run's Focus the keys; Esc and Tab give them
     CHECK(interaction.place == Place::Fleet);
 }
 
-TEST_CASE("in the message box no letter is a command: every printable key types",
-          "[norca][view][keys]")
+TEST_CASE("in the message box no letter is a command: every printable key types", "[norca][view][keys]")
 {
     auto const live = LiveRun {};
     auto interaction = Interaction { .place = Place::Focus };
@@ -452,8 +450,7 @@ TEST_CASE("o asks to open the run's link", "[norca][view][keys]")
               OpenUrlAction { .url = "https://github.com/contour-terminal/contour/pull/1", .label = "#1" } });
 }
 
-TEST_CASE("chipRepository: the chip's repository, empty for every one or one gone",
-          "[norca][view][work]")
+TEST_CASE("chipRepository: the chip's repository, empty for every one or one gone", "[norca][view][work]")
 {
     auto const repos = std::array { std::string { "contour" }, std::string { "other" } };
     auto const chipOn = [&](std::size_t chip) {
@@ -521,8 +518,7 @@ TEST_CASE("h and l turn the transcript's pages, as left and right do", "[norca][
     CHECK(interaction.follow == Follow::Live);
 }
 
-TEST_CASE("q closes the timeline, and does nothing in the Fleet with nothing open",
-          "[norca][view][keys]")
+TEST_CASE("q closes the timeline, and does nothing in the Fleet with nothing open", "[norca][view][keys]")
 {
     auto const context = KeyContext { .selectable = 3 };
     auto interaction = Interaction { .overlay = Overlay::Timeline };
@@ -534,8 +530,7 @@ TEST_CASE("q closes the timeline, and does nothing in the Fleet with nothing ope
     CHECK(interaction == before);
 }
 
-TEST_CASE("with keys.vim false, j does nothing in the Fleet and the arrows still move",
-          "[norca][view][keys]")
+TEST_CASE("with keys.vim false, j does nothing in the Fleet and the arrows still move", "[norca][view][keys]")
 {
     auto const engine = bootEngine(World { .keys = R"({ "vim": false })" });
     REQUIRE(engine.config() != nullptr);
@@ -564,8 +559,7 @@ TEST_CASE("a task keyed as a navigation key leaves the key to navigation", "[nor
     CHECK(interaction.selected == 2);
 }
 
-TEST_CASE("while a filter is typed, Ctrl+D moves nothing and the arrows still move",
-          "[norca][view][keys]")
+TEST_CASE("while a filter is typed, Ctrl+D moves nothing and the arrows still move", "[norca][view][keys]")
 {
     auto interaction = Interaction { .filtering = Filtering::Typing, .filter = "pr" };
     auto const context = KeyContext { .selectable = 20, .fleetRows = 10 };
@@ -634,8 +628,7 @@ TEST_CASE("the Fleet's filter: esc stops typing and keeps it, a second esc clear
     CHECK(interaction.filter.empty());
 }
 
-TEST_CASE("the filter takes the line-editing keys, and Alt leaves it as esc does",
-          "[norca][view][keys]")
+TEST_CASE("the filter takes the line-editing keys, and Alt leaves it as esc does", "[norca][view][keys]")
 {
     auto const context = KeyContext { .selectable = 3 };
     auto interaction = Interaction { .filtering = Filtering::Typing, .filter = "fix the flaky test" };
@@ -667,8 +660,7 @@ TEST_CASE("the message box types the vim letters, and esc returns to the Fleet w
     CHECK(interaction.drafts.at(std::string { RunId }) == "jkhlq");
 }
 
-TEST_CASE("with leave_field ^c, Ctrl+C leaves the message box; esc and Alt+j do not",
-          "[norca][view][keys]")
+TEST_CASE("with leave_field ^c, Ctrl+C leaves the message box; esc and Alt+j do not", "[norca][view][keys]")
 {
     auto const live = LiveRun { R"({ "leave_field": ["^c"] })" };
     REQUIRE(live.engine.config() != nullptr);

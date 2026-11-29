@@ -137,8 +137,7 @@ TEST_CASE("WorkItems: the covered projects come from listed keys and the JQL", "
     CHECK(jiraProjectsOf(repos, listed) == std::vector<std::string> { "ABC", "PRJ", "QQ", "XYZ" });
 }
 
-TEST_CASE("WorkItems: an MR's group is the first row of the spec's table that matches",
-          "[norca][work]")
+TEST_CASE("WorkItems: an MR's group is the first row of the spec's table that matches", "[norca][work]")
 {
     struct Row
     {
@@ -250,8 +249,7 @@ TEST_CASE("WorkItems: progress by category, by query, and forge issues always", 
     CHECK(progressOf(forgeOf(78).issue, std::span<std::string const> { keys }) == Progress::InProgress);
 }
 
-TEST_CASE("WorkItems: a forge issue is named by closesIssues and by #<n> in the title",
-          "[norca][work]")
+TEST_CASE("WorkItems: a forge issue is named by closesIssues and by #<n> in the title", "[norca][work]")
 {
     auto mr = mrOf(1, "fix #77 and #12, not x#5 nor #6a; again #77", CiState::Passing, ReviewState::None);
     mr.closesIssues = { 12, 40 };
@@ -353,8 +351,7 @@ TEST_CASE("WorkItems: a ticket listed by two repositories belongs to the first",
     }
 }
 
-TEST_CASE("WorkItems: a key the sources did not list is found among the looked-up tickets",
-          "[norca][work]")
+TEST_CASE("WorkItems: a key the sources did not list is found among the looked-up tickets", "[norca][work]")
 {
     auto const projects = std::vector<std::string> { "PRJ" };
     auto const mrs =
@@ -710,8 +707,7 @@ TEST_CASE("WorkItems: the suggested task follows the row's state", "[norca][work
     CHECK(suggestTask(noFixCi, failingItem).reason == "first task for a merge request");
 }
 
-TEST_CASE("WorkItems: the worker defaults to the task's, else the least busy",
-          "[norca][work][suggest]")
+TEST_CASE("WorkItems: the worker defaults to the task's, else the least busy", "[norca][work][suggest]")
 {
     auto const workers = std::string { R"( "workers": [ { "id": "a", "agent": "claude" },
   { "id": "b", "agent": "claude" }, { "id": "c", "agent": "claude" } ],)" };

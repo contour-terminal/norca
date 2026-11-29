@@ -231,8 +231,7 @@ TEST_CASE("Naming", "[norca][naming]")
         auto const item = norca::ItemRef { norca::ChangeRequestRef { .number = 2334 } };
         CHECK(norca::runId(item, Afternoon, 1)->text() == "pr-2334-20261113-150847");
         CHECK(norca::runId(item, Afternoon, 2)->text() == "pr-2334-20261113-150847-2");
-        auto const longest =
-            norca::ItemRef { norca::JiraRef { .key = "ABCDEFGHIJKLMNOPQRSTUVWXYZ-12345" } };
+        auto const longest = norca::ItemRef { norca::JiraRef { .key = "ABCDEFGHIJKLMNOPQRSTUVWXYZ-12345" } };
         auto const id = norca::runId(longest, Afternoon, 99);
         REQUIRE(id.has_value());
         CHECK(norca::argumentAccepts(norca::ArgumentKind::Name, id->text()));
@@ -271,11 +270,9 @@ TEST_CASE("Naming", "[norca][naming]")
             CHECK(runId->text().size()
                   == std::string_view { "issue-18446744073709551615-20261113-150847" }.size());
             CHECK(norca::argumentAccepts(norca::ArgumentKind::Name, runId->text()));
-            CHECK(norca::argumentAccepts(norca::ArgumentKind::Ref,
-                                                norca::branchName(*runId)));
-            CHECK(norca::argumentAccepts(
-                norca::ArgumentKind::Path,
-                norca::worktreePath("/w", "r", *runId, norca::PathStyle::Posix)));
+            CHECK(norca::argumentAccepts(norca::ArgumentKind::Ref, norca::branchName(*runId)));
+            CHECK(norca::argumentAccepts(norca::ArgumentKind::Path,
+                                         norca::worktreePath("/w", "r", *runId, norca::PathStyle::Posix)));
         }
     }
 }

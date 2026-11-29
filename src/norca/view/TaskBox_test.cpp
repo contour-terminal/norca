@@ -265,8 +265,7 @@ TEST_CASE("the n box: esc closes it; a paste is text", "[norca][view][taskbox]")
     CHECK_FALSE(fixture.dashboard.interaction().taskBox.has_value());
 }
 
-TEST_CASE("the n box: an incomplete setup asks for a second ⏎ of a later input",
-          "[norca][view][taskbox]")
+TEST_CASE("the n box: an incomplete setup asks for a second ⏎ of a later input", "[norca][view][taskbox]")
 {
     auto fixture = DashboardFixture { World { .hooks = "contour/setup-claude-absent.json" } };
     CHECK(fixture.dashboard.input("n").empty());
@@ -315,8 +314,7 @@ TEST_CASE("the n box: a busy worker gives way only to one the topic task's profi
     CHECK(dispatched.front().worker == "claude");
 }
 
-TEST_CASE("n box: opens typing; esc goes to the settings; a second esc closes",
-          "[norca][view][taskbox]")
+TEST_CASE("n box: opens typing; esc goes to the settings; a second esc closes", "[norca][view][taskbox]")
 {
     auto fixture = DashboardFixture { twoWorkers() };
     REQUIRE(fixture.engine.config() != nullptr);

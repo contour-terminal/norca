@@ -102,8 +102,7 @@ TEST_CASE("Bulk dialog: a group whose items all have runs does not open", "[norc
     CHECK_FALSE(openBulkDialog(engine, WorkGroup::NeedsYou, items).has_value());
 }
 
-TEST_CASE("Bulk dialog: the palette entry opens it on the selected line's group",
-          "[norca][view][bulk]")
+TEST_CASE("Bulk dialog: the palette entry opens it on the selected line's group", "[norca][view][bulk]")
 {
     auto fixture = DashboardFixture { workWorld() };
     CHECK(fixture.dashboard.input("w").empty());
@@ -116,8 +115,7 @@ TEST_CASE("Bulk dialog: the palette entry opens it on the selected line's group"
     CHECK(fixture.screen().contains("Run a task on Needs you"));
 }
 
-TEST_CASE("Bulk dialog: a choice the group no longer offers starts the suggested task",
-          "[norca][view][bulk]")
+TEST_CASE("Bulk dialog: a choice the group no longer offers starts the suggested task", "[norca][view][bulk]")
 {
     auto const engine = bootEngine(workWorld());
     auto interaction = Interaction {};

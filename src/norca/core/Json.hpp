@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 #pragma once
 
+#include <glaze/glaze.hpp>
+
 #include <cstddef>
 #include <expected>
 #include <string_view>
 #include <utility>
 #include <vector>
 
-#include <glaze/glaze.hpp>
 #include <norca/core/JsonPrefix.hpp>
 #include <norca/core/Model.hpp>
 

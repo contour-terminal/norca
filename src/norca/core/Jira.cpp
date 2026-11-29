@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 #include <norca/core/Jira.hpp>
 
+#include <glaze/glaze.hpp>
+
 #include <algorithm>
 #include <array>
 #include <cstddef>
@@ -11,7 +13,6 @@
 #include <string>
 #include <string_view>
 
-#include <glaze/glaze.hpp>
 #include <norca/core/JiraJson.hpp>
 #include <norca/core/Json.hpp>
 #include <norca/core/Model.hpp>

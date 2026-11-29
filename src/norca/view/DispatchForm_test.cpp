@@ -284,8 +284,7 @@ TEST_CASE("the form offers Enter only while Enter dispatches", "[norca][view][fo
     CHECK_FALSE(refused.screen().contains("enter start"));
 }
 
-TEST_CASE("n opens the box, and Enter dispatches what was typed as a topic",
-          "[norca][view][form][topic]")
+TEST_CASE("n opens the box, and Enter dispatches what was typed as a topic", "[norca][view][form][topic]")
 {
     auto fixture = DashboardFixture { World {} };
     CHECK(fixture.dashboard.input("n").empty());
@@ -369,8 +368,7 @@ constexpr auto TwoWorkersConfig = R"({ "worktree_root": "~/worktrees", "models":
       "worker": "b", "prompt": "/contour-workflows:writing-plans {topic}" } ] })"sv;
 } // namespace
 
-TEST_CASE("the forms open on the task's worker, else on the least busy one",
-          "[norca][view][form][workers]")
+TEST_CASE("the forms open on the task's worker, else on the least busy one", "[norca][view][form][workers]")
 {
     SECTION("the task's worker runs nothing")
     {
@@ -401,8 +399,7 @@ TEST_CASE("the forms open on the task's worker, else on the least busy one",
     }
 }
 
-TEST_CASE("the worker setting cycles the workers, and the action carries it",
-          "[norca][view][form][workers]")
+TEST_CASE("the worker setting cycles the workers, and the action carries it", "[norca][view][form][workers]")
 {
     auto const engine = bootEngine(World { .configJson = std::string { TwoWorkersConfig } });
     REQUIRE(engine.config() != nullptr);
@@ -441,8 +438,7 @@ constexpr auto SetupByWorkerConfig = R"({ "worktree_root": "~/worktrees", "model
       "worker": "pilot", "prompt": "fix the CI of {url}" } ] })"sv;
 } // namespace
 
-TEST_CASE("a dispatch warns only of the setup of the task's own worker",
-          "[norca][view][form][workers]")
+TEST_CASE("a dispatch warns only of the setup of the task's own worker", "[norca][view][form][workers]")
 {
     auto const engine =
         bootEngine(World { .configJson = std::string { SetupByWorkerConfig },

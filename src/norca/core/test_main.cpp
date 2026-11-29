@@ -25,10 +25,8 @@ namespace
 {
     switch (root)
     {
-        case norca::FixtureRoot::Contract:
-            return std::filesystem::path(NORCA_CONTRACT_DIR) / relativePath;
-        case norca::FixtureRoot::Testdata:
-            return std::filesystem::path(NORCA_TESTDATA_DIR) / relativePath;
+        case norca::FixtureRoot::Contract: return std::filesystem::path(NORCA_CONTRACT_DIR) / relativePath;
+        case norca::FixtureRoot::Testdata: return std::filesystem::path(NORCA_TESTDATA_DIR) / relativePath;
         case norca::FixtureRoot::Screens:
             return std::filesystem::path(NORCA_VIEW_TESTDATA_DIR) / relativePath;
     }

@@ -249,8 +249,7 @@ TEST_CASE("Work view: the filter, the repository chip and Esc", "[norca][view][w
     }
 }
 
-TEST_CASE("Work view: the selection stays in view while it moves and the list scrolls",
-          "[norca][view][work]")
+TEST_CASE("Work view: the selection stays in view while it moves and the list scrolls", "[norca][view][work]")
 {
     auto world = workWorld();
     world.prs = { .text = manyPrs(60) };
@@ -326,8 +325,7 @@ TEST_CASE("Work view: o opens the selected MR or ticket", "[norca][view][work]")
                                                      .label = "PRJ-1302" } });
 }
 
-TEST_CASE("Work view: the frame asks for any-motion reporting while it is shown",
-          "[norca][view][work]")
+TEST_CASE("Work view: the frame asks for any-motion reporting while it is shown", "[norca][view][work]")
 {
     auto fixture = DashboardFixture { workWorld(), Wide };
     CHECK_FALSE(fixture.dashboard.frame().contains(AnyMotionOn));
@@ -357,8 +355,7 @@ TEST_CASE("Work view: an age changes once the rest of its unit passed", "[norca]
     CHECK(untilAgeChanges(uint64_t { 2 } * 86'400'000) == 86'400'000);
 }
 
-TEST_CASE("Work view: the hidden Fleet and Focus ask for no wake and read nothing",
-          "[norca][view][work]")
+TEST_CASE("Work view: the hidden Fleet and Focus ask for no wake and read nothing", "[norca][view][work]")
 {
     auto fixture = DashboardFixture { workWorld(), Wide };
     static_cast<void>(fixture.screen());
@@ -393,8 +390,7 @@ TEST_CASE("Work view: the hidden Fleet and Focus ask for no wake and read nothin
     CHECK(fixture.dashboard.nextRepaintDue().has_value());
 }
 
-TEST_CASE("Work view: the configured folds, the user's choice, a fold stored before",
-          "[norca][view][work]")
+TEST_CASE("Work view: the configured folds, the user's choice, a fold stored before", "[norca][view][work]")
 {
     auto const configured = [](std::string_view work) {
         auto world = workWorld();
@@ -593,8 +589,7 @@ TEST_CASE("Work view: the automation chip shows the switch, and only with rules"
     CHECK(actions.front() == UiAction { SetAutomationAction { .to = AutomationSwitch::On } });
 }
 
-TEST_CASE("Work view: an item waiting for a free slot shows it is queued",
-          "[norca][view][work][automation]")
+TEST_CASE("Work view: an item waiting for a free slot shows it is queued", "[norca][view][work][automation]")
 {
     auto world = workWorld();
     world.automation = R"({ "enabled": true, "max_agents": 1,

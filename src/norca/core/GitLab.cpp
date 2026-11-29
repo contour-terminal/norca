@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 #include <norca/core/GitLab.hpp>
 
+#include <glaze/glaze.hpp>
+
 #include <algorithm>
 #include <array>
 #include <expected>
@@ -13,7 +15,6 @@
 #include <utility>
 #include <vector>
 
-#include <glaze/glaze.hpp>
 #include <norca/core/ArgumentKinds.hpp>
 #include <norca/core/GitLabJson.hpp>
 #include <norca/core/Json.hpp>

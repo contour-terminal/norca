@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+#include <glaze/glaze.hpp>
+
 #include <catch2/catch_test_macros.hpp>
 
 #include <algorithm>
@@ -16,7 +18,6 @@
 #include <variant>
 #include <vector>
 
-#include <glaze/glaze.hpp>
 #include <norca/core/Commands.hpp>
 #include <norca/core/Fixtures.hpp>
 #include <norca/core/GitHub.hpp>

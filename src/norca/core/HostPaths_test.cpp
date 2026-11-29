@@ -50,11 +50,10 @@ TEST_CASE("HostPaths: containment and equality", "[norca][paths]")
     CHECK_FALSE(norca::sameHostPath("/Users/u", "/users/u", PathStyle::Posix));
     CHECK(norca::sameHostPath("/users/u", "/users/u", PathStyle::Posix));
 
-    CHECK(norca::afterHostPath(
-              "C:/Users/u/src/contour/.git\n", R"(C:\Users\u\src\contour)", PathStyle::Windows)
-          == "/.git\n"sv);
-    CHECK(norca::afterHostPath(
-              "C:/Users/u/src/other/.git", R"(C:\Users\u\src\contour)", PathStyle::Windows)
+    CHECK(
+        norca::afterHostPath("C:/Users/u/src/contour/.git\n", R"(C:\Users\u\src\contour)", PathStyle::Windows)
+        == "/.git\n"sv);
+    CHECK(norca::afterHostPath("C:/Users/u/src/other/.git", R"(C:\Users\u\src\contour)", PathStyle::Windows)
           == std::nullopt);
     CHECK(norca::afterHostPath("/src/contour/.git", "/src/contour", PathStyle::Posix) == "/.git"sv);
     CHECK(norca::afterHostPath("/src", "/src/contour", PathStyle::Posix) == std::nullopt);

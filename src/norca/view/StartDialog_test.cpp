@@ -108,8 +108,7 @@ TEST_CASE("Start dialog: ⏎ on #2375 suggests fix CI with its failing check", "
     CHECK_FALSE(fixture.dashboard.interaction().startDialog.has_value());
 }
 
-TEST_CASE("Start dialog: the worker defaults by the busy rule and can be changed",
-          "[norca][view][start]")
+TEST_CASE("Start dialog: the worker defaults by the busy rule and can be changed", "[norca][view][start]")
 {
     auto busy = storedRun(Running {}, "pr-2378-20261113-150847", ChangeRequestRef { 2378 });
     busy.worker = "a";
@@ -166,8 +165,7 @@ TEST_CASE("Start dialog: the permission profile is its fifth setting", "[norca][
     CHECK(dispatched.front().permissions == profiles[stepped].name);
 }
 
-TEST_CASE("Start dialog: Copilot chosen for a task without permissions dispatches",
-          "[norca][view][start]")
+TEST_CASE("Start dialog: Copilot chosen for a task without permissions dispatches", "[norca][view][start]")
 {
     constexpr auto Workers =
         R"([ { "id": "claude", "agent": "claude" }, { "id": "copilot", "agent": "copilot" } ])"sv;
@@ -226,8 +224,7 @@ TEST_CASE("Start dialog: an incomplete setup asks for a second ⏎", "[norca][vi
     CHECK_FALSE(fixture.dashboard.interaction().startDialog.has_value());
 }
 
-TEST_CASE("Start dialog: an item an agent works on shows so and does not dispatch",
-          "[norca][view][start]")
+TEST_CASE("Start dialog: an item an agent works on shows so and does not dispatch", "[norca][view][start]")
 {
     auto world = workWorld();
     world.stored = { storedRun(Running {}, "pr-2375-20261113-150847", ChangeRequestRef { 2375 }) };
@@ -275,8 +272,7 @@ TEST_CASE("Start dialog: typing edits the note, Ctrl+P shows the prompt and the 
     CHECK(dispatched.front().note == std::optional { "keep it small please "s });
 }
 
-TEST_CASE("Start dialog: it does not open on an item the engine no longer lists",
-          "[norca][view][start]")
+TEST_CASE("Start dialog: it does not open on an item the engine no longer lists", "[norca][view][start]")
 {
     auto const engine = bootEngine(workWorld());
     auto const items = engine.workItems();

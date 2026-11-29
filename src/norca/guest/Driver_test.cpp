@@ -1349,8 +1349,8 @@ TEST_CASE("the measured store is what the engine stores", "[guest]")
 
 TEST_CASE("regenerate the measured store", "[guest][.regenerate]")
 {
-    auto file = std::ofstream(std::filesystem::path(NORCA_TESTDATA_DIR) / MeasuredStoreFixture,
-                              std::ios::binary);
+    auto file =
+        std::ofstream(std::filesystem::path(NORCA_TESTDATA_DIR) / MeasuredStoreFixture, std::ios::binary);
     REQUIRE(file);
     file << measuredStoreText();
 }

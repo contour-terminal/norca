@@ -954,8 +954,7 @@ TEST_CASE("the cleanup checks ask git for no more than they read", "[norca][comm
     }
 }
 
-TEST_CASE("the operation-state check reads git's untranslated, uncoloured long status",
-          "[norca][commands]")
+TEST_CASE("the operation-state check reads git's untranslated, uncoloured long status", "[norca][commands]")
 {
     auto const* const decl = findCommand("git-operation-state");
     REQUIRE(decl != nullptr);
@@ -1124,8 +1123,7 @@ TEST_CASE("manifestLines spells the declared tables", "[norca][commands][manifes
     }
 }
 
-TEST_CASE("manifestText binds the Claude commands and panes to a worker's set",
-          "[norca][commands][manifest]")
+TEST_CASE("manifestText binds the Claude commands and panes to a worker's set", "[norca][commands][manifest]")
 {
     auto const lines = manifestLines();
     auto const has = [&](std::string_view line) {
@@ -1313,8 +1311,7 @@ TEST_CASE("the manifest-v2 corpus", "[norca][commands][manifest][corpus]")
     }
     SECTION("the declared tables reproduce the golden manifest")
     {
-        CHECK(manifestText()
-              == readFixture(FixtureRoot::Contract, "manifest-v2/valid/norca.manifest"));
+        CHECK(manifestText() == readFixture(FixtureRoot::Contract, "manifest-v2/valid/norca.manifest"));
     }
 }
 

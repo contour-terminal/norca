@@ -106,8 +106,7 @@ TEST_CASE("navKeyLabel names an action's first key", "[norca][view][navinput]")
     CHECK(navKeyLabel(NavKeys::defaults(VimKeys::On), NavAction::HalfPageDown) == "^d");
 }
 
-TEST_CASE("the key tables bind command keys only, as commandKeys() lists them",
-          "[norca][view][navinput]")
+TEST_CASE("the key tables bind command keys only, as commandKeys() lists them", "[norca][view][navinput]")
 {
     // A command key shares a key with an action's own defaults only here (Decision 8).
     constexpr auto SharedWithActions = std::array { "enter"sv, "esc"sv };

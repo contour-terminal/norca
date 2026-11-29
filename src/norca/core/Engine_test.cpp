@@ -1531,8 +1531,7 @@ TEST_CASE("a worktree directory git no longer lists ends the run removed, naming
     }
 }
 
-TEST_CASE("a kept run checked again ends removed once git no longer lists its directory",
-          "[norca][engine]")
+TEST_CASE("a kept run checked again ends removed once git no longer lists its directory", "[norca][engine]")
 {
     // The removal failed on the directory itself, and its check again then found no .git file: kept. The
     // user's `x` checks it again.
@@ -1614,8 +1613,7 @@ TEST_CASE("lost hints: a pane gone is seen in the listing after a later wake", "
     CHECK(holds<Ending>(harness.run(PrId)));
 }
 
-TEST_CASE("cold restart: a running run whose agent is gone has its pane closed, then ends",
-          "[norca][engine]")
+TEST_CASE("cold restart: a running run whose agent is gone has its pane closed, then ends", "[norca][engine]")
 {
     auto context = contextFor({});
     auto stored = storedRun(Running {});
@@ -1914,8 +1912,7 @@ TEST_CASE("nothing deletes from a worktree while a tab of its run is listed", "[
     CHECK(again->entries == keptReason);
 }
 
-TEST_CASE("a listing of the driver's own records never ends a close it did not record",
-          "[norca][engine]")
+TEST_CASE("a listing of the driver's own records never ends a close it did not record", "[norca][engine]")
 {
     struct Row
     {
@@ -2275,8 +2272,7 @@ TEST_CASE("past the threshold, a running agent's wakes read its status board unt
     }
 }
 
-TEST_CASE("no status board is read while blocked or done, nor with a threshold of 0",
-          "[norca][engine]")
+TEST_CASE("no status board is read while blocked or done, nor with a threshold of 0", "[norca][engine]")
 {
     SECTION("blocked or done")
     {
@@ -2893,8 +2889,7 @@ TEST_CASE("a run that moved on while its retry waited frees its repository's ref
     CHECK(!harness.pending("gh-pr-checkout"));
 }
 
-TEST_CASE("a ref-writing step abandoned at its deadline frees its repository's refs",
-          "[norca][engine]")
+TEST_CASE("a ref-writing step abandoned at its deadline frees its repository's refs", "[norca][engine]")
 {
     auto harness = booted(Settings { .limits = R"("max_agents_per_repo": 4,)" });
     harness.feed(prDispatch());
@@ -3439,8 +3434,7 @@ TEST_CASE("a dispatch's nearTab reaches its OpenPane", "[norca][engine][panes]")
     }
 }
 
-TEST_CASE("pane-open answering limit fails the run through the removal checks",
-          "[norca][engine][panes]")
+TEST_CASE("pane-open answering limit fails the run through the removal checks", "[norca][engine][panes]")
 {
     // A live upgrade runs: the host answers limit, and the run is not retried.
     auto harness = booted();
@@ -3635,8 +3629,7 @@ TEST_CASE("a run of a repository no longer configured can still be ended", "[nor
     CHECK(countOf<DispatchRefused>(harness.feed(later)) == 0);
 }
 
-TEST_CASE("a run outside the configuration is never tried again, and may be dismissed",
-          "[norca][engine]")
+TEST_CASE("a run outside the configuration is never tried again, and may be dismissed", "[norca][engine]")
 {
     auto const settings =
         Settings { .repos = R"([ { "name": "other", "path": "~/projects/other", "forge": "github" } ])",
@@ -4200,8 +4193,7 @@ TEST_CASE("two tabs page one run, each on its own page", "[norca][engine][transc
     CHECK(harness.pendingCount() == 0);
 }
 
-TEST_CASE("a transcript a tab shows is kept while another tab reads five more",
-          "[norca][engine][transcript]")
+TEST_CASE("a transcript a tab shows is kept while another tab reads five more", "[norca][engine][transcript]")
 {
     auto harness = withFinishedRuns(6);
     harness.feed(ReadTranscript { .run = finishedId(0), .tab = "tab-1", .page = 1, .monoMs = harness.now() });
@@ -4245,8 +4237,7 @@ TEST_CASE("a closed tab frees the transcripts kept for it", "[norca][engine][tra
     CHECK(harness.engine().transcript("tab-3", finishedId(4)) != nullptr);
 }
 
-TEST_CASE("a page whose tab closed lands in another tab that shows the run",
-          "[norca][engine][transcript]")
+TEST_CASE("a page whose tab closed lands in another tab that shows the run", "[norca][engine][transcript]")
 {
     auto harness = withFinishedRuns(1);
     auto const id = finishedId(0);
@@ -4597,8 +4588,7 @@ TEST_CASE("every agent's system prompt asks for its board, unless status_board i
     }
 }
 
-TEST_CASE("every agent starts with its permission profile as --settings",
-          "[norca][engine][permissions]")
+TEST_CASE("every agent starts with its permission profile as --settings", "[norca][engine][permissions]")
 {
     auto const openedWith = [](Settings const& settings) {
         auto harness = Harness { contextFor(settings) };
@@ -4833,8 +4823,7 @@ TEST_CASE("a finished run goes to the file of finished runs once, with its last 
     CHECK_FALSE(harness.pending("agent-record"));
 }
 
-TEST_CASE("a record contour refused is not asked for again by the same instance",
-          "[norca][engine][stats]")
+TEST_CASE("a record contour refused is not asked for again by the same instance", "[norca][engine][stats]")
 {
     auto harness = booted();
     harness.holdStatsReads();
@@ -5228,8 +5217,7 @@ TEST_CASE("the hooks problem line names one worker", "[norca][engine][workers][h
            "not show; run `contour agent setup` with that CLAUDE_CONFIG_DIR");
 }
 
-TEST_CASE("the plugins are checked and installed per Claude worker set",
-          "[norca][engine][workers][hooks]")
+TEST_CASE("the plugins are checked and installed per Claude worker set", "[norca][engine][workers][hooks]")
 {
     auto harness = Harness { contextFor(Settings { .limits = ClaudeSetsWorkers }) };
     harness.answersPluginsCheck = Harness::PluginsCheck::Left;
@@ -5504,8 +5492,7 @@ constexpr auto NoCopilotTranscript = "Copilot runs keep no transcript Contour ca
 
 } // namespace
 
-TEST_CASE("a Copilot run runs until its tab closes, and ends closed",
-          "[norca][engine][workers][copilot]")
+TEST_CASE("a Copilot run runs until its tab closes, and ends closed", "[norca][engine][workers][copilot]")
 {
     auto harness = booted(Settings { .limits = CopilotWorker, .fixCiKeys = R"("worker": "copilot",)" });
     harness.holdStatsReads();
@@ -5679,8 +5666,7 @@ TEST_CASE("a GitLab MR whose pipeline passed is not ready to merge while its mer
     CHECK(running->group == WorkGroup::InReview);
 }
 
-TEST_CASE("a failed pipeline list leaves inferred rows and a problem line",
-          "[norca][engine][gitlab][work]")
+TEST_CASE("a failed pipeline list leaves inferred rows and a problem line", "[norca][engine][gitlab][work]")
 {
     auto harness = Harness { gitlabContext() };
     harness.boot();
@@ -5777,8 +5763,7 @@ TEST_CASE("an in_progress_jql runs once per poll and decides progress", "[norca]
     }
 }
 
-TEST_CASE("one key lookup per poll for tickets MRs name that no source listed",
-          "[norca][engine][jira][work]")
+TEST_CASE("one key lookup per poll for tickets MRs name that no source listed", "[norca][engine][jira][work]")
 {
     auto harness = Harness { contextFor(
         Settings { .repos = R"j([ { "name": "contour", "path": "~/projects/contour", "forge": "github",
@@ -6023,8 +6008,7 @@ TEST_CASE("automation: the cap holds, and the rest is queued", "[norca][engine][
     CHECK(harness.automaticStarts().size() == 2);
 }
 
-TEST_CASE("automation: one attempt per state, remembered across a restart",
-          "[norca][engine][automation]")
+TEST_CASE("automation: one attempt per state, remembered across a restart", "[norca][engine][automation]")
 {
     auto harness = automationHarness({ { .number = 1, .conclusion = "FAILURE" } });
     harness.feed(SetAutomation { .to = AutomationSwitch::On });
@@ -6133,8 +6117,7 @@ TEST_CASE("automation: a configuration without rules queues nothing", "[norca][e
     CHECK_FALSE(harness.engine().isQueuedForAutomation("contour/!1"));
 }
 
-TEST_CASE("automation: a group start runs while paused, and keeps to the cap",
-          "[norca][engine][automation]")
+TEST_CASE("automation: a group start runs while paused, and keeps to the cap", "[norca][engine][automation]")
 {
     auto harness =
         automationHarness({ { .number = 1 }, { .number = 2 } }, R"("automation": { "max_agents": 1 },)");
@@ -6172,8 +6155,7 @@ namespace
 
 } // namespace
 
-TEST_CASE("automation: an automatic run ends as soon as its agent is done",
-          "[norca][engine][automation]")
+TEST_CASE("automation: an automatic run ends as soon as its agent is done", "[norca][engine][automation]")
 {
     auto harness = booted();
     harness.runToRunning(ruleDispatch());
@@ -6187,8 +6169,7 @@ TEST_CASE("automation: an automatic run ends as soon as its agent is done",
     CHECK(finished->fate == Fate::Removed);
 }
 
-TEST_CASE("automation: a done automatic run with changes left ends kept",
-          "[norca][engine][automation]")
+TEST_CASE("automation: a done automatic run with changes left ends kept", "[norca][engine][automation]")
 {
     auto harness = booted();
     harness.runToRunning(ruleDispatch());

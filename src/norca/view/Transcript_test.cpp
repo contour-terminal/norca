@@ -330,8 +330,7 @@ TEST_CASE("the command to read a page by hand is quoted", "[norca][view][transcr
     CHECK(third->back() == "--page 3");
 }
 
-TEST_CASE("the command to read a page by hand names the contour the host runs",
-          "[norca][view][transcript]")
+TEST_CASE("the command to read a page by hand names the contour the host runs", "[norca][view][transcript]")
 {
     // A .dmg's contour is on no shell's PATH: the command names the one the host ran.
     constexpr auto Bundled = "/Applications/Contour Beta.app/Contents/MacOS/contour"sv;
@@ -435,8 +434,7 @@ TEST_CASE("transcript golden screens", "[norca][view][transcript]")
         }
 }
 
-TEST_CASE("a transcript's escapes are drawn inert, and its URLs are hyperlinks",
-          "[norca][view][transcript]")
+TEST_CASE("a transcript's escapes are drawn inert, and its URLs are hyperlinks", "[norca][view][transcript]")
 {
     auto fixture = DashboardFixture { transcriptWorld(), Wide };
     openTranscript(
@@ -718,8 +716,7 @@ TEST_CASE("selecting another run reads its transcript", "[norca][view][transcrip
 // }}}
 // {{{ running a finished run again
 
-TEST_CASE("enter on a Finished row opens the start dialog on its item and task",
-          "[norca][view][transcript]")
+TEST_CASE("enter on a Finished row opens the start dialog on its item and task", "[norca][view][transcript]")
 {
     auto fixture = DashboardFixture { transcriptWorld(), Medium };
     static_cast<void>(fixture.dashboard.frame());

@@ -82,8 +82,8 @@ struct NoteRow
 {
     std::string_view input;
     NoteExpectation expectation;
-    std::string_view expected;     ///< The note, when accepted.
-    norca::NoteError error; ///< The reason, when refused.
+    std::string_view expected; ///< The note, when accepted.
+    norca::NoteError error;    ///< The reason, when refused.
 };
 
 /// @p Count copies of 'x', then @p Tail copies of @p tail.
@@ -203,8 +203,7 @@ TEST_CASE("displayLines keeps indentation and drops controls", "[norca][sanitize
     CHECK(norca::displayLines("  - a\n\t- b\r\n\x1b[31mc", 10, 80)
           == std::vector<std::string> { "  - a", "    - b", "[31mc" });
     // A final LF ends the last line; an empty line stays one; a line of spaces is empty.
-    CHECK(norca::displayLines("a\n\n   \nb\n", 10, 80)
-          == std::vector<std::string> { "a", "", "", "b" });
+    CHECK(norca::displayLines("a\n\n   \nb\n", 10, 80) == std::vector<std::string> { "a", "", "", "b" });
     // A lone CR is dropped, as is any other control character.
     CHECK(norca::displayLines("a\rb\x07", 10, 80) == std::vector<std::string> { "ab" });
     // Indentation is capped; the rest is cut as displayText() cuts it.

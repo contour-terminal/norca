@@ -168,8 +168,7 @@ TEST_CASE("navKeysOf: a configured list replaces the action's defaults", "[norca
     CHECK(freed->actionFor("j", NavContext::Navigating) == NavAction::Close);
 }
 
-TEST_CASE("navKeysOf: what is refused, and the subject that names the other holder",
-          "[norca][navkeys]")
+TEST_CASE("navKeysOf: what is refused, and the subject that names the other holder", "[norca][navkeys]")
 {
     struct Row
     {
@@ -248,8 +247,7 @@ TEST_CASE("navKeysOf: what is refused, and the subject that names the other hold
     CHECK(configure({ { NavAction::HalfPageUp, { "^u" } } }).has_value());
 }
 
-TEST_CASE("commandKeys: the message box's pass-through keys are Typing command keys",
-          "[norca][navkeys]")
+TEST_CASE("commandKeys: the message box's pass-through keys are Typing command keys", "[norca][navkeys]")
 {
     for (auto const& pass: messagePassKeys())
     {

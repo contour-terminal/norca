@@ -81,8 +81,7 @@ TEST_CASE("a finished run's line is the contract's", "[norca][record]")
     CHECK_FALSE(line.contains('\n'));
 }
 
-TEST_CASE("a line that would not fit an argument leaves out the least telling first",
-          "[norca][record]")
+TEST_CASE("a line that would not fit an argument leaves out the least telling first", "[norca][record]")
 {
     auto run = finishedRun();
     run.history.assign(MaxHistory, StateChange { .wallMs = 1, .state = std::string(100, 'r') });
