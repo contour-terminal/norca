@@ -1180,11 +1180,19 @@ TEST_CASE("task keys w, s and o stay valid", "[config]")
 
 TEST_CASE("takesNoProfileFor: a task's own profile on a worker whose agent takes none", "[config][workers]")
 {
-    CHECK(
-        takesNoProfileFor(TaskDef { .permissions = "read_only" }, WorkerDef { .agent = AgentKind::Copilot }));
-    CHECK_FALSE(
-        takesNoProfileFor(TaskDef { .permissions = "read_only" }, WorkerDef { .agent = AgentKind::Claude }));
-    CHECK_FALSE(takesNoProfileFor(TaskDef { .permissions = "" }, WorkerDef { .agent = AgentKind::Copilot }));
+    auto const taskWith = [](std::string permissions) {
+        auto task = TaskDef {};
+        task.permissions = std::move(permissions);
+        return task;
+    };
+    auto const workerOf = [](AgentKind agent) {
+        auto worker = WorkerDef {};
+        worker.agent = agent;
+        return worker;
+    };
+    CHECK(takesNoProfileFor(taskWith("read_only"), workerOf(AgentKind::Copilot)));
+    CHECK_FALSE(takesNoProfileFor(taskWith("read_only"), workerOf(AgentKind::Claude)));
+    CHECK_FALSE(takesNoProfileFor(taskWith(""), workerOf(AgentKind::Copilot)));
 }
 
 namespace

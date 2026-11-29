@@ -623,9 +623,15 @@ WorkItem mrRowOf(ChangeRequest mr)
 {
     auto const group = groupOf(mr);
     auto const number = mr.number;
-    return WorkItem {
-        .group = group, .repo = "contour", .changeRequest = std::move(mr), .item = ChangeRequestRef { number }
-    };
+    return WorkItem { .group = group,
+                      .repo = "contour",
+                      .changeRequest = std::move(mr),
+                      .ticket = std::nullopt,
+                      .ticketKey = {},
+                      .item = ChangeRequestRef { number },
+                      .updatedWallMs = 0,
+                      .agentRun = {},
+                      .agentWorker = {} };
 }
 
 /// A work item for a ticket row of progress @p progress.
@@ -633,9 +639,13 @@ WorkItem ticketRowOf(std::string const& key, Progress progress)
 {
     return WorkItem { .group = groupOf(progress),
                       .repo = "contour",
+                      .changeRequest = std::nullopt,
                       .ticket = jiraOf(key, progress).issue,
                       .ticketKey = key,
-                      .item = JiraRef { key } };
+                      .item = JiraRef { key },
+                      .updatedWallMs = 0,
+                      .agentRun = {},
+                      .agentWorker = {} };
 }
 
 /// The id of the suggested task, or "" when none applies.

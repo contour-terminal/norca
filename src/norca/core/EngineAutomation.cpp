@@ -92,7 +92,15 @@ namespace
     /// @return The item key of a dispatch: workItemKey() of its repository and item.
     [[nodiscard]] std::string itemKeyOf(Dispatch const& request)
     {
-        return workItemKey(WorkItem { .repo = request.repo, .item = request.item });
+        return workItemKey(WorkItem { .group = WorkGroup::EverythingElse,
+                                      .repo = request.repo,
+                                      .changeRequest = std::nullopt,
+                                      .ticket = std::nullopt,
+                                      .ticketKey = {},
+                                      .item = request.item,
+                                      .updatedWallMs = 0,
+                                      .agentRun = {},
+                                      .agentWorker = {} });
     }
 
     /// @return The part of a memory key after its rule: the item's key.

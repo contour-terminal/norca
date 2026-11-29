@@ -6,6 +6,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 
 #include <orchestrator/core/Model.hpp>
 #include <orchestrator/core/NavKeys.hpp>
@@ -22,26 +23,36 @@ namespace
 /// A merge request's row, linked to PRJ-1234.
 [[nodiscard]] WorkItem mrItem()
 {
-    return WorkItem { .group = WorkGroup::NeedsYou,
-                      .repo = "contour",
-                      .changeRequest = ChangeRequest { .number = 2375,
-                                                       .url = "https://github.com/example/contour/pull/2375",
-                                                       .head = "fix/flaky-test" },
-                      .ticket = Issue { .item = JiraRef { .key = "PRJ-1234" },
-                                        .url = "https://example.atlassian.net/browse/PRJ-1234" },
-                      .ticketKey = "PRJ-1234",
-                      .item = ChangeRequestRef { 2375 } };
+    auto changeRequest = ChangeRequest {};
+    changeRequest.number = 2375;
+    changeRequest.url = "https://github.com/example/contour/pull/2375";
+    changeRequest.head = "fix/flaky-test";
+    auto ticket = Issue {};
+    ticket.item = JiraRef { .key = "PRJ-1234" };
+    ticket.url = "https://example.atlassian.net/browse/PRJ-1234";
+    auto item = WorkItem {};
+    item.group = WorkGroup::NeedsYou;
+    item.repo = "contour";
+    item.changeRequest = std::move(changeRequest);
+    item.ticket = std::move(ticket);
+    item.ticketKey = "PRJ-1234";
+    item.item = ChangeRequestRef { 2375 };
+    return item;
 }
 
 /// A ticket's row with no merge request.
 [[nodiscard]] WorkItem ticketItem()
 {
-    return WorkItem { .group = WorkGroup::NoMrYet,
-                      .repo = "contour",
-                      .ticket = Issue { .item = JiraRef { .key = "PRJ-1302" },
-                                        .url = "https://example.atlassian.net/browse/PRJ-1302" },
-                      .ticketKey = "PRJ-1302",
-                      .item = JiraRef { .key = "PRJ-1302" } };
+    auto ticket = Issue {};
+    ticket.item = JiraRef { .key = "PRJ-1302" };
+    ticket.url = "https://example.atlassian.net/browse/PRJ-1302";
+    auto item = WorkItem {};
+    item.group = WorkGroup::NoMrYet;
+    item.repo = "contour";
+    item.ticket = std::move(ticket);
+    item.ticketKey = "PRJ-1302";
+    item.item = JiraRef { .key = "PRJ-1302" };
+    return item;
 }
 
 [[nodiscard]] core::tui::KeyEvent key(core::tui::KeyCode code)

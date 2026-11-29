@@ -35,9 +35,15 @@ namespace
     mr.review = review;
     mr.headSha = std::move(headSha);
     auto const group = groupOf(mr);
-    return WorkItem {
-        .group = group, .repo = "contour", .changeRequest = std::move(mr), .item = ChangeRequestRef { number }
-    };
+    return WorkItem { .group = group,
+                      .repo = "contour",
+                      .changeRequest = std::move(mr),
+                      .ticket = std::nullopt,
+                      .ticketKey = {},
+                      .item = ChangeRequestRef { number },
+                      .updatedWallMs = 0,
+                      .agentRun = {},
+                      .agentWorker = {} };
 }
 
 /// A ticket row of the repository `contour`, in progress and named by no MR.
@@ -51,9 +57,13 @@ namespace
     issue.category = StatusCategory::InProgress;
     return WorkItem { .group = WorkGroup::NoMrYet,
                       .repo = "contour",
+                      .changeRequest = std::nullopt,
                       .ticket = std::move(issue),
                       .ticketKey = key,
-                      .item = JiraRef { key } };
+                      .item = JiraRef { key },
+                      .updatedWallMs = 0,
+                      .agentRun = {},
+                      .agentWorker = {} };
 }
 
 /// A configuration with a fix_ci, an address_review and an issue task.
