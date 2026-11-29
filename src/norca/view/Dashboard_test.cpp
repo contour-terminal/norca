@@ -1256,7 +1256,7 @@ TEST_CASE("Work palette: fold the other groups", "[orchestrator][view][work]")
     auto& dashboard = fixture->dashboard;
     REQUIRE(dashboard.interaction().work.selectedKey == FirstMr);
     CHECK(dashboard.input("other groups").empty());
-    CHECK(dashboard.input("")
+    CHECK(dashboard.input("\r")
           == std::vector<UiAction> { SetFoldAction { .group = "work/ready", .choice = FoldChoice::Folded },
                                      SetFoldAction { .group = "work/in-review", .choice = FoldChoice::Folded },
                                      SetFoldAction { .group = "work/no-mr", .choice = FoldChoice::Folded } });
@@ -1267,7 +1267,7 @@ TEST_CASE("Work palette: fold the other groups", "[orchestrator][view][work]")
     SECTION("the Agents view says where it applies")
     {
         CHECK(dashboard.input("w").empty());
-        CHECK(dashboard.input("other groups").empty());
+        CHECK(dashboard.input("other groups\r").empty());
         CHECK(dashboard.interaction().notice.contains("Work view only"));
     }
 }
@@ -1583,7 +1583,7 @@ TEST_CASE("Work mouse: the wheel over the start dialog's note being typed does n
 {
     auto const fixture = workFixture(twoWorkersWorld());
     auto& dashboard = fixture->dashboard;
-    CHECK(dashboard.input("").empty());
+    CHECK(dashboard.input("\r").empty());
     auto const& dialog = dashboard.interaction().startDialog;
     REQUIRE(dialog.has_value());
     CHECK(dashboard.input("i").empty());
