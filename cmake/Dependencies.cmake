@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 #
-# The project fetches what it builds with, pinned: Catch2, glaze, libunicode and core-cpp. A WebAssembly guest's
+# The project fetches what it builds with, pinned by commit (a tag can be moved): Catch2, glaze, libunicode and core-cpp. A WebAssembly guest's
 # sub-build is a top-level project too, and is handed the sources the host build fetched
 # (cmake/NorcaWasiGuest.cmake) through FETCHCONTENT_SOURCE_DIR_<NAME>, so it fetches nothing.
 # A target the including project defines already is used as it is, and not fetched.
@@ -9,11 +9,11 @@
 
 include(FetchContent)
 
-set(NORCA_CATCH2_VERSION "3.4.0")
+set(NORCA_CATCH2_COMMIT "6e79e682b726f524310d55dec8ddac4e9c52fb5f") # Catch2 v3.4.0
 set(NORCA_GLAZE_VERSION "9.0.0")
 set(NORCA_GLAZE_SHA256 "dd7b033c5bf6e4308615bb7834c541291d5b20f64121d9a68222a39414635517")
 set(NORCA_CORE_CPP_COMMIT "cd1ea902a44be89194bcbba4894336d64332ff02") # core-cpp v0.24.0
-set(NORCA_LIBUNICODE_VERSION "0.9.5")
+set(NORCA_LIBUNICODE_COMMIT "25909cde69eac9b926c3fc50b5636177bba921ac") # libunicode v0.9.5
 
 # Fetches a dependency unless the including project defines its target already.
 macro(norca_require target name)
@@ -54,7 +54,7 @@ endif()
 if(NORCA_TESTING)
     norca_require(Catch2::Catch2 Catch2
         GIT_REPOSITORY https://github.com/catchorg/Catch2.git
-        GIT_TAG v${NORCA_CATCH2_VERSION}
+        GIT_TAG ${NORCA_CATCH2_COMMIT}
     )
 endif()
 
@@ -86,7 +86,7 @@ if(_norca_core_cpp_missing)
     endif()
     norca_require(unicode::unicode libunicode
         GIT_REPOSITORY https://github.com/contour-terminal/libunicode.git
-        GIT_TAG v${NORCA_LIBUNICODE_VERSION}
+        GIT_TAG ${NORCA_LIBUNICODE_COMMIT}
         SYSTEM
     )
     # Without SIMD, libunicode's scan.cpp leaves a template unused; the fix belongs in libunicode, and core-cpp
