@@ -8,11 +8,11 @@
 #include <vector>
 
 #include <glaze/glaze.hpp>
-#include <orchestrator/core/JsonPrefix.hpp>
-#include <orchestrator/core/Model.hpp>
+#include <norca/core/JsonPrefix.hpp>
+#include <norca/core/Model.hpp>
 
 /// Reading one JSON document with glaze. This header pulls glaze in: only .cpp files include it.
-namespace orchestrator::json
+namespace norca::json
 {
 
 /// Accepts any one complete JSON document, and nothing after it but whitespace. The input is a
@@ -76,4 +76,4 @@ template <auto Options, typename T>
     });
 }
 
-} // namespace orchestrator::json
+} // namespace norca::json

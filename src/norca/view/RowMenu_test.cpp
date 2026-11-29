@@ -8,14 +8,14 @@
 #include <string_view>
 #include <utility>
 
-#include <orchestrator/core/Model.hpp>
-#include <orchestrator/core/NavKeys.hpp>
-#include <orchestrator/core/WorkItems.hpp>
-#include <orchestrator/view/NavInput.hpp>
-#include <orchestrator/view/RowMenu.hpp>
+#include <norca/core/Model.hpp>
+#include <norca/core/NavKeys.hpp>
+#include <norca/core/WorkItems.hpp>
+#include <norca/view/NavInput.hpp>
+#include <norca/view/RowMenu.hpp>
 
-using namespace orchestrator;
-using namespace orchestrator::view;
+using namespace norca;
+using namespace norca::view;
 
 namespace
 {
@@ -91,7 +91,7 @@ std::optional<RowMenuCommand> pressOn(core::tui::KeyEvent const& key,
 
 } // namespace
 
-TEST_CASE("Row menu: what applies to an MR row and to a ticket row", "[orchestrator][view][work]")
+TEST_CASE("Row menu: what applies to an MR row and to a ticket row", "[norca][view][work]")
 {
     auto const mr = mrItem();
     auto const ticket = ticketItem();
@@ -108,7 +108,7 @@ TEST_CASE("Row menu: what applies to an MR row and to a ticket row", "[orchestra
     CHECK_FALSE(menuApplies(RowMenuCommand::OpenTicket, keyOnly));
 }
 
-TEST_CASE("Row menu: the keys move, choose and close", "[orchestrator][view][work][rowmenu]")
+TEST_CASE("Row menu: the keys move, choose and close", "[norca][view][work][rowmenu]")
 {
     using core::tui::KeyCode;
     auto const mr = mrItem();
@@ -146,7 +146,7 @@ TEST_CASE("Row menu: the keys move, choose and close", "[orchestrator][view][wor
     }
 }
 
-TEST_CASE("Row menu: j, k, gg and G choose; q closes", "[orchestrator][view][work][rowmenu]")
+TEST_CASE("Row menu: j, k, gg and G choose; q closes", "[norca][view][work][rowmenu]")
 {
     using core::tui::KeyCode;
     auto const mr = mrItem();
@@ -173,7 +173,7 @@ TEST_CASE("Row menu: j, k, gg and G choose; q closes", "[orchestrator][view][wor
     CHECK_FALSE(menu.has_value());
 }
 
-TEST_CASE("Row menu: an item is found by its key", "[orchestrator][view][work]")
+TEST_CASE("Row menu: an item is found by its key", "[norca][view][work]")
 {
     auto const items = std::vector { mrItem(), ticketItem() };
     CHECK(workItemOf(items, "contour/PRJ-1302") == &items[1]);

@@ -9,11 +9,11 @@
 #include <string>
 #include <string_view>
 
-#include <orchestrator/core/Engine.hpp>
-#include <orchestrator/core/NavKeys.hpp>
-#include <orchestrator/view/Keys.hpp>
+#include <norca/core/Engine.hpp>
+#include <norca/core/NavKeys.hpp>
+#include <norca/view/Keys.hpp>
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 /// Why a key resolved to no action.
@@ -94,4 +94,4 @@ enum class NavMiss : uint8_t
 ///         than `enter`; empty: no such key.
 [[nodiscard]] std::string navKeyLabel(NavKeys const& keys, NavAction action);
 
-} // namespace orchestrator::view
+} // namespace norca::view

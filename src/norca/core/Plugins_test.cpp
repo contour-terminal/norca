@@ -4,12 +4,12 @@
 #include <string>
 #include <vector>
 
-#include <orchestrator/core/Fixtures.hpp>
-#include <orchestrator/core/Plugins.hpp>
+#include <norca/core/Fixtures.hpp>
+#include <norca/core/Plugins.hpp>
 
-using namespace orchestrator;
+using namespace norca;
 
-TEST_CASE("Plugins: what claude plugin list --json says is enabled", "[orchestrator][plugins]")
+TEST_CASE("Plugins: what claude plugin list --json says is enabled", "[norca][plugins]")
 {
     auto const listed = enabledPluginsOf(readFixture(FixtureRoot::Testdata, "claude/plugin-list.json"));
     REQUIRE(listed.has_value());

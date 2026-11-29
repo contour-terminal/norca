@@ -9,7 +9,7 @@
 /// Format 1 of `contour agent transcript --json`, as Transcript.cpp reads it; nothing else includes this
 /// header. Glaze reflects only types with linkage, so these cannot sit in Transcript.cpp's anonymous
 /// namespace.
-namespace orchestrator::transcript::detail
+namespace norca::transcript::detail
 {
 
 /// What is read of a page first: its format, which decides whether the rest may be read at all.
@@ -39,4 +39,4 @@ struct JsonPage
     std::vector<JsonEntry> entries;
 };
 
-} // namespace orchestrator::transcript::detail
+} // namespace norca::transcript::detail

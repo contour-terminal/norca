@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/core/NavKeys.hpp>
+#include <norca/core/NavKeys.hpp>
 
 #include <algorithm>
 #include <array>
@@ -14,11 +14,11 @@
 #include <utility>
 #include <vector>
 
-#include <orchestrator/core/DashboardKeys.hpp>
+#include <norca/core/DashboardKeys.hpp>
 
 using namespace std::string_view_literals;
 
-namespace orchestrator
+namespace norca
 {
 
 namespace
@@ -321,4 +321,4 @@ std::expected<NavKeys, KeyBindingProblem> navKeysOf(
     return NavKeys { std::move(inForce) };
 }
 
-} // namespace orchestrator
+} // namespace norca

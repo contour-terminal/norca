@@ -6,7 +6,7 @@
 #include <chrono>
 #include <cstdint>
 
-namespace orchestrator::guest
+namespace norca::guest
 {
 
 /// The guest's clock as core::tui and the dashboard read it: the monotonic time the driver last read from
@@ -28,4 +28,4 @@ class GuestClock final: public core::IClock
     uint64_t _monoMs = 0; ///< What now() reads.
 };
 
-} // namespace orchestrator::guest
+} // namespace norca::guest

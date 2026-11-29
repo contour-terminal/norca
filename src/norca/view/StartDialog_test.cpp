@@ -11,19 +11,19 @@
 #include <variant>
 #include <vector>
 
-#include <orchestrator/core/Engine.hpp>
-#include <orchestrator/core/WorkItems.hpp>
-#include <orchestrator/view/Dashboard.hpp>
-#include <orchestrator/view/DispatchForm.hpp>
-#include <orchestrator/view/Keys.hpp>
-#include <orchestrator/view/StartDialog.hpp>
-#include <orchestrator/view/ViewFixtures.hpp>
+#include <norca/core/Engine.hpp>
+#include <norca/core/WorkItems.hpp>
+#include <norca/view/Dashboard.hpp>
+#include <norca/view/DispatchForm.hpp>
+#include <norca/view/Keys.hpp>
+#include <norca/view/StartDialog.hpp>
+#include <norca/view/ViewFixtures.hpp>
 
 using namespace std::string_literals;
 using namespace std::string_view_literals;
-using namespace orchestrator;
-using namespace orchestrator::view;
-using namespace orchestrator::view::test;
+using namespace norca;
+using namespace norca::view;
+using namespace norca::view::test;
 using core::tui::Size;
 
 namespace
@@ -90,7 +90,7 @@ constexpr auto Wide = Size { .width = 120, .height = 40 };
 
 } // namespace
 
-TEST_CASE("Start dialog: ⏎ on #2375 suggests fix CI with its failing check", "[orchestrator][view][start]")
+TEST_CASE("Start dialog: ⏎ on #2375 suggests fix CI with its failing check", "[norca][view][start]")
 {
     auto fixture = DashboardFixture { workWorld(), Wide };
     auto const& dialog = openOnFirst(fixture);
@@ -109,7 +109,7 @@ TEST_CASE("Start dialog: ⏎ on #2375 suggests fix CI with its failing check", "
 }
 
 TEST_CASE("Start dialog: the worker defaults by the busy rule and can be changed",
-          "[orchestrator][view][start]")
+          "[norca][view][start]")
 {
     auto busy = storedRun(Running {}, "pr-2378-20261113-150847", ChangeRequestRef { 2378 });
     busy.worker = "a";
@@ -141,7 +141,7 @@ TEST_CASE("Start dialog: the worker defaults by the busy rule and can be changed
     CHECK_FALSE(fixture.dashboard.interaction().startDialog.has_value());
 }
 
-TEST_CASE("Start dialog: the permission profile is its fifth setting", "[orchestrator][view][start]")
+TEST_CASE("Start dialog: the permission profile is its fifth setting", "[norca][view][start]")
 {
     auto fixture = DashboardFixture { workWorld(), Wide };
     auto const& dialog = openOnFirst(fixture);
@@ -167,7 +167,7 @@ TEST_CASE("Start dialog: the permission profile is its fifth setting", "[orchest
 }
 
 TEST_CASE("Start dialog: Copilot chosen for a task without permissions dispatches",
-          "[orchestrator][view][start]")
+          "[norca][view][start]")
 {
     constexpr auto Workers =
         R"([ { "id": "claude", "agent": "claude" }, { "id": "copilot", "agent": "copilot" } ])"sv;
@@ -206,7 +206,7 @@ TEST_CASE("Start dialog: Copilot chosen for a task without permissions dispatche
     }
 }
 
-TEST_CASE("Start dialog: an incomplete setup asks for a second ⏎", "[orchestrator][view][start]")
+TEST_CASE("Start dialog: an incomplete setup asks for a second ⏎", "[norca][view][start]")
 {
     auto world = workWorld();
     world.hooks = "contour/setup-hooks-missing.json";
@@ -227,7 +227,7 @@ TEST_CASE("Start dialog: an incomplete setup asks for a second ⏎", "[orchestra
 }
 
 TEST_CASE("Start dialog: an item an agent works on shows so and does not dispatch",
-          "[orchestrator][view][start]")
+          "[norca][view][start]")
 {
     auto world = workWorld();
     world.stored = { storedRun(Running {}, "pr-2375-20261113-150847", ChangeRequestRef { 2375 }) };
@@ -241,7 +241,7 @@ TEST_CASE("Start dialog: an item an agent works on shows so and does not dispatc
     CHECK(fixture.dashboard.interaction().startDialog.has_value());
 }
 
-TEST_CASE("Start dialog: the list changing under it dispatches nothing stale", "[orchestrator][view][start]")
+TEST_CASE("Start dialog: the list changing under it dispatches nothing stale", "[norca][view][start]")
 {
     auto fixture = DashboardFixture { workWorld(), Wide };
     static_cast<void>(openOnFirst(fixture));
@@ -256,7 +256,7 @@ TEST_CASE("Start dialog: the list changing under it dispatches nothing stale", "
 }
 
 TEST_CASE("Start dialog: typing edits the note, Ctrl+P shows the prompt and the command",
-          "[orchestrator][view][start]")
+          "[norca][view][start]")
 {
     auto fixture = DashboardFixture { workWorld(), Wide };
     static_cast<void>(openOnFirst(fixture));
@@ -276,7 +276,7 @@ TEST_CASE("Start dialog: typing edits the note, Ctrl+P shows the prompt and the 
 }
 
 TEST_CASE("Start dialog: it does not open on an item the engine no longer lists",
-          "[orchestrator][view][start]")
+          "[norca][view][start]")
 {
     auto const engine = bootEngine(workWorld());
     auto const items = engine.workItems();
@@ -333,7 +333,7 @@ void pressEsc(DashboardFixture& fixture)
 } // namespace
 
 TEST_CASE("start dialog: jk move between the settings, hl change one, letters type nothing",
-          "[orchestrator][view][start][startdialog]")
+          "[norca][view][start][startdialog]")
 {
     auto fixture = DashboardFixture { navigationWorld(), Wide };
     REQUIRE(fixture.engine.config() != nullptr);
@@ -392,7 +392,7 @@ TEST_CASE("start dialog: jk move between the settings, hl change one, letters ty
 }
 
 TEST_CASE("start dialog: i types into the note; esc leaves it, a second esc closes",
-          "[orchestrator][view][start][startdialog]")
+          "[norca][view][start][startdialog]")
 {
     auto fixture = DashboardFixture { workWorld(), Wide };
     static_cast<void>(openOnFirst(fixture));
@@ -462,7 +462,7 @@ TEST_CASE("start dialog: i types into the note; esc leaves it, a second esc clos
 }
 
 TEST_CASE("start dialog: the line-editing keys edit the note, and on the settings do nothing",
-          "[orchestrator][view][start][startdialog]")
+          "[norca][view][start][startdialog]")
 {
     auto fixture = DashboardFixture { workWorld(), Wide };
     static_cast<void>(openOnFirst(fixture));
@@ -487,7 +487,7 @@ TEST_CASE("start dialog: the line-editing keys edit the note, and on the setting
 }
 
 TEST_CASE("start dialog: with close rebound away from esc, Esc still closes it on the settings",
-          "[orchestrator][view][start][startdialog]")
+          "[norca][view][start][startdialog]")
 {
     auto world = navigationWorld();
     REQUIRE(world.configJson.has_value());

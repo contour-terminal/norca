@@ -13,14 +13,14 @@
 #include <string_view>
 #include <vector>
 
-#include <orchestrator/core/Engine.hpp>
-#include <orchestrator/core/Transcript.hpp>
-#include <orchestrator/view/Keys.hpp>
-#include <orchestrator/view/LazyLines.hpp>
-#include <orchestrator/view/Sections.hpp>
-#include <orchestrator/view/Theme.hpp>
+#include <norca/core/Engine.hpp>
+#include <norca/core/Transcript.hpp>
+#include <norca/view/Keys.hpp>
+#include <norca/view/LazyLines.hpp>
+#include <norca/view/Sections.hpp>
+#include <norca/view/Theme.hpp>
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 /// The most characters of a transcript line drawn, its indentation aside; a longer one is cut with a `…`.
@@ -144,4 +144,4 @@ class TranscriptPanel final: public core::tui::Component
     LazyLines<TranscriptLine> _wrapped;         ///< The page's lines, wrapped as far as a draw asked.
 };
 
-} // namespace orchestrator::view
+} // namespace norca::view

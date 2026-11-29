@@ -11,7 +11,7 @@
 #include <string_view>
 #include <vector>
 
-namespace orchestrator
+namespace norca
 {
 
 /// What a navigation key does.
@@ -140,4 +140,4 @@ struct KeyBindingProblem
 [[nodiscard]] std::expected<NavKeys, KeyBindingProblem> navKeysOf(
     VimKeys vim, std::span<std::optional<std::vector<std::string>> const, NavActionCount> configured);
 
-} // namespace orchestrator
+} // namespace norca

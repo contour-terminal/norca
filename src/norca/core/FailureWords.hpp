@@ -4,7 +4,7 @@
 #include <span>
 #include <string_view>
 
-namespace orchestrator
+namespace norca
 {
 
 /// A code the daemon world answers a host call with, and what it tells the user.
@@ -27,4 +27,4 @@ struct FailureWords
 /// @return The plain words for @p why when it is one of failureWords()' codes; else @p why itself.
 [[nodiscard]] std::string_view plainFailure(std::string_view why) noexcept;
 
-} // namespace orchestrator
+} // namespace norca

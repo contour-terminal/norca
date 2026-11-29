@@ -15,13 +15,13 @@
 #include <string_view>
 #include <vector>
 
-#include <orchestrator/core/Config.hpp>
-#include <orchestrator/core/HostPaths.hpp>
-#include <orchestrator/core/IssueSources.hpp>
-#include <orchestrator/core/Model.hpp>
-#include <orchestrator/core/NavKeys.hpp>
-#include <orchestrator/core/UnmeasuredSources.hpp>
-#include <orchestrator/core/WorkGroups.hpp>
+#include <norca/core/Config.hpp>
+#include <norca/core/HostPaths.hpp>
+#include <norca/core/IssueSources.hpp>
+#include <norca/core/Model.hpp>
+#include <norca/core/NavKeys.hpp>
+#include <norca/core/UnmeasuredSources.hpp>
+#include <norca/core/WorkGroups.hpp>
 
 using namespace std::string_view_literals;
 using namespace std::chrono_literals;
@@ -29,7 +29,7 @@ using namespace std::chrono_literals;
 namespace
 {
 
-using namespace orchestrator;
+using namespace norca;
 
 /// The configuration's example, as the host hands it over, without `base`.
 constexpr auto Example = R"({

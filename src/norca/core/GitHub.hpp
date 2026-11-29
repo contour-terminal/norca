@@ -6,11 +6,11 @@
 #include <string>
 #include <string_view>
 
-#include <orchestrator/core/Model.hpp>
+#include <norca/core/Model.hpp>
 
 /// The mapping from what `gh` prints to the model. The JSON reader stays in GitHub.cpp: this header must not
 /// pull it in (scripts/include-budget.txt).
-namespace orchestrator::github
+namespace norca::github
 {
 
 /// One entry of a pull request's `statusCheckRollup`: a check run or a commit status.
@@ -58,4 +58,4 @@ struct Check
 /// @return The default branch's name, which is a Ref argument; or why the output was refused.
 [[nodiscard]] std::expected<std::string, ParseError> defaultBranch(std::string_view stdoutText);
 
-} // namespace orchestrator::github
+} // namespace norca::github

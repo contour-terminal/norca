@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <string_view>
 
-#include <orchestrator/core/JsonPrefix.hpp>
+#include <norca/core/JsonPrefix.hpp>
 
 using namespace std::string_view_literals;
 
@@ -65,12 +65,12 @@ constexpr auto PrefixRows = std::array {
 
 } // namespace
 
-TEST_CASE("closedArrayPrefix keeps the entries a comma closed", "[orchestrator][json]")
+TEST_CASE("closedArrayPrefix keeps the entries a comma closed", "[norca][json]")
 {
     for (auto const& row: PrefixRows)
     {
         CAPTURE(row.name);
-        auto const prefix = orchestrator::json::closedArrayPrefix(row.text);
+        auto const prefix = norca::json::closedArrayPrefix(row.text);
         CHECK((prefix ? Prefix::Found : Prefix::None) == row.prefix);
         if (prefix)
             CHECK(*prefix == row.expected);

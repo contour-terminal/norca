@@ -8,12 +8,12 @@
 #include <string_view>
 #include <vector>
 
-#include <orchestrator/core/Model.hpp>
+#include <norca/core/Model.hpp>
 
 /// The mapping from what `glab ... --output json` prints to the model: the REST API's objects, unprojected.
 /// Tested against the output of glab 1.119.0 (core/testdata/gitlab/README.md). The JSON reader stays in
 /// GitLab.cpp: this header must not pull it in.
-namespace orchestrator::gitlab
+namespace norca::gitlab
 {
 
 /// @param detailedMergeStatus A merge request's `detailed_merge_status`.
@@ -88,4 +88,4 @@ namespace orchestrator::gitlab
                                                   std::optional<std::span<PipelineInfo const>> pipelines,
                                                   std::optional<std::span<FailedJob const>> jobs);
 
-} // namespace orchestrator::gitlab
+} // namespace norca::gitlab

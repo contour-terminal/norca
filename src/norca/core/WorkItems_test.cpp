@@ -12,11 +12,11 @@
 #include <utility>
 #include <vector>
 
-#include <orchestrator/core/GitLab.hpp>
-#include <orchestrator/core/WorkItems.hpp>
+#include <norca/core/GitLab.hpp>
+#include <norca/core/WorkItems.hpp>
 
 using namespace std::string_view_literals;
-using namespace orchestrator;
+using namespace norca;
 
 namespace
 {
@@ -88,7 +88,7 @@ std::vector<std::string> keysInOrder(std::span<WorkItem const> items, std::span<
 
 } // namespace
 
-TEST_CASE("WorkItems: a key links only at word boundaries and in a covered project", "[orchestrator][work]")
+TEST_CASE("WorkItems: a key links only at word boundaries and in a covered project", "[norca][work]")
 {
     auto const projects = std::vector<std::string> { "ABC", "PRJ" };
     CHECK(linkedJiraKey("PRJ-1234: fix it", "", projects) == "PRJ-1234");
@@ -109,7 +109,7 @@ TEST_CASE("WorkItems: a key links only at word boundaries and in a covered proje
     CHECK_FALSE(linkedJiraKey("PRJ-1", "", std::vector<std::string> {}));
 }
 
-TEST_CASE("WorkItems: the covered projects come from listed keys and the JQL", "[orchestrator][work]")
+TEST_CASE("WorkItems: the covered projects come from listed keys and the JQL", "[norca][work]")
 {
     auto repos = std::vector<Repo>(2);
     repos[0].name = "contour";
@@ -138,7 +138,7 @@ TEST_CASE("WorkItems: the covered projects come from listed keys and the JQL", "
 }
 
 TEST_CASE("WorkItems: an MR's group is the first row of the spec's table that matches",
-          "[orchestrator][work]")
+          "[norca][work]")
 {
     struct Row
     {
@@ -202,7 +202,7 @@ TEST_CASE("WorkItems: an MR's group is the first row of the spec's table that ma
 }
 
 TEST_CASE("groupOf: a GitLab MR whose pipeline matched is ready only once its merge status approves it",
-          "[orchestrator][work][gitlab]")
+          "[norca][work][gitlab]")
 {
     struct Row
     {
@@ -236,7 +236,7 @@ TEST_CASE("groupOf: a GitLab MR whose pipeline matched is ready only once its me
     CHECK(groupOf(running) == WorkGroup::InReview);
 }
 
-TEST_CASE("WorkItems: progress by category, by query, and forge issues always", "[orchestrator][work]")
+TEST_CASE("WorkItems: progress by category, by query, and forge issues always", "[norca][work]")
 {
     auto ticket = jiraOf("PRJ-1240", Progress::InProgress).issue;
     auto const keys = std::vector<std::string> { "PRJ-9" };
@@ -251,7 +251,7 @@ TEST_CASE("WorkItems: progress by category, by query, and forge issues always", 
 }
 
 TEST_CASE("WorkItems: a forge issue is named by closesIssues and by #<n> in the title",
-          "[orchestrator][work]")
+          "[norca][work]")
 {
     auto mr = mrOf(1, "fix #77 and #12, not x#5 nor #6a; again #77", CiState::Passing, ReviewState::None);
     mr.closesIssues = { 12, 40 };
@@ -260,7 +260,7 @@ TEST_CASE("WorkItems: a forge issue is named by closesIssues and by #<n> in the 
     CHECK(namedForgeIssues(mrOf(3, "# 3 and #", CiState::None, ReviewState::None)).empty());
 }
 
-TEST_CASE("WorkItems: a named ticket shows on its MR, not alone", "[orchestrator][work]")
+TEST_CASE("WorkItems: a named ticket shows on its MR, not alone", "[norca][work]")
 {
     auto const projects = std::vector<std::string> { "PRJ" };
     auto const mrs = std::vector<ChangeRequest> {
@@ -310,7 +310,7 @@ TEST_CASE("WorkItems: a named ticket shows on its MR, not alone", "[orchestrator
     CHECK(findItem(items, "contour/#77") == nullptr);
 }
 
-TEST_CASE("WorkItems: a ticket listed by two repositories belongs to the first", "[orchestrator][work]")
+TEST_CASE("WorkItems: a ticket listed by two repositories belongs to the first", "[norca][work]")
 {
     auto const projects = std::vector<std::string> { "PRJ" };
     auto const contourIssues =
@@ -354,7 +354,7 @@ TEST_CASE("WorkItems: a ticket listed by two repositories belongs to the first",
 }
 
 TEST_CASE("WorkItems: a key the sources did not list is found among the looked-up tickets",
-          "[orchestrator][work]")
+          "[norca][work]")
 {
     auto const projects = std::vector<std::string> { "PRJ" };
     auto const mrs =
@@ -383,7 +383,7 @@ TEST_CASE("WorkItems: a key the sources did not list is found among the looked-u
     }
 }
 
-TEST_CASE("WorkItems: an active run on the item or its ticket shows its worker", "[orchestrator][work]")
+TEST_CASE("WorkItems: an active run on the item or its ticket shows its worker", "[norca][work]")
 {
     auto const projects = std::vector<std::string> { "PRJ" };
     auto const mrs = std::vector<ChangeRequest> {
@@ -449,7 +449,7 @@ TEST_CASE("WorkItems: an active run on the item or its ticket shows its worker",
     }
 }
 
-TEST_CASE("WorkItems: an item's key is stable and distinct", "[orchestrator][work]")
+TEST_CASE("WorkItems: an item's key is stable and distinct", "[norca][work]")
 {
     auto const projects = std::vector<std::string> { "PRJ" };
     auto const mrs =
@@ -469,7 +469,7 @@ TEST_CASE("WorkItems: an item's key is stable and distinct", "[orchestrator][wor
     CHECK(keys == std::vector<std::string> { "contour/!2375", "contour/PRJ-1300", "contour/#78" });
 }
 
-TEST_CASE("WorkItems: order by importance or by last update", "[orchestrator][work]")
+TEST_CASE("WorkItems: order by importance or by last update", "[norca][work]")
 {
     auto const repoOrder = std::vector<std::string> { "contour", "other" };
     auto const mrItem = [](std::string repo, uint64_t number, WorkGroup group, uint64_t updated) {
@@ -554,7 +554,7 @@ TEST_CASE("WorkItems: order by importance or by last update", "[orchestrator][wo
     }
 }
 
-TEST_CASE("WorkItems: the filter matches number, key, title, repository and URL", "[orchestrator][work]")
+TEST_CASE("WorkItems: the filter matches number, key, title, repository and URL", "[norca][work]")
 {
     auto const projects = std::vector<std::string> { "PRJ" };
     auto const contourMrs = std::vector<ChangeRequest> { mrOf(
@@ -667,7 +667,7 @@ constexpr auto SuggestionTasks = R"(
 
 } // namespace
 
-TEST_CASE("WorkItems: the suggested task follows the row's state", "[orchestrator][work][suggest]")
+TEST_CASE("WorkItems: the suggested task follows the row's state", "[norca][work][suggest]")
 {
     auto const config = configOf("", std::string { SuggestionTasks });
 
@@ -711,7 +711,7 @@ TEST_CASE("WorkItems: the suggested task follows the row's state", "[orchestrato
 }
 
 TEST_CASE("WorkItems: the worker defaults to the task's, else the least busy",
-          "[orchestrator][work][suggest]")
+          "[norca][work][suggest]")
 {
     auto const workers = std::string { R"( "workers": [ { "id": "a", "agent": "claude" },
   { "id": "b", "agent": "claude" }, { "id": "c", "agent": "claude" } ],)" };
@@ -751,7 +751,7 @@ TEST_CASE("WorkItems: the worker defaults to the task's, else the least busy",
 }
 
 TEST_CASE("WorkItems: a busy worker gives way only to a worker that takes the task's profile",
-          "[orchestrator][work][suggest]")
+          "[norca][work][suggest]")
 {
     auto const workers = std::string { R"( "workers": [ { "id": "claude", "agent": "claude" },
   { "id": "copilot", "agent": "copilot" }, { "id": "spare", "agent": "claude" } ],)" };

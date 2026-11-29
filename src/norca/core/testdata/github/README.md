@@ -9,7 +9,7 @@ own filter, taken from the golden manifest so that core/Commands.cpp stays its o
 directory:
 
 ```
-F=$(grep '^command gh-prs ' ../../../contract/manifest-v2/valid/orchestrator.manifest | sed 's/.* --jq //')
+F=$(grep '^command gh-prs ' ../../../contract/manifest-v2/valid/norca.manifest | sed 's/.* --jq //')
 jq -c "$F" < prs-open.raw.json > prs-open.json
 jq -c "$F" < prs-mixed-checks.raw.json > prs-mixed-checks.json
 ../../../harness/scale-fixture.py prs-open.json prs-100.json

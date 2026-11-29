@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/view/BulkDialog.hpp>
+#include <norca/view/BulkDialog.hpp>
 
 #include <algorithm>
 #include <cstddef>
@@ -12,13 +12,13 @@
 #include <utility>
 #include <vector>
 
-#include <orchestrator/core/Config.hpp>
-#include <orchestrator/view/Sections.hpp>
-#include <orchestrator/view/Theme.hpp>
+#include <norca/core/Config.hpp>
+#include <norca/view/Sections.hpp>
+#include <norca/view/Theme.hpp>
 
 using namespace std::string_view_literals;
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 namespace
@@ -163,4 +163,4 @@ void BulkDialogView::render(core::tui::Canvas& canvas)
     inside.putString(inside.height() - 1, 1, cut(lines[2], width), styleOf(theme, Role::Dim));
 }
 
-} // namespace orchestrator::view
+} // namespace norca::view

@@ -8,16 +8,16 @@
 #include <string_view>
 #include <vector>
 
-#include <orchestrator/core/Engine.hpp>
-#include <orchestrator/core/WorkItems.hpp>
-#include <orchestrator/view/BulkDialog.hpp>
-#include <orchestrator/view/Keys.hpp>
-#include <orchestrator/view/ViewFixtures.hpp>
+#include <norca/core/Engine.hpp>
+#include <norca/core/WorkItems.hpp>
+#include <norca/view/BulkDialog.hpp>
+#include <norca/view/Keys.hpp>
+#include <norca/view/ViewFixtures.hpp>
 
 using namespace std::string_view_literals;
-using namespace orchestrator;
-using namespace orchestrator::view;
-using namespace orchestrator::view::test;
+using namespace norca;
+using namespace norca::view;
+using namespace norca::view::test;
 
 namespace
 {
@@ -32,7 +32,7 @@ namespace
 } // namespace
 
 TEST_CASE("Bulk dialog: opens on a group with the suggested tasks and counts what it starts",
-          "[orchestrator][view][bulk]")
+          "[norca][view][bulk]")
 {
     auto const engine = bootEngine(workWorld());
     auto const needsYou = itemsIn(engine, WorkGroup::NeedsYou);
@@ -47,7 +47,7 @@ TEST_CASE("Bulk dialog: opens on a group with the suggested tasks and counts wha
     CHECK(lines.front() == "Start the suggested task on 2 merge requests");
 }
 
-TEST_CASE("Bulk dialog: one task for all counts the items it applies to", "[orchestrator][view][bulk]")
+TEST_CASE("Bulk dialog: one task for all counts the items it applies to", "[norca][view][bulk]")
 {
     auto const engine = bootEngine(workWorld());
     auto dialog = *openBulkDialog(engine, WorkGroup::NeedsYou, itemsIn(engine, WorkGroup::NeedsYou));
@@ -62,7 +62,7 @@ TEST_CASE("Bulk dialog: one task for all counts the items it applies to", "[orch
     CHECK_FALSE(std::ranges::contains(fixCi, "issue"));
 }
 
-TEST_CASE("Bulk dialog: ←/→ step the task, ⏎ starts, esc closes", "[orchestrator][view][bulk]")
+TEST_CASE("Bulk dialog: ←/→ step the task, ⏎ starts, esc closes", "[norca][view][bulk]")
 {
     auto const engine = bootEngine(workWorld());
     auto interaction = Interaction {};
@@ -94,7 +94,7 @@ TEST_CASE("Bulk dialog: ←/→ step the task, ⏎ starts, esc closes", "[orches
     CHECK(interaction.overlay == Overlay::None);
 }
 
-TEST_CASE("Bulk dialog: a group whose items all have runs does not open", "[orchestrator][view][bulk]")
+TEST_CASE("Bulk dialog: a group whose items all have runs does not open", "[norca][view][bulk]")
 {
     auto const engine = bootEngine(workWorld());
     auto items = itemsIn(engine, WorkGroup::NeedsYou);
@@ -103,7 +103,7 @@ TEST_CASE("Bulk dialog: a group whose items all have runs does not open", "[orch
 }
 
 TEST_CASE("Bulk dialog: the palette entry opens it on the selected line's group",
-          "[orchestrator][view][bulk]")
+          "[norca][view][bulk]")
 {
     auto fixture = DashboardFixture { workWorld() };
     CHECK(fixture.dashboard.input("w").empty());
@@ -117,7 +117,7 @@ TEST_CASE("Bulk dialog: the palette entry opens it on the selected line's group"
 }
 
 TEST_CASE("Bulk dialog: a choice the group no longer offers starts the suggested task",
-          "[orchestrator][view][bulk]")
+          "[norca][view][bulk]")
 {
     auto const engine = bootEngine(workWorld());
     auto interaction = Interaction {};

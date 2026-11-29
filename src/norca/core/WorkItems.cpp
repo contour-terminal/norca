@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/core/WorkItems.hpp>
+#include <norca/core/WorkItems.hpp>
 
 #include <algorithm>
 #include <charconv>
@@ -12,12 +12,12 @@
 #include <utility>
 #include <variant>
 
-#include <orchestrator/core/IssueSources.hpp>
-#include <orchestrator/core/Naming.hpp>
-#include <orchestrator/core/Overloaded.hpp>
-#include <orchestrator/core/TaskRoles.hpp>
+#include <norca/core/IssueSources.hpp>
+#include <norca/core/Naming.hpp>
+#include <norca/core/Overloaded.hpp>
+#include <norca/core/TaskRoles.hpp>
 
-namespace orchestrator
+namespace norca
 {
 
 namespace
@@ -683,4 +683,4 @@ WorkerDef const& defaultWorker(Config const& config, std::span<Run const> runs, 
     return least != takers.end() ? *least : own;
 }
 
-} // namespace orchestrator
+} // namespace norca

@@ -8,14 +8,14 @@
 #include <string>
 #include <string_view>
 
-#include <orchestrator/core/ArgumentKinds.hpp>
-#include <orchestrator/core/Fixtures.hpp>
-#include <orchestrator/core/Record.hpp>
-#include <orchestrator/core/Run.hpp>
-#include <orchestrator/core/Stats.hpp>
+#include <norca/core/ArgumentKinds.hpp>
+#include <norca/core/Fixtures.hpp>
+#include <norca/core/Record.hpp>
+#include <norca/core/Run.hpp>
+#include <norca/core/Stats.hpp>
 
 using namespace std::string_view_literals;
-using namespace orchestrator;
+using namespace norca;
 
 namespace
 {
@@ -66,13 +66,13 @@ namespace
 
 } // namespace
 
-TEST_CASE("a finished run's line is the contract's", "[orchestrator][record]")
+TEST_CASE("a finished run's line is the contract's", "[norca][record]")
 {
     auto const line = recordLine(finishedRun());
     auto const expected = readFixture(FixtureRoot::Contract, "agent-runs/format-1/finished.json");
-    if (std::getenv("ORCHESTRATOR_UPDATE_GOLDENS") != nullptr)
+    if (std::getenv("NORCA_UPDATE_GOLDENS") != nullptr)
     {
-        auto file = std::ofstream { std::filesystem::path { ORCHESTRATOR_CONTRACT_DIR }
+        auto file = std::ofstream { std::filesystem::path { NORCA_CONTRACT_DIR }
                                     / "agent-runs/format-1/finished.json" };
         file << line << '\n';
     }
@@ -82,7 +82,7 @@ TEST_CASE("a finished run's line is the contract's", "[orchestrator][record]")
 }
 
 TEST_CASE("a line that would not fit an argument leaves out the least telling first",
-          "[orchestrator][record]")
+          "[norca][record]")
 {
     auto run = finishedRun();
     run.history.assign(MaxHistory, StateChange { .wallMs = 1, .state = std::string(100, 'r') });
@@ -97,7 +97,7 @@ TEST_CASE("a line that would not fit an argument leaves out the least telling fi
     CHECK(withoutTools.contains(R"("tools":[])"));
 }
 
-TEST_CASE("whether a run was recorded is stored with it", "[orchestrator][record]")
+TEST_CASE("whether a run was recorded is stored with it", "[norca][record]")
 {
     auto run = finishedRun();
     CHECK(runFromJson(toJson(run))->ledger == Ledger::Pending);

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/view/HitMap.hpp>
+#include <norca/view/HitMap.hpp>
 
 #include <ranges>
 #include <vector>
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 void HitMap::add(core::tui::Rect area, Hit hit)
@@ -25,4 +25,4 @@ std::vector<HitRegion> HitMap::regionsAt(int x, int y) const
         | std::views::filter([&](HitRegion const& region) { return region.area.contains(x, y); }));
 }
 
-} // namespace orchestrator::view
+} // namespace norca::view

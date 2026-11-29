@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/core/Run.hpp>
+#include <norca/core/Run.hpp>
 
 #include <algorithm>
 #include <array>
@@ -19,33 +19,33 @@
 #include <vector>
 
 #include <glaze/glaze.hpp>
-#include <orchestrator/core/Agents.hpp>
-#include <orchestrator/core/ArgumentKinds.hpp>
-#include <orchestrator/core/Commands.hpp>
-#include <orchestrator/core/HostPaths.hpp>
-#include <orchestrator/core/Json.hpp>
-#include <orchestrator/core/Model.hpp>
-#include <orchestrator/core/Naming.hpp>
-#include <orchestrator/core/OperationState.hpp>
-#include <orchestrator/core/Overloaded.hpp>
-#include <orchestrator/core/Provider.hpp>
-#include <orchestrator/core/RunJson.hpp>
-#include <orchestrator/core/Sanitize.hpp>
+#include <norca/core/Agents.hpp>
+#include <norca/core/ArgumentKinds.hpp>
+#include <norca/core/Commands.hpp>
+#include <norca/core/HostPaths.hpp>
+#include <norca/core/Json.hpp>
+#include <norca/core/Model.hpp>
+#include <norca/core/Naming.hpp>
+#include <norca/core/OperationState.hpp>
+#include <norca/core/Overloaded.hpp>
+#include <norca/core/Provider.hpp>
+#include <norca/core/RunJson.hpp>
+#include <norca/core/Sanitize.hpp>
 
 using namespace std::string_view_literals;
 
 /// The stored run's keys are its members' names, but for nearTab: the key stays `near`, as stored before the
 /// member was renamed (Windows' <windows.h> defines `near` as an empty macro).
 template <>
-struct glz::meta<orchestrator::run::detail::JsonRun>
+struct glz::meta<norca::run::detail::JsonRun>
 {
-    using T = orchestrator::run::detail::JsonRun;
+    using T = norca::run::detail::JsonRun;
     /// Renames the one member whose key differs; glaze finds it by this spelling.
     // NOLINTNEXTLINE(readability-identifier-naming)
     static constexpr auto modify = glz::object("near", &T::nearTab);
 };
 
-namespace orchestrator
+namespace norca
 {
 
 namespace
@@ -1539,4 +1539,4 @@ std::optional<Run> runFromJson(std::string_view text)
 
 // }}}
 
-} // namespace orchestrator
+} // namespace norca

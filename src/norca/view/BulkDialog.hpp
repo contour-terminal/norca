@@ -15,12 +15,12 @@
 #include <string>
 #include <vector>
 
-#include <orchestrator/core/Engine.hpp>
-#include <orchestrator/core/WorkGroups.hpp>
-#include <orchestrator/core/WorkItems.hpp>
-#include <orchestrator/view/HitMap.hpp>
+#include <norca/core/Engine.hpp>
+#include <norca/core/WorkGroups.hpp>
+#include <norca/core/WorkItems.hpp>
+#include <norca/view/HitMap.hpp>
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 /// An open "run a task on this group" dialog.
@@ -84,4 +84,4 @@ class BulkDialogView final: public core::tui::Component
     HitMap& _hits;
 };
 
-} // namespace orchestrator::view
+} // namespace norca::view

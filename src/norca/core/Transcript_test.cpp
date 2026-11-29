@@ -6,11 +6,11 @@
 #include <string_view>
 #include <vector>
 
-#include <orchestrator/core/Fixtures.hpp>
-#include <orchestrator/core/Transcript.hpp>
+#include <norca/core/Fixtures.hpp>
+#include <norca/core/Transcript.hpp>
 
 using namespace std::string_view_literals;
-using namespace orchestrator;
+using namespace norca;
 
 namespace
 {
@@ -25,7 +25,7 @@ namespace
 
 } // namespace
 
-TEST_CASE("format 1 pages parse", "[orchestrator][transcript]")
+TEST_CASE("format 1 pages parse", "[norca][transcript]")
 {
     SECTION("the recorded session")
     {
@@ -59,7 +59,7 @@ TEST_CASE("format 1 pages parse", "[orchestrator][transcript]")
     }
 }
 
-TEST_CASE("each entry keeps the offset its own instant had", "[orchestrator][transcript]")
+TEST_CASE("each entry keeps the offset its own instant had", "[norca][transcript]")
 {
     auto const page = parseTranscriptPage(
         R"({"format":1,"session":"s","writtenBy":"2.1.328","page":1,"pages":1,"notUnderstood":0,"entries":[)"
@@ -76,7 +76,7 @@ TEST_CASE("each entry keeps the offset its own instant had", "[orchestrator][tra
     CHECK_FALSE(page->entries[3].utcOffsetMinutes.has_value());
 }
 
-TEST_CASE("an unknown kind is counted, not fatal", "[orchestrator][transcript]")
+TEST_CASE("an unknown kind is counted, not fatal", "[norca][transcript]")
 {
     auto const page = parseTranscriptPage(
         R"({"format":1,"session":"00000000-0000-4000-8000-000000000001","writtenBy":"9.9.9","page":1,"pages":1,)"
@@ -90,7 +90,7 @@ TEST_CASE("an unknown kind is counted, not fatal", "[orchestrator][transcript]")
     CHECK(page->notUnderstood == 3);
 }
 
-TEST_CASE("another format is a format mismatch", "[orchestrator][transcript]")
+TEST_CASE("another format is a format mismatch", "[norca][transcript]")
 {
     CHECK(parseTranscriptPage(R"({"format":2,"session":"s","page":1,"pages":1,"entries":[]})").error()
           == TranscriptReadError::FormatMismatch);
@@ -100,7 +100,7 @@ TEST_CASE("another format is a format mismatch", "[orchestrator][transcript]")
     CHECK(parseTranscriptPage(R"({"entries":[]})").error() == TranscriptReadError::FormatMismatch);
 }
 
-TEST_CASE("a page that is not JSON or not a page is refused", "[orchestrator][transcript]")
+TEST_CASE("a page that is not JSON or not a page is refused", "[norca][transcript]")
 {
     CHECK(parseTranscriptPage("").error() == TranscriptReadError::NotJson);
     CHECK(parseTranscriptPage(R"({"format":1,"entries":[)").error() == TranscriptReadError::NotJson);
@@ -108,7 +108,7 @@ TEST_CASE("a page that is not JSON or not a page is refused", "[orchestrator][tr
     CHECK(parseTranscriptPage(R"({"format":1,"entries":5})").error() == TranscriptReadError::WrongShape);
 }
 
-TEST_CASE("the verb's refusal is a format mismatch", "[orchestrator][transcript]")
+TEST_CASE("the verb's refusal is a format mismatch", "[norca][transcript]")
 {
     CHECK(classifyTranscriptFailure("unsupported transcript format 1; this contour prints 2\n")
           == TranscriptReadError::FormatMismatch);

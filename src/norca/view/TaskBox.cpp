@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/view/TaskBox.hpp>
+#include <norca/view/TaskBox.hpp>
 
 #include <core/tui/KeyCode.hpp>
 #include <core/tui/Modifier.hpp>
@@ -17,15 +17,15 @@
 #include <utility>
 #include <vector>
 
-#include <orchestrator/core/Utf8.hpp>
-#include <orchestrator/core/WorkItems.hpp>
-#include <orchestrator/view/Keys.hpp>
-#include <orchestrator/view/NavInput.hpp>
-#include <orchestrator/view/Sections.hpp>
-#include <orchestrator/view/TextEdit.hpp>
-#include <orchestrator/view/Theme.hpp>
+#include <norca/core/Utf8.hpp>
+#include <norca/core/WorkItems.hpp>
+#include <norca/view/Keys.hpp>
+#include <norca/view/NavInput.hpp>
+#include <norca/view/Sections.hpp>
+#include <norca/view/TextEdit.hpp>
+#include <norca/view/Theme.hpp>
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 namespace
@@ -545,4 +545,4 @@ TaskBoxLayout const& TaskBoxView::layoutAt(int width) const
     return _cache->layout;
 }
 
-} // namespace orchestrator::view
+} // namespace norca::view

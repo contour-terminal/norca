@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/view/BoardMarkdown.hpp>
+#include <norca/view/BoardMarkdown.hpp>
 
 #include <algorithm>
 #include <array>
@@ -11,11 +11,11 @@
 #include <utility>
 #include <vector>
 
-#include <orchestrator/view/Sections.hpp>
+#include <norca/view/Sections.hpp>
 
 using namespace std::string_view_literals;
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 namespace
@@ -237,4 +237,4 @@ std::vector<BoardLine> renderBoardMarkdown(std::span<std::string const> lines)
     return out;
 }
 
-} // namespace orchestrator::view
+} // namespace norca::view

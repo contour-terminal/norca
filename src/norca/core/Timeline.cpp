@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/core/Timeline.hpp>
+#include <norca/core/Timeline.hpp>
 
 #include <algorithm>
 #include <optional>
@@ -8,7 +8,7 @@
 
 using namespace std::string_view_literals;
 
-namespace orchestrator
+namespace norca
 {
 
 namespace
@@ -96,4 +96,4 @@ Timeline timelineOf(std::span<Run const> runs, uint64_t nowWallMs)
     return timeline;
 }
 
-} // namespace orchestrator
+} // namespace norca

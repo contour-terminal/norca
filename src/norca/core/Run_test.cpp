@@ -16,74 +16,74 @@
 #include <variant>
 #include <vector>
 
-#include <orchestrator/core/Agents.hpp>
-#include <orchestrator/core/ArgumentKinds.hpp>
-#include <orchestrator/core/Commands.hpp>
-#include <orchestrator/core/HostOutput.hpp>
-#include <orchestrator/core/Model.hpp>
-#include <orchestrator/core/Naming.hpp>
-#include <orchestrator/core/Run.hpp>
-#include <orchestrator/core/UnmeasuredSources.hpp>
+#include <norca/core/Agents.hpp>
+#include <norca/core/ArgumentKinds.hpp>
+#include <norca/core/Commands.hpp>
+#include <norca/core/HostOutput.hpp>
+#include <norca/core/Model.hpp>
+#include <norca/core/Naming.hpp>
+#include <norca/core/Run.hpp>
+#include <norca/core/UnmeasuredSources.hpp>
 
 using namespace std::string_view_literals;
 
 namespace
 {
 
-using orchestrator::AgentStatus;
-using orchestrator::Blocked;
-using orchestrator::ChangeRequestRef;
-using orchestrator::CheckoutListed;
-using orchestrator::CheckoutUnknown;
-using orchestrator::CloseAgentPane;
-using orchestrator::CommandFailed;
-using orchestrator::CommandOk;
-using orchestrator::CwdMissing;
-using orchestrator::Dismiss;
-using orchestrator::Done;
-using orchestrator::EndByUser;
-using orchestrator::Ended;
-using orchestrator::Ending;
-using orchestrator::EndStep;
-using orchestrator::Fate;
-using orchestrator::FileReadError;
-using orchestrator::Finished;
-using orchestrator::Forget;
-using orchestrator::GitFileRead;
-using orchestrator::IssueRef;
-using orchestrator::ItemRef;
-using orchestrator::JiraRef;
-using orchestrator::Lost;
-using orchestrator::MarkSeen;
-using orchestrator::MaxHistory;
-using orchestrator::OpenAgentPane;
-using orchestrator::OutputExtent;
-using orchestrator::PaneGone;
-using orchestrator::PaneOpened;
-using orchestrator::PaneOpenFailed;
-using orchestrator::PathStyle;
-using orchestrator::Persist;
-using orchestrator::PrepareStep;
-using orchestrator::Preparing;
-using orchestrator::ReadGitFile;
-using orchestrator::Removal;
-using orchestrator::RepoCommands;
-using orchestrator::RetryRemoval;
-using orchestrator::Run;
-using orchestrator::RunDeclared;
-using orchestrator::RunEffect;
-using orchestrator::RunFailure;
-using orchestrator::runFromJson;
-using orchestrator::RunInput;
-using orchestrator::Running;
-using orchestrator::RunState;
-using orchestrator::RunStats;
-using orchestrator::Seen;
-using orchestrator::StateChange;
-using orchestrator::StatsCost;
-using orchestrator::StatusReported;
-using orchestrator::StepContext;
-using orchestrator::WorktreeListing;
+using norca::AgentStatus;
+using norca::Blocked;
+using norca::ChangeRequestRef;
+using norca::CheckoutListed;
+using norca::CheckoutUnknown;
+using norca::CloseAgentPane;
+using norca::CommandFailed;
+using norca::CommandOk;
+using norca::CwdMissing;
+using norca::Dismiss;
+using norca::Done;
+using norca::EndByUser;
+using norca::Ended;
+using norca::Ending;
+using norca::EndStep;
+using norca::Fate;
+using norca::FileReadError;
+using norca::Finished;
+using norca::Forget;
+using norca::GitFileRead;
+using norca::IssueRef;
+using norca::ItemRef;
+using norca::JiraRef;
+using norca::Lost;
+using norca::MarkSeen;
+using norca::MaxHistory;
+using norca::OpenAgentPane;
+using norca::OutputExtent;
+using norca::PaneGone;
+using norca::PaneOpened;
+using norca::PaneOpenFailed;
+using norca::PathStyle;
+using norca::Persist;
+using norca::PrepareStep;
+using norca::Preparing;
+using norca::ReadGitFile;
+using norca::Removal;
+using norca::RepoCommands;
+using norca::RetryRemoval;
+using norca::Run;
+using norca::RunDeclared;
+using norca::RunEffect;
+using norca::RunFailure;
+using norca::runFromJson;
+using norca::RunInput;
+using norca::Running;
+using norca::RunState;
+using norca::RunStats;
+using norca::Seen;
+using norca::StateChange;
+using norca::StatsCost;
+using norca::StatusReported;
+using norca::StepContext;
+using norca::WorktreeListing;
 
 // {{{ the run every row starts from
 
@@ -135,7 +135,7 @@ enum class Item : uint8_t
         .id = "pr-2334-20261113-150847",
         .repo = "contour",
         .repoPath = std::string(MainCheckout),
-        .forge = orchestrator::Forge::GitHub,
+        .forge = norca::Forge::GitHub,
         .remote = "origin",
         .base = "master",
         .item = itemRef(item),
@@ -167,7 +167,7 @@ enum class Item : uint8_t
 /// The effects beginRun() returns; none when it refuses.
 [[nodiscard]] std::vector<RunEffect> beginEffects(Run& run)
 {
-    return orchestrator::beginRun(run, knownContext()).value_or(std::vector<RunEffect> {});
+    return norca::beginRun(run, knownContext()).value_or(std::vector<RunEffect> {});
 }
 
 // }}}
@@ -1284,13 +1284,13 @@ constexpr auto CleanLongStatus = "On branch agent/x\nnothing to commit, working 
 
 } // namespace
 
-TEST_CASE("the run's transition table", "[orchestrator][run]")
+TEST_CASE("the run's transition table", "[norca][run]")
 {
     for (auto const& row: transitionRows())
     {
         auto run = runFor(row);
         auto const before = describe(run.state);
-        auto const effects = orchestrator::advance(run, row.input, contextFor(row));
+        auto const effects = norca::advance(run, row.input, contextFor(row));
         // An empty `to` reads "unchanged".
         auto const to = row.to.empty() ? before : std::string(row.to);
         CAPTURE(row.from, before, row.input.index());
@@ -1300,10 +1300,10 @@ TEST_CASE("the run's transition table", "[orchestrator][run]")
     }
 }
 
-TEST_CASE("the index check decides on what the host keeps of a listing of any size", "[orchestrator][run]")
+TEST_CASE("the index check decides on what the host keeps of a listing of any size", "[norca][run]")
 {
-    using orchestrator::indexListing;
-    using orchestrator::keptByHost;
+    using norca::indexListing;
+    using norca::keptByHost;
 
     // 30000 entries list some 2.4 MB, more than the host keeps of a stream; a repository of 21557 tracked
     // files was measured at 2.1 MB.
@@ -1343,7 +1343,7 @@ TEST_CASE("the index check decides on what the host keeps of a listing of any si
         // Even the marked entries alone exceed the host's cap: what is kept is no whole answer.
         { .name = "more marked entries than the host keeps", .listing = manyFlagged, .to = CutKept },
     };
-    REQUIRE(indexListing(Files).size() > orchestrator::hostStreamCap());
+    REQUIRE(indexListing(Files).size() > norca::hostStreamCap());
     for (auto const& row: rows)
     {
         CAPTURE(row.name);
@@ -1353,18 +1353,18 @@ TEST_CASE("the index check decides on what the host keeps of a listing of any si
         auto const input = kept.extent == OutputExtent::Whole
                                ? RunInput { CommandOk { kept.text } }
                                : RunInput { CommandFailed { "its output was cut at the host's limit" } };
-        auto const effects = orchestrator::advance(run, input, knownContext());
+        auto const effects = norca::advance(run, input, knownContext());
         CHECK_FALSE(effects.empty());
         CHECK(describe(run.state) == row.to);
     }
 }
 
-TEST_CASE("reachability keeps a detached-HEAD commit", "[orchestrator][run]")
+TEST_CASE("reachability keeps a detached-HEAD commit", "[norca][run]")
 {
     // Measured: after a commit on a detached HEAD, `git for-each-ref --contains HEAD` prints nothing and
     // `git status --porcelain` is empty, so only this step stands between the commit and its loss.
     auto run = makeRun(Item::Pr, endingAt(EndStep::Reachable));
-    auto const effects = orchestrator::advance(run, CommandOk { "" }, knownContext());
+    auto const effects = norca::advance(run, CommandOk { "" }, knownContext());
     auto const* const finished = std::get_if<Finished>(&run.state);
     REQUIRE(finished != nullptr);
     CHECK(finished->fate == Fate::Kept);
@@ -1372,7 +1372,7 @@ TEST_CASE("reachability keeps a detached-HEAD commit", "[orchestrator][run]")
     CHECK(describe(effects) == "persist");
 }
 
-TEST_CASE("a .git that became a directory keeps the run", "[orchestrator][run]")
+TEST_CASE("a .git that became a directory keeps the run", "[norca][run]")
 {
     struct Row
     {
@@ -1391,39 +1391,39 @@ TEST_CASE("a .git that became a directory keeps the run", "[orchestrator][run]")
     {
         CAPTURE(row.error);
         auto run = makeRun(Item::Pr, endingAt(EndStep::Verify));
-        auto const effects = orchestrator::advance(run, gitFileError(row.error), knownContext());
+        auto const effects = norca::advance(run, gitFileError(row.error), knownContext());
         auto const* const finished = std::get_if<Finished>(&run.state);
         REQUIRE(finished != nullptr);
         CHECK(finished->fate == row.fate);
         CHECK(describe(effects) == "persist");
         // A kept run cannot be dismissed: it stays in the store until its worktree is gone.
-        CHECK(describe(orchestrator::advance(run, Dismiss {}, knownContext()))
+        CHECK(describe(norca::advance(run, Dismiss {}, knownContext()))
               == (row.fate == Fate::Kept ? "" : "forget"));
     }
 }
 
-TEST_CASE("a run that never reported is its own ended value", "[orchestrator][run]")
+TEST_CASE("a run that never reported is its own ended value", "[norca][run]")
 {
     auto run = makeRun(Item::Issue, Running {});
     run.pane = "pane-7";
     auto const context = knownContext();
-    CHECK(describe(orchestrator::advance(run, PaneGone {}, context)) == "persist, read-git-file");
+    CHECK(describe(norca::advance(run, PaneGone {}, context)) == "persist, read-git-file");
     CHECK_FALSE(run.pane.has_value());
     CHECK_FALSE(run.lastStatus.has_value());
-    CHECK(describe(orchestrator::advance(run, GitFileRead { .content = IntactGitFile }, context))
+    CHECK(describe(norca::advance(run, GitFileRead { .content = IntactGitFile }, context))
           == "persist, run git-common-dir");
-    CHECK(describe(orchestrator::advance(run, CommandOk { MainCommonDir }, context))
+    CHECK(describe(norca::advance(run, CommandOk { MainCommonDir }, context))
           == "persist, run git-index-flags");
-    CHECK(describe(orchestrator::advance(
+    CHECK(describe(norca::advance(
               run, CommandOk { "H 100644 78981922613b2afb6025042ff6bd878ac1994e85 0\ta.txt\n" }, context))
           == "persist, run git-head-reachable");
-    CHECK(describe(orchestrator::advance(run, CommandOk { "c\trefs/heads/agent/x\n" }, context))
+    CHECK(describe(norca::advance(run, CommandOk { "c\trefs/heads/agent/x\n" }, context))
           == "persist, run git-operation-state");
-    CHECK(describe(orchestrator::advance(run, CommandOk { CleanLongStatus }, context))
+    CHECK(describe(norca::advance(run, CommandOk { CleanLongStatus }, context))
           == "persist, run git-status");
-    CHECK(describe(orchestrator::advance(run, CommandOk { "" }, context))
+    CHECK(describe(norca::advance(run, CommandOk { "" }, context))
           == "persist, run git-worktree-remove path");
-    CHECK(describe(orchestrator::advance(run, CommandOk { "" }, context)) == "persist");
+    CHECK(describe(norca::advance(run, CommandOk { "" }, context)) == "persist");
     CHECK(describe(run.state) == "Finished(never-reported, removed, new)");
     CHECK_FALSE(run.lastStatus.has_value());
     auto const* const finished = std::get_if<Finished>(&run.state);
@@ -1431,85 +1431,85 @@ TEST_CASE("a run that never reported is its own ended value", "[orchestrator][ru
     CHECK(finished->endedWallMs == NowMs);
 }
 
-TEST_CASE("a worktree gone after its own removal was asked for is removed, not gone", "[orchestrator][run]")
+TEST_CASE("a worktree gone after its own removal was asked for is removed, not gone", "[norca][run]")
 {
     // The remove succeeded, then the guest restarted before its result arrived.
     auto const context = knownContext();
     auto run = makeRun(Item::Pr, endingAt(EndStep::Status, Ended::EndedByYou));
-    CHECK(describe(orchestrator::advance(run, CommandOk { "" }, context))
+    CHECK(describe(norca::advance(run, CommandOk { "" }, context))
           == "persist, run git-worktree-remove path");
-    auto const stored = orchestrator::runFromJson(orchestrator::toJson(run));
+    auto const stored = norca::runFromJson(norca::toJson(run));
     REQUIRE(stored.has_value());
     run = *stored;
-    CHECK(describe(orchestrator::advance(run, Lost {}, context)) == "persist, read-git-file");
-    CHECK(describe(orchestrator::advance(run, gitFileError(FileReadError::DirectoryMissing), context))
+    CHECK(describe(norca::advance(run, Lost {}, context)) == "persist, read-git-file");
+    CHECK(describe(norca::advance(run, gitFileError(FileReadError::DirectoryMissing), context))
           == "persist");
     CHECK(describe(run.state) == "Finished(ended-by-you, removed, new)");
 
     // Without the removal asked for, the same read means someone else removed it.
     auto other = makeRun(Item::Pr, endingAt(EndStep::Status, Ended::EndedByYou));
-    (void) orchestrator::advance(other, Lost {}, context);
-    (void) orchestrator::advance(other, gitFileError(FileReadError::DirectoryMissing), context);
+    (void) norca::advance(other, Lost {}, context);
+    (void) norca::advance(other, gitFileError(FileReadError::DirectoryMissing), context);
     CHECK(describe(other.state) == "Finished(worktree-gone, removed, new)");
 }
 
-TEST_CASE("a kept run re-checked on a poll stays seen", "[orchestrator][run]")
+TEST_CASE("a kept run re-checked on a poll stays seen", "[norca][run]")
 {
     auto const context = knownContext();
     auto run = makeRun(Item::Pr, kept(Ended::Completed, Seen::Opened));
 
     // Still dirty: kept again, with the new entries, still seen, still ended when it first ended.
-    CHECK(describe(orchestrator::advance(run, RetryRemoval {}, context)) == "persist, read-git-file");
-    CHECK_FALSE(orchestrator::countsAsActive(run));
-    CHECK(orchestrator::isUnfinished(run));
-    (void) orchestrator::advance(run, GitFileRead { .content = IntactGitFile }, context);
-    (void) orchestrator::advance(run, CommandOk { MainCommonDir }, context);
-    (void) orchestrator::advance(
+    CHECK(describe(norca::advance(run, RetryRemoval {}, context)) == "persist, read-git-file");
+    CHECK_FALSE(norca::countsAsActive(run));
+    CHECK(norca::isUnfinished(run));
+    (void) norca::advance(run, GitFileRead { .content = IntactGitFile }, context);
+    (void) norca::advance(run, CommandOk { MainCommonDir }, context);
+    (void) norca::advance(
         run, CommandOk { "H 100644 78981922613b2afb6025042ff6bd878ac1994e85 0\ta.txt\n" }, context);
-    (void) orchestrator::advance(run, CommandOk { "c\trefs/heads/x\n" }, context);
-    (void) orchestrator::advance(run, CommandOk { CleanLongStatus }, context);
-    (void) orchestrator::advance(run, CommandOk { "?? new.txt\n" }, context);
+    (void) norca::advance(run, CommandOk { "c\trefs/heads/x\n" }, context);
+    (void) norca::advance(run, CommandOk { CleanLongStatus }, context);
+    (void) norca::advance(run, CommandOk { "?? new.txt\n" }, context);
     CHECK(describe(run.state) == "Finished(completed, kept, opened: ?? new.txt)");
     auto const* finished = std::get_if<Finished>(&run.state);
     REQUIRE(finished != nullptr);
     CHECK(finished->endedWallMs == StartedMs);
 
     // Cleaned up by hand: removed, still seen.
-    (void) orchestrator::advance(run, RetryRemoval {}, context);
-    (void) orchestrator::advance(run, gitFileError(FileReadError::DirectoryMissing), context);
+    (void) norca::advance(run, RetryRemoval {}, context);
+    (void) norca::advance(run, gitFileError(FileReadError::DirectoryMissing), context);
     CHECK(describe(run.state) == "Finished(completed, removed, opened)");
     finished = std::get_if<Finished>(&run.state);
     REQUIRE(finished != nullptr);
     CHECK(finished->endedWallMs == StartedMs);
 }
 
-TEST_CASE("a kept run opened while it is re-checked stays seen", "[orchestrator][run]")
+TEST_CASE("a kept run opened while it is re-checked stays seen", "[norca][run]")
 {
     auto const context = knownContext();
     auto run = makeRun(Item::Pr, kept(Ended::Completed));
-    (void) orchestrator::advance(run, RetryRemoval {}, context);
-    CHECK(describe(orchestrator::advance(run, MarkSeen {}, context)) == "persist");
-    CHECK(describe(orchestrator::advance(run, MarkSeen {}, context)).empty());
-    (void) orchestrator::advance(run, GitFileRead { .content = AlteredGitFile }, context);
+    (void) norca::advance(run, RetryRemoval {}, context);
+    CHECK(describe(norca::advance(run, MarkSeen {}, context)) == "persist");
+    CHECK(describe(norca::advance(run, MarkSeen {}, context)).empty());
+    (void) norca::advance(run, GitFileRead { .content = AlteredGitFile }, context);
     CHECK(describe(run.state)
           == "Finished(completed, kept, opened: .git file was changed; nothing was run there)");
 }
 
-TEST_CASE("a user ending the run waits for its tab", "[orchestrator][run]")
+TEST_CASE("a user ending the run waits for its tab", "[norca][run]")
 {
     auto const context = knownContext();
     auto run = makeRun(Item::Pr, Done {});
     run.pane = "pane-7";
     run.lastStatus = AgentStatus::Done;
-    CHECK(describe(orchestrator::advance(run, EndByUser {}, context)) == "persist, close-pane");
+    CHECK(describe(norca::advance(run, EndByUser {}, context)) == "persist, close-pane");
     CHECK(run.pane == "pane-7");
-    CHECK_FALSE(orchestrator::stepTag(run).has_value());
-    CHECK(describe(orchestrator::advance(run, PaneGone {}, context)) == "persist, read-git-file");
+    CHECK_FALSE(norca::stepTag(run).has_value());
+    CHECK(describe(norca::advance(run, PaneGone {}, context)) == "persist, read-git-file");
     CHECK_FALSE(run.pane.has_value());
     CHECK(describe(run.state) == "Ending(verify, ended-by-you)");
 }
 
-TEST_CASE("a tab whose opening failed is gone before the worktree is touched", "[orchestrator][run]")
+TEST_CASE("a tab whose opening failed is gone before the worktree is touched", "[norca][run]")
 {
     struct Row
     {
@@ -1526,64 +1526,64 @@ TEST_CASE("a tab whose opening failed is gone before the worktree is touched", "
     {
         CAPTURE(row.name);
         auto run = makeRun(Item::Issue, Preparing { PrepareStep::OpenPane });
-        CHECK(describe(orchestrator::advance(run, row.input, context)) == "persist, close-pane");
+        CHECK(describe(norca::advance(run, row.input, context)) == "persist, close-pane");
         // No git file read, no command: only the tab being gone moves it on.
         CHECK(
-            describe(orchestrator::advance(run, GitFileRead { .content = IntactGitFile }, context)).empty());
-        CHECK(describe(orchestrator::advance(run, CommandOk {}, context)).empty());
-        CHECK(describe(orchestrator::advance(run, PaneGone {}, context)) == "persist, read-git-file");
+            describe(norca::advance(run, GitFileRead { .content = IntactGitFile }, context)).empty());
+        CHECK(describe(norca::advance(run, CommandOk {}, context)).empty());
+        CHECK(describe(norca::advance(run, PaneGone {}, context)) == "persist, read-git-file");
         CHECK(describe(run.state) == "Ending(verify, preparation-failed)");
     }
 }
 
-TEST_CASE("an opened tab is the run's", "[orchestrator][run]")
+TEST_CASE("an opened tab is the run's", "[norca][run]")
 {
     auto run = makeRun(Item::Pr, Preparing { PrepareStep::OpenPane });
-    (void) orchestrator::advance(run, PaneOpened { .pane = "pane-7", .monoMs = 42 }, knownContext());
+    (void) norca::advance(run, PaneOpened { .pane = "pane-7", .monoMs = 42 }, knownContext());
     CHECK(run.pane == "pane-7");
     CHECK(run.runningSinceMs == 42);
 }
 
-TEST_CASE("a change is stamped with the monotonic time it was made at", "[orchestrator][run]")
+TEST_CASE("a change is stamped with the monotonic time it was made at", "[norca][run]")
 {
     auto context = knownContext();
     context.monoMs = 500;
     auto run = makeRun(Item::Pr, Preparing { PrepareStep::Fetch });
-    REQUIRE(orchestrator::beginRun(run, context).has_value());
+    REQUIRE(norca::beginRun(run, context).has_value());
     CHECK(run.changedMonoMs == 500);
 
     // An input the state does not await changes nothing, so it stamps nothing.
     context.monoMs = 600;
-    CHECK(describe(orchestrator::advance(run, PaneGone {}, context)).empty());
+    CHECK(describe(norca::advance(run, PaneGone {}, context)).empty());
     CHECK(run.changedMonoMs == 500);
 
     context.monoMs = 700;
-    CHECK_FALSE(describe(orchestrator::advance(run, CommandOk {}, context)).empty());
+    CHECK_FALSE(describe(norca::advance(run, CommandOk {}, context)).empty());
     CHECK(run.changedMonoMs == 700);
 }
 
-TEST_CASE("a kept run keeps at most so many status lines", "[orchestrator][run]")
+TEST_CASE("a kept run keeps at most so many status lines", "[norca][run]")
 {
     auto status = std::string {};
     for (auto const index: std::views::iota(0, 25))
         status += std::format("?? file{}.txt\n", index);
     auto run = makeRun(Item::Pr, endingAt(EndStep::Status));
-    (void) orchestrator::advance(run, CommandOk { status }, knownContext());
+    (void) norca::advance(run, CommandOk { status }, knownContext());
     auto const* const finished = std::get_if<Finished>(&run.state);
     REQUIRE(finished != nullptr);
-    REQUIRE(finished->entries.size() == orchestrator::MaxStatusEntries + 1);
+    REQUIRE(finished->entries.size() == norca::MaxStatusEntries + 1);
     CHECK(finished->entries.front() == "?? file0.txt");
-    CHECK(finished->entries[orchestrator::MaxStatusEntries - 1] == "?? file19.txt");
+    CHECK(finished->entries[norca::MaxStatusEntries - 1] == "?? file19.txt");
     CHECK(finished->entries.back() == "and 5 more");
 }
 
-TEST_CASE("a long reason is cut", "[orchestrator][run]")
+TEST_CASE("a long reason is cut", "[norca][run]")
 {
     auto const why = std::string(500, 'x');
     auto run = makeRun(Item::Pr, Preparing { PrepareStep::WorktreeAdd });
-    (void) orchestrator::advance(run, CommandFailed { why }, knownContext());
+    (void) norca::advance(run, CommandFailed { why }, knownContext());
     REQUIRE(run.failure.has_value());
-    CHECK(run.failure->why.size() <= orchestrator::MaxEntryChars * 3);
+    CHECK(run.failure->why.size() <= norca::MaxEntryChars * 3);
     CHECK(run.failure->why.ends_with("…"));
 }
 
@@ -1636,23 +1636,23 @@ struct AwaitingState
 
 } // namespace
 
-TEST_CASE("no awaited step swallows its result", "[orchestrator][run]")
+TEST_CASE("no awaited step swallows its result", "[norca][run]")
 {
     for (auto const& awaiting: awaitingStates())
     {
         for (auto const& input: awaiting.inputs)
         {
             auto run = makeRun(awaiting.item, awaiting.state);
-            REQUIRE(orchestrator::stepTag(run).has_value());
+            REQUIRE(norca::stepTag(run).has_value());
             auto const before = describe(run.state);
-            auto const effects = orchestrator::advance(run, input, knownContext());
+            auto const effects = norca::advance(run, input, knownContext());
             CAPTURE(awaiting.name, before, input.index());
             CHECK((describe(run.state) != before || !effects.empty()));
         }
     }
 }
 
-TEST_CASE("every effect list writes its step ahead of the call it makes", "[orchestrator][run]")
+TEST_CASE("every effect list writes its step ahead of the call it makes", "[norca][run]")
 {
     auto const checkWriteAhead = [](std::vector<RunEffect> const& effects) {
         CAPTURE(describe(effects));
@@ -1673,14 +1673,14 @@ TEST_CASE("every effect list writes its step ahead of the call it makes", "[orch
     {
         CAPTURE(row.from);
         auto run = runFor(row);
-        checkWriteAhead(orchestrator::advance(run, row.input, contextFor(row)));
+        checkWriteAhead(norca::advance(run, row.input, contextFor(row)));
     }
     for (auto const& awaiting: awaitingStates())
         for (auto const& input: awaiting.inputs)
         {
             CAPTURE(awaiting.name, input.index());
             auto run = makeRun(awaiting.item, awaiting.state);
-            checkWriteAhead(orchestrator::advance(run, input, knownContext()));
+            checkWriteAhead(norca::advance(run, input, knownContext()));
         }
     auto starting = makeRun(Item::Pr, Preparing { PrepareStep::Fetch });
     checkWriteAhead(beginEffects(starting));
@@ -1704,13 +1704,13 @@ namespace
     for (auto const& row: transitionRows())
     {
         auto run = runFor(row);
-        collect(orchestrator::advance(run, row.input, contextFor(row)));
+        collect(norca::advance(run, row.input, contextFor(row)));
     }
     for (auto const& awaiting: awaitingStates())
         for (auto const& input: awaiting.inputs)
         {
             auto run = makeRun(awaiting.item, awaiting.state);
-            collect(orchestrator::advance(run, input, knownContext()));
+            collect(norca::advance(run, input, knownContext()));
         }
     auto starting = makeRun(Item::Pr, Preparing { PrepareStep::Fetch });
     collect(beginEffects(starting));
@@ -1719,7 +1719,7 @@ namespace
 
 } // namespace
 
-TEST_CASE("every declared command passes its declaration", "[orchestrator][run]")
+TEST_CASE("every declared command passes its declaration", "[norca][run]")
 {
     auto const declarations = everyDeclaration();
     auto names = std::vector<std::string_view> {};
@@ -1727,25 +1727,25 @@ TEST_CASE("every declared command passes its declaration", "[orchestrator][run]"
     {
         CAPTURE(declared.name);
         names.push_back(declared.name);
-        auto const* const command = orchestrator::findCommand(declared.name);
+        auto const* const command = norca::findCommand(declared.name);
         REQUIRE(command != nullptr);
         auto placeholders = std::vector<std::string_view> {};
         for (auto const word: command->argv)
-            if (auto const name = orchestrator::placeholderName(word))
+            if (auto const name = norca::placeholderName(word))
                 placeholders.push_back(*name);
         auto argumentNames = std::vector<std::string_view> {};
         for (auto const& argument: declared.arguments)
         {
             CAPTURE(argument.name, argument.value);
             argumentNames.push_back(argument.name);
-            auto const* const decl = orchestrator::findArgumentDecl(argument.name);
+            auto const* const decl = norca::findArgumentDecl(argument.name);
             REQUIRE(decl != nullptr);
-            CHECK(orchestrator::argumentAccepts(decl->kind, argument.value));
+            CHECK(norca::argumentAccepts(decl->kind, argument.value));
         }
         std::ranges::sort(placeholders);
         std::ranges::sort(argumentNames);
         CHECK(argumentNames == placeholders);
-        CHECK(orchestrator::substitute(command->argv, declared.arguments).has_value());
+        CHECK(norca::substitute(command->argv, declared.arguments).has_value());
     }
     std::ranges::sort(names);
     auto const [first, last] = std::ranges::unique(names);
@@ -1765,7 +1765,7 @@ TEST_CASE("every declared command passes its declaration", "[orchestrator][run]"
                                              "git-worktree-remove-inside" });
 }
 
-TEST_CASE("the values each command is passed", "[orchestrator][run]")
+TEST_CASE("the values each command is passed", "[norca][run]")
 {
     struct Row
     {
@@ -1812,7 +1812,7 @@ TEST_CASE("the values each command is passed", "[orchestrator][run]")
         // The fetch is started by beginRun(); every other command by advance().
         auto const effects = row.command == "git-fetch"
                                  ? beginEffects(run)
-                                 : orchestrator::advance(run, row.input, knownContext());
+                                 : norca::advance(run, row.input, knownContext());
         REQUIRE(effects.size() == 2);
         auto const* const declared = std::get_if<RunDeclared>(&effects[1]);
         REQUIRE(declared != nullptr);
@@ -1824,7 +1824,7 @@ TEST_CASE("the values each command is passed", "[orchestrator][run]")
     }
 }
 
-TEST_CASE("a value its kind refuses is never passed", "[orchestrator][run]")
+TEST_CASE("a value its kind refuses is never passed", "[norca][run]")
 {
     auto const context = knownContext();
 
@@ -1832,15 +1832,15 @@ TEST_CASE("a value its kind refuses is never passed", "[orchestrator][run]")
     {
         auto run = makeRun(Item::Pr, Preparing { PrepareStep::Fetch });
         run.remote = "--upload-pack=evil";
-        CHECK(orchestrator::beginRun(run, context)
-              == std::unexpected { orchestrator::BeginError::NotStorable });
+        CHECK(norca::beginRun(run, context)
+              == std::unexpected { norca::BeginError::NotStorable });
         CHECK(describe(run.state) == "Preparing(fetch)");
     }
     SECTION("a worktree that is no path is kept instead of removed")
     {
         auto run = makeRun(Item::Pr, endingAt(EndStep::Status));
         run.worktree = "relative/../path";
-        CHECK(describe(orchestrator::advance(run, CommandOk {}, context)) == "persist");
+        CHECK(describe(norca::advance(run, CommandOk {}, context)) == "persist");
         CHECK(describe(run.state)
               == "Finished(completed, kept, new: git worktree remove failed: git-worktree-remove refused the "
                  "value "
@@ -1850,7 +1850,7 @@ TEST_CASE("a value its kind refuses is never passed", "[orchestrator][run]")
     {
         auto run = makeRun(Item::Pr, Preparing { PrepareStep::Fetch });
         run.base = "a..b";
-        CHECK(describe(orchestrator::advance(run, CommandOk {}, context)) == "persist, read-git-file");
+        CHECK(describe(norca::advance(run, CommandOk {}, context)) == "persist, read-git-file");
         CHECK(describe(run.state) == "Ending(verify, preparation-failed)");
     }
     SECTION("a session that is no UUID never opens a tab")
@@ -1858,15 +1858,15 @@ TEST_CASE("a value its kind refuses is never passed", "[orchestrator][run]")
         auto run = makeRun(Item::Pr, Preparing { PrepareStep::Checkout });
         run.session = "not-a-uuid";
         // No tab was asked for, so there is none to wait for.
-        CHECK(describe(orchestrator::advance(run, CommandOk {}, context)) == "persist, read-git-file");
+        CHECK(describe(norca::advance(run, CommandOk {}, context)) == "persist, read-git-file");
         // The run asks for no board, so its tab would be the plain one.
         CHECK(describe(run.failure) == "open-pane: agent-plain refused the value of {session}");
     }
     SECTION("beginRun leaves a started run alone")
     {
         auto run = makeRun(Item::Pr, Running {});
-        CHECK(orchestrator::beginRun(run, context)
-              == std::unexpected { orchestrator::BeginError::NotPreparing });
+        CHECK(norca::beginRun(run, context)
+              == std::unexpected { norca::BeginError::NotPreparing });
         CHECK(describe(run.state) == "Running");
     }
 }
@@ -1874,7 +1874,7 @@ TEST_CASE("a value its kind refuses is never passed", "[orchestrator][run]")
 // }}}
 // {{{ predicates
 
-TEST_CASE("stepTag, countsAsActive and isUnfinished per state", "[orchestrator][run]")
+TEST_CASE("stepTag, countsAsActive and isUnfinished per state", "[norca][run]")
 {
     struct Row
     {
@@ -1921,13 +1921,13 @@ TEST_CASE("stepTag, countsAsActive and isUnfinished per state", "[orchestrator][
     {
         auto const run = makeRun(Item::Pr, row.state);
         CAPTURE(describe(run.state));
-        CHECK(orchestrator::stepTag(run).value_or("") == row.tag);
-        CHECK(orchestrator::countsAsActive(run) == (row.active == Expect::Yes));
-        CHECK(orchestrator::isUnfinished(run) == (row.unfinished == Expect::Yes));
+        CHECK(norca::stepTag(run).value_or("") == row.tag);
+        CHECK(norca::countsAsActive(run) == (row.active == Expect::Yes));
+        CHECK(norca::isUnfinished(run) == (row.unfinished == Expect::Yes));
     }
 }
 
-TEST_CASE("stateFor", "[orchestrator][run]")
+TEST_CASE("stateFor", "[norca][run]")
 {
     struct Row
     {
@@ -1945,11 +1945,11 @@ TEST_CASE("stateFor", "[orchestrator][run]")
     for (auto const& row: Rows)
     {
         CAPTURE(row.status);
-        CHECK(describe(orchestrator::stateFor(row.status)) == row.state);
+        CHECK(describe(norca::stateFor(row.status)) == row.state);
     }
 }
 
-TEST_CASE("agentStatusName", "[orchestrator][run]")
+TEST_CASE("agentStatusName", "[norca][run]")
 {
     struct Row
     {
@@ -1967,11 +1967,11 @@ TEST_CASE("agentStatusName", "[orchestrator][run]")
     for (auto const& row: Rows)
     {
         CAPTURE(row.name);
-        CHECK(orchestrator::agentStatusName(row.status) == row.name);
+        CHECK(norca::agentStatusName(row.status) == row.name);
     }
 }
 
-TEST_CASE("gitFileIsIntact", "[orchestrator][run]")
+TEST_CASE("gitFileIsIntact", "[norca][run]")
 {
     struct Row
     {
@@ -2016,15 +2016,15 @@ TEST_CASE("gitFileIsIntact", "[orchestrator][run]")
     for (auto const& row: Rows)
     {
         CAPTURE(row.name);
-        CHECK(orchestrator::gitFileIsIntact(row.content, "/r/contour", Worktree, PathStyle::Posix)
+        CHECK(norca::gitFileIsIntact(row.content, "/r/contour", Worktree, PathStyle::Posix)
               == (row.intact == Expect::Yes));
     }
-    CHECK_FALSE(orchestrator::gitFileIsIntact(
+    CHECK_FALSE(norca::gitFileIsIntact(
         "gitdir: /r/contour/.git/worktrees/\n", "/r/contour", "/w/contour/", PathStyle::Posix));
 }
 
 TEST_CASE("gitFileIsIntact: a Windows worktree's .git names its main checkout with forward slashes",
-          "[orchestrator][run]")
+          "[norca][run]")
 {
     // Measured with git 2.55.0.windows.3: `git worktree add` writes the .git file in git's spelling, forward
     // slashes after the drive and one line end; the host spells the same directories with backslashes.
@@ -2074,18 +2074,18 @@ TEST_CASE("gitFileIsIntact: a Windows worktree's .git names its main checkout wi
     for (auto const& row: Rows)
     {
         CAPTURE(row.name);
-        CHECK(orchestrator::gitFileIsIntact(row.content, row.mainCheckout, Worktree, PathStyle::Windows)
+        CHECK(norca::gitFileIsIntact(row.content, row.mainCheckout, Worktree, PathStyle::Windows)
               == (row.intact == Expect::Yes));
     }
     // Read by the POSIX rule, git's spelling does not name the host's.
     CHECK_FALSE(
-        orchestrator::gitFileIsIntact("gitdir: C:/Users/u/src/contour/.git/worktrees/pr-1-20261113-150847\n",
+        norca::gitFileIsIntact("gitdir: C:/Users/u/src/contour/.git/worktrees/pr-1-20261113-150847\n",
                                       Main,
                                       Worktree,
                                       PathStyle::Posix));
 }
 
-TEST_CASE("commonDirIsMain", "[orchestrator][run]")
+TEST_CASE("commonDirIsMain", "[norca][run]")
 {
     struct Row
     {
@@ -2112,13 +2112,13 @@ TEST_CASE("commonDirIsMain", "[orchestrator][run]")
     for (auto const& row: Rows)
     {
         CAPTURE(row.name);
-        CHECK(orchestrator::commonDirIsMain(row.output, "/r/contour", PathStyle::Posix)
+        CHECK(norca::commonDirIsMain(row.output, "/r/contour", PathStyle::Posix)
               == (row.main == Expect::Yes));
     }
-    CHECK_FALSE(orchestrator::commonDirIsMain("/.git\n", "", PathStyle::Posix));
+    CHECK_FALSE(norca::commonDirIsMain("/.git\n", "", PathStyle::Posix));
 }
 
-TEST_CASE("commonDirIsMain: git's Windows spelling", "[orchestrator][run]")
+TEST_CASE("commonDirIsMain: git's Windows spelling", "[norca][run]")
 {
     // Measured with git 2.55.0.windows.3: `git rev-parse --path-format=absolute --git-common-dir` prints
     // forward slashes after the drive, and one line end.
@@ -2146,14 +2146,14 @@ TEST_CASE("commonDirIsMain: git's Windows spelling", "[orchestrator][run]")
     for (auto const& row: Rows)
     {
         CAPTURE(row.name);
-        CHECK(orchestrator::commonDirIsMain(row.output, Main, PathStyle::Windows)
+        CHECK(norca::commonDirIsMain(row.output, Main, PathStyle::Windows)
               == (row.main == Expect::Yes));
     }
     // Read by the POSIX rule, git's spelling does not name the host's.
-    CHECK_FALSE(orchestrator::commonDirIsMain("C:/Users/u/src/contour/.git\n", Main, PathStyle::Posix));
+    CHECK_FALSE(norca::commonDirIsMain("C:/Users/u/src/contour/.git\n", Main, PathStyle::Posix));
 }
 
-TEST_CASE("a Windows run's checks read git's spelling of its paths", "[orchestrator][run]")
+TEST_CASE("a Windows run's checks read git's spelling of its paths", "[norca][run]")
 {
     // The host spells the worktree with backslashes; git spells the main checkout (its worktree listing), the
     // .git file and the common directory with forward slashes. The run's checks go on past both.
@@ -2164,14 +2164,14 @@ TEST_CASE("a Windows run's checks read git's spelling of its paths", "[orchestra
     auto const context = StepContext { .mainCheckout = "C:/Users/u/src/contour"sv,
                                        .repoCommands = RepoCommands::Available,
                                        .wallMs = NowMs };
-    CHECK(describe(orchestrator::advance(run, PaneGone {}, context)) == "persist, read-git-file");
-    CHECK(describe(orchestrator::advance(
+    CHECK(describe(norca::advance(run, PaneGone {}, context)) == "persist, read-git-file");
+    CHECK(describe(norca::advance(
               run,
               GitFileRead { .content =
                                 "gitdir: C:/Users/u/src/contour/.git/worktrees/pr-2334-20261113-150847\n" },
               context))
           == "persist, run git-common-dir");
-    CHECK(describe(orchestrator::advance(run, CommandOk { "C:/Users/u/src/contour/.git\n" }, context))
+    CHECK(describe(norca::advance(run, CommandOk { "C:/Users/u/src/contour/.git\n" }, context))
           == "persist, run git-index-flags");
 }
 
@@ -2216,58 +2216,58 @@ void checkSame(Run const& actual, Run const& expected)
 } // namespace
 
 TEST_CASE("a run's permission profile round-trips, and one stored before profiles reads as none",
-          "[orchestrator][run]")
+          "[norca][run]")
 {
     auto run = makeRun(Item::Pr, Running {});
-    auto const argumentOf = [](orchestrator::Run const& of, std::string_view name) {
-        auto const arguments = orchestrator::agentPaneArguments(of);
-        auto const at = std::ranges::find(arguments, name, &orchestrator::Argument::name);
+    auto const argumentOf = [](norca::Run const& of, std::string_view name) {
+        auto const arguments = norca::agentPaneArguments(of);
+        auto const at = std::ranges::find(arguments, name, &norca::Argument::name);
         return at != arguments.end() ? std::optional { at->value } : std::nullopt;
     };
     // Stored before profiles existed: its agent got Claude Code's own settings alone.
     CHECK(argumentOf(run, "settings") == "{}");
-    auto const without = orchestrator::toJson(run);
+    auto const without = norca::toJson(run);
     CHECK_FALSE(without.contains("permissions"));
     CHECK_FALSE(without.contains("settings"));
 
     run.permissions = "standard";
     run.settings = R"({"permissions":{"defaultMode":"acceptEdits","allow":["Read"],"deny":[]}})";
     CHECK(argumentOf(run, "settings") == run.settings);
-    auto const read = orchestrator::runFromJson(orchestrator::toJson(run));
+    auto const read = norca::runFromJson(norca::toJson(run));
     REQUIRE(read.has_value());
     CHECK(read->permissions == run.permissions);
     CHECK(read->settings == run.settings);
 
     run.permissions = "a b";
-    CHECK_FALSE(orchestrator::isStorable(run));
+    CHECK_FALSE(norca::isStorable(run));
 }
 
-TEST_CASE("nearTab round-trips under the key near, and an absent one reads as none", "[orchestrator][run]")
+TEST_CASE("nearTab round-trips under the key near, and an absent one reads as none", "[norca][run]")
 {
     auto run = makeRun(Item::Pr, Running {});
     run.pane = "p1";
     run.nearTab = "0e1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b";
-    auto const json = orchestrator::toJson(run);
+    auto const json = norca::toJson(run);
     CHECK(json.contains(R"("near":"0e1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b")"));
     CHECK_FALSE(json.contains("nearTab"));
-    auto const read = orchestrator::runFromJson(json);
+    auto const read = norca::runFromJson(json);
     REQUIRE(read.has_value());
     CHECK(read->nearTab == run.nearTab);
 
     // A run stored before it existed has no near, and reads as none; one with none stores none.
     run.nearTab.reset();
-    auto const without = orchestrator::toJson(run);
+    auto const without = norca::toJson(run);
     CHECK_FALSE(without.contains("near"));
-    auto const readWithout = orchestrator::runFromJson(without);
+    auto const readWithout = norca::runFromJson(without);
     REQUIRE(readWithout.has_value());
     CHECK_FALSE(readWithout->nearTab.has_value());
 
     // A near that is no Name is no stored run.
     run.nearTab = "a b";
-    CHECK_FALSE(orchestrator::isStorable(run));
+    CHECK_FALSE(norca::isStorable(run));
 }
 
-TEST_CASE("runFromJson reads what toJson writes", "[orchestrator][run]")
+TEST_CASE("runFromJson reads what toJson writes", "[norca][run]")
 {
     auto resumed = endingAt(EndStep::Status, Ended::NeverReported);
     resumed.resumedFrom = kept(Ended::NeverReported, Seen::Opened);
@@ -2311,37 +2311,37 @@ TEST_CASE("runFromJson reads what toJson writes", "[orchestrator][run]")
                 }
                 run.runningSinceMs = 77;
                 run.changedMonoMs = 79;
-                auto const json = orchestrator::toJson(run);
+                auto const json = norca::toJson(run);
                 CAPTURE(json);
-                auto const read = orchestrator::runFromJson(json);
+                auto const read = norca::runFromJson(json);
                 REQUIRE(read.has_value());
                 checkSame(*read, run);
                 // The monotonic fields mean nothing to another process.
                 CHECK(read->runningSinceMs == 0);
                 CHECK(read->changedMonoMs == 0);
                 CHECK_FALSE(json.contains("runningSinceMs"));
-                CHECK(orchestrator::toJson(*read) == json);
+                CHECK(norca::toJson(*read) == json);
             }
 }
 
 TEST_CASE("a run stored before asking was told apart reads its blocked agent as waiting",
-          "[orchestrator][run]")
+          "[norca][run]")
 {
     auto run = makeRun(Item::Pr, Blocked {});
     run.lastStatus = AgentStatus::Waiting;
-    auto json = orchestrator::toJson(run);
+    auto json = norca::toJson(run);
     REQUIRE(json.contains(R"("lastStatus":"waiting")"));
     json.replace(json.find(R"("waiting")"), std::string_view { R"("waiting")" }.size(), R"("blocked")");
-    auto const read = orchestrator::runFromJson(json);
+    auto const read = norca::runFromJson(json);
     REQUIRE(read.has_value());
     CHECK(read->lastStatus == AgentStatus::Waiting);
     // It is written in today's words.
-    CHECK(orchestrator::toJson(*read).contains(R"("lastStatus":"waiting")"));
+    CHECK(norca::toJson(*read).contains(R"("lastStatus":"waiting")"));
 }
 
-TEST_CASE("runFromJson refuses what toJson never writes", "[orchestrator][run]")
+TEST_CASE("runFromJson refuses what toJson never writes", "[norca][run]")
 {
-    auto const good = orchestrator::toJson(makeRun(Item::Pr, Preparing { PrepareStep::Fetch }));
+    auto const good = norca::toJson(makeRun(Item::Pr, Preparing { PrepareStep::Fetch }));
     auto const replaced = [&](std::string_view from, std::string_view to) {
         auto text = good;
         auto const at = text.find(from);
@@ -2349,7 +2349,7 @@ TEST_CASE("runFromJson refuses what toJson never writes", "[orchestrator][run]")
         text.replace(at, from.size(), to);
         return text;
     };
-    REQUIRE(orchestrator::runFromJson(good).has_value());
+    REQUIRE(norca::runFromJson(good).has_value());
     struct Row
     {
         std::string_view name;
@@ -2381,26 +2381,26 @@ TEST_CASE("runFromJson refuses what toJson never writes", "[orchestrator][run]")
     for (auto const& row: rows)
     {
         CAPTURE(row.name, row.text);
-        CHECK_FALSE(orchestrator::runFromJson(row.text).has_value());
+        CHECK_FALSE(norca::runFromJson(row.text).has_value());
     }
 }
 
-TEST_CASE("runFromJson refuses an inconsistent ending or finish", "[orchestrator][run]")
+TEST_CASE("runFromJson refuses an inconsistent ending or finish", "[norca][run]")
 {
     auto withStatus = makeRun(Item::Pr, Running {});
     withStatus.lastStatus = AgentStatus::Working;
-    auto const running = orchestrator::toJson(withStatus);
-    auto const ending = orchestrator::toJson(makeRun(Item::Pr, endingAt(EndStep::Verify)));
-    auto const finished = orchestrator::toJson(makeRun(Item::Pr, removed(Ended::Completed)));
+    auto const running = norca::toJson(withStatus);
+    auto const ending = norca::toJson(makeRun(Item::Pr, endingAt(EndStep::Verify)));
+    auto const finished = norca::toJson(makeRun(Item::Pr, removed(Ended::Completed)));
     auto const replaced = [](std::string text, std::string_view from, std::string_view to) {
         auto const at = text.find(from);
         REQUIRE(at != std::string::npos);
         text.replace(at, from.size(), to);
         return text;
     };
-    REQUIRE(orchestrator::runFromJson(running).has_value());
-    REQUIRE(orchestrator::runFromJson(ending).has_value());
-    REQUIRE(orchestrator::runFromJson(finished).has_value());
+    REQUIRE(norca::runFromJson(running).has_value());
+    REQUIRE(norca::runFromJson(ending).has_value());
+    REQUIRE(norca::runFromJson(finished).has_value());
     struct Row
     {
         std::string_view name;
@@ -2423,31 +2423,31 @@ TEST_CASE("runFromJson refuses an inconsistent ending or finish", "[orchestrator
     for (auto const& row: rows)
     {
         CAPTURE(row.name, row.text);
-        CHECK_FALSE(orchestrator::runFromJson(row.text).has_value());
+        CHECK_FALSE(norca::runFromJson(row.text).has_value());
     }
 }
 
 // }}}
 
-TEST_CASE("every state a step leaves behind is stored and read back as it was", "[orchestrator][run]")
+TEST_CASE("every state a step leaves behind is stored and read back as it was", "[norca][run]")
 {
     // A state that saves but cannot load would be lost on the next restart.
     auto const checkStored = [](Run const& run) {
         CAPTURE(describe(run.state));
-        CHECK(orchestrator::isStorable(run));
-        auto const json = orchestrator::toJson(run);
-        auto const read = orchestrator::runFromJson(json);
+        CHECK(norca::isStorable(run));
+        auto const json = norca::toJson(run);
+        auto const read = norca::runFromJson(json);
         REQUIRE(read.has_value());
         auto expected = run;
         expected.runningSinceMs = 0;
         checkSame(*read, expected);
-        CHECK(orchestrator::toJson(*read) == json);
+        CHECK(norca::toJson(*read) == json);
     };
     for (auto const& row: transitionRows())
     {
         CAPTURE(row.from);
         auto run = runFor(row);
-        (void) orchestrator::advance(run, row.input, contextFor(row));
+        (void) norca::advance(run, row.input, contextFor(row));
         checkStored(run);
     }
     for (auto const& awaiting: awaitingStates())
@@ -2455,13 +2455,13 @@ TEST_CASE("every state a step leaves behind is stored and read back as it was", 
         {
             CAPTURE(awaiting.name, input.index());
             auto run = makeRun(awaiting.item, awaiting.state);
-            (void) orchestrator::advance(run, input, knownContext());
+            (void) norca::advance(run, input, knownContext());
             checkStored(run);
         }
     for (auto const item: { Item::Pr, Item::Issue, Item::Jira })
     {
         auto run = makeRun(item, Preparing { PrepareStep::Fetch });
-        REQUIRE(orchestrator::beginRun(run, knownContext()).has_value());
+        REQUIRE(norca::beginRun(run, knownContext()).has_value());
         checkStored(run);
     }
 }
@@ -2494,26 +2494,26 @@ namespace
 [[nodiscard]] Run worstCaseRun(RunState state)
 {
     auto run = makeRun(Item::Jira, std::move(state));
-    auto const name = repeated("n", orchestrator::MaxNameBytes);
+    auto const name = repeated("n", norca::MaxNameBytes);
     run.id = name;
     run.repo = name;
     run.remote = name;
     run.task = name;
     run.model = name;
     run.pane = name;
-    run.base = repeated("r", orchestrator::MaxRefBytes);
-    run.branch = repeated("b", orchestrator::MaxRefBytes);
-    run.item = JiraRef { .key = "A" + repeated("B", orchestrator::MaxJiraKeyBytes - 4) + "-1" };
-    run.repoPath = worstPath(orchestrator::MaxPathBytes);
-    run.worktree = worstPath(orchestrator::MaxPathBytes);
-    run.url = "https://h/" + repeated("\\", orchestrator::MaxUrlBytes - 10);
-    run.prompt = "P" + repeated("\"", orchestrator::MaxTextBytes - 1);
+    run.base = repeated("r", norca::MaxRefBytes);
+    run.branch = repeated("b", norca::MaxRefBytes);
+    run.item = JiraRef { .key = "A" + repeated("B", norca::MaxJiraKeyBytes - 4) + "-1" };
+    run.repoPath = worstPath(norca::MaxPathBytes);
+    run.worktree = worstPath(norca::MaxPathBytes);
+    run.url = "https://h/" + repeated("\\", norca::MaxUrlBytes - 10);
+    run.prompt = "P" + repeated("\"", norca::MaxTextBytes - 1);
     // Four-byte characters: the most bytes an entry can hold, each written unescaped.
-    auto const entry = repeated("\xf0\x9f\x98\x80", orchestrator::MaxEntryChars);
+    auto const entry = repeated("\xf0\x9f\x98\x80", norca::MaxEntryChars);
     run.failure = RunFailure { .step = PrepareStep::OpenPane, .why = entry };
     run.lastStatus = AgentStatus::Error;
     run.startedWallMs = UINT64_MAX;
-    auto const entries = std::vector<std::string>(orchestrator::MaxStatusEntries + 1, entry);
+    auto const entries = std::vector<std::string>(norca::MaxStatusEntries + 1, entry);
     if (auto* const finished = std::get_if<Finished>(&run.state))
         finished->entries = entries;
     if (auto* const ending = std::get_if<Ending>(&run.state); ending != nullptr && ending->resumedFrom)
@@ -2523,7 +2523,7 @@ namespace
 
 } // namespace
 
-TEST_CASE("a storable run stays within the store's limit", "[orchestrator][run]")
+TEST_CASE("a storable run stays within the store's limit", "[norca][run]")
 {
     auto resumed = endingAt(EndStep::Remove, Ended::PreparationFailed);
     resumed.resumedFrom = kept(Ended::PreparationFailed);
@@ -2533,17 +2533,17 @@ TEST_CASE("a storable run stays within the store's limit", "[orchestrator][run]"
     {
         auto const run = worstCaseRun(state);
         CAPTURE(describe(run.state));
-        REQUIRE(orchestrator::isStorable(run));
-        auto const json = orchestrator::toJson(run);
+        REQUIRE(norca::isStorable(run));
+        auto const json = norca::toJson(run);
         CAPTURE(json.size());
-        CHECK(json.size() <= orchestrator::MaxStoredRunBytes);
-        auto const read = orchestrator::runFromJson(json);
+        CHECK(json.size() <= norca::MaxStoredRunBytes);
+        auto const read = norca::runFromJson(json);
         REQUIRE(read.has_value());
-        CHECK(orchestrator::toJson(*read) == json);
+        CHECK(norca::toJson(*read) == json);
     }
 }
 
-TEST_CASE("isStorable refuses what could outgrow the store", "[orchestrator][run]")
+TEST_CASE("isStorable refuses what could outgrow the store", "[norca][run]")
 {
     struct Row
     {
@@ -2555,9 +2555,9 @@ TEST_CASE("isStorable refuses what could outgrow the store", "[orchestrator][run
               .change = [](Run& run) { run.prompt += "\x1b[2J"; } },
         Row { .name = "a carriage return in the prompt", .change = [](Run& run) { run.prompt += "\r"; } },
         Row { .name = "a prompt beyond Text",
-              .change = [](Run& run) { run.prompt.resize(orchestrator::MaxTextBytes + 1, 'x'); } },
+              .change = [](Run& run) { run.prompt.resize(norca::MaxTextBytes + 1, 'x'); } },
         Row { .name = "a long url",
-              .change = [](Run& run) { run.url.resize(orchestrator::MaxUrlBytes + 1, 'u'); } },
+              .change = [](Run& run) { run.url.resize(norca::MaxUrlBytes + 1, 'u'); } },
         Row { .name = "a quote in the url", .change = [](Run& run) { run.url += "\""; } },
         Row { .name = "a control character in a path", .change = [](Run& run) { run.worktree += "\x01"; } },
         Row { .name = "a tab that is no name", .change = [](Run& run) { run.pane = "pane 7"; } },
@@ -2565,7 +2565,7 @@ TEST_CASE("isStorable refuses what could outgrow the store", "[orchestrator][run
               .change =
                   [](Run& run) {
                       run.failure = RunFailure { .step = PrepareStep::Fetch,
-                                                 .why = std::string(orchestrator::MaxEntryChars + 1, 'w') };
+                                                 .why = std::string(norca::MaxEntryChars + 1, 'w') };
                   } },
         Row { .name = "a reason with a line end",
               .change =
@@ -2577,40 +2577,40 @@ TEST_CASE("isStorable refuses what could outgrow the store", "[orchestrator][run
                           Finished { .ended = Ended::Completed,
                                      .fate = Fate::Kept,
                                      .entries =
-                                         std::vector<std::string>(orchestrator::MaxStatusEntries + 2, "e"),
+                                         std::vector<std::string>(norca::MaxStatusEntries + 2, "e"),
                                      .seen = Seen::New,
                                      .endedWallMs = 0 };
                   } },
         Row { .name = "a Jira key that is none",
               .change = [](Run& run) { run.item = JiraRef { .key = "ct-1" }; } },
     };
-    REQUIRE(orchestrator::isStorable(makeRun(Item::Pr, Running {})));
+    REQUIRE(norca::isStorable(makeRun(Item::Pr, Running {})));
     for (auto const& row: Rows)
     {
         CAPTURE(row.name);
         auto run = makeRun(Item::Pr, Running {});
         row.change(run);
-        CHECK_FALSE(orchestrator::isStorable(run));
-        CHECK_FALSE(orchestrator::runFromJson(orchestrator::toJson(run)).has_value());
+        CHECK_FALSE(norca::isStorable(run));
+        CHECK_FALSE(norca::runFromJson(norca::toJson(run)).has_value());
     }
 }
 
-TEST_CASE("a tab id that is no name fails the opening", "[orchestrator][run]")
+TEST_CASE("a tab id that is no name fails the opening", "[norca][run]")
 {
     auto run = makeRun(Item::Pr, Preparing { PrepareStep::OpenPane });
     CHECK(
-        describe(orchestrator::advance(run, PaneOpened { .pane = "pane 7\x1b", .monoMs = 1 }, knownContext()))
+        describe(norca::advance(run, PaneOpened { .pane = "pane 7\x1b", .monoMs = 1 }, knownContext()))
         == "persist, close-pane");
     CHECK_FALSE(run.pane.has_value());
     CHECK(describe(run.failure) == "open-pane: the tab's id is not a name");
 }
 
-TEST_CASE("preparation runs what the provider row of the run's forge names", "[orchestrator][run]")
+TEST_CASE("preparation runs what the provider row of the run's forge names", "[norca][run]")
 {
     /// A forge no provider row stands for: every forge has a row now, so a stored value past the last one,
     /// as a newer version might have written it.
     constexpr auto UnlistedForge =
-        static_cast<orchestrator::Forge>(std::to_underlying(orchestrator::Forge::GitLab) + 1);
+        static_cast<norca::Forge>(std::to_underlying(norca::Forge::GitLab) + 1);
     /// Where the run starts from.
     enum class From : uint8_t
     {
@@ -2620,7 +2620,7 @@ TEST_CASE("preparation runs what the provider row of the run's forge names", "[o
     struct Row
     {
         std::string_view name;
-        orchestrator::Forge forge;
+        norca::Forge forge;
         From from;
         std::string_view effects;
         std::string_view state;
@@ -2628,13 +2628,13 @@ TEST_CASE("preparation runs what the provider row of the run's forge names", "[o
     };
     static constexpr auto Rows = std::array {
         Row { .name = "a forge with a row fetches",
-              .forge = orchestrator::Forge::GitHub,
+              .forge = norca::Forge::GitHub,
               .from = From::Dispatch,
               .effects = "persist, run git-fetch remote",
               .state = "Preparing(fetch)",
               .failure = "" },
         Row { .name = "a forge with a row adds the worktree",
-              .forge = orchestrator::Forge::GitHub,
+              .forge = norca::Forge::GitHub,
               .from = From::FetchDone,
               .effects = "persist, run git-worktree-add path base",
               .state = "Preparing(worktree-add)",
@@ -2642,13 +2642,13 @@ TEST_CASE("preparation runs what the provider row of the run's forge names", "[o
         // GitLab's row is Unmeasured in unmeasuredSources(): an Unmeasured row's commands are not in the
         // manifest, so the host is never asked.
         Row { .name = "an unmeasured forge runs nothing",
-              .forge = orchestrator::Forge::GitLab,
+              .forge = norca::Forge::GitLab,
               .from = From::Dispatch,
               .effects = "persist",
               .state = "Finished(preparation-failed, removed, new)",
               .failure = "fetch: not yet supported: GitLab has no recorded fixture" },
         Row { .name = "an unmeasured forge checks what the fetch left",
-              .forge = orchestrator::Forge::GitLab,
+              .forge = norca::Forge::GitLab,
               .from = From::FetchDone,
               .effects = "persist, read-git-file",
               .state = "Ending(verify, preparation-failed)",
@@ -2668,15 +2668,15 @@ TEST_CASE("preparation runs what the provider row of the run's forge names", "[o
     };
     // No shipped forge is Unmeasured any more: the rows are checked against a table that holds one.
     auto context = knownContext();
-    context.providers = orchestrator::unmeasuredSources().providers;
+    context.providers = norca::unmeasuredSources().providers;
     for (auto const& row: Rows)
     {
         CAPTURE(row.name);
         auto run = makeRun(Item::Pr, Preparing { PrepareStep::Fetch });
         run.forge = row.forge;
         auto const effects = row.from == From::Dispatch
-                                 ? orchestrator::beginRun(run, context).value_or(std::vector<RunEffect> {})
-                                 : orchestrator::advance(run, CommandOk { .stdoutText = "" }, context);
+                                 ? norca::beginRun(run, context).value_or(std::vector<RunEffect> {})
+                                 : norca::advance(run, CommandOk { .stdoutText = "" }, context);
         CHECK(describe(effects) == row.effects);
         CHECK(describe(run.state) == row.state);
         CHECK(describe(run.failure) == row.failure);
@@ -2684,14 +2684,14 @@ TEST_CASE("preparation runs what the provider row of the run's forge names", "[o
 
     // The shipped GitLab row is Recorded: its run fetches.
     auto gitlab = makeRun(Item::Pr, Preparing { PrepareStep::Fetch });
-    gitlab.forge = orchestrator::Forge::GitLab;
+    gitlab.forge = norca::Forge::GitLab;
     CHECK(describe(beginEffects(gitlab)) == "persist, run git-fetch remote");
     CHECK(describe(gitlab.state) == "Preparing(fetch)");
 }
 
 // }}}
 
-TEST_CASE("a run's statistics and history are stored with it", "[orchestrator][run]")
+TEST_CASE("a run's statistics and history are stored with it", "[norca][run]")
 {
     auto run = makeRun(Item::Pr, Done {});
     run.stats =
@@ -2719,7 +2719,7 @@ TEST_CASE("a run's statistics and history are stored with it", "[orchestrator][r
     CHECK(read->history == run.history);
 }
 
-TEST_CASE("a run stored before statistics and history existed still loads", "[orchestrator][run]")
+TEST_CASE("a run stored before statistics and history existed still loads", "[norca][run]")
 {
     auto run = makeRun(Item::Pr, Done {});
     auto json = toJson(run);
@@ -2731,7 +2731,7 @@ TEST_CASE("a run stored before statistics and history existed still loads", "[or
     CHECK(read->history.empty());
 }
 
-TEST_CASE("a run's history records each state it enters, first kept", "[orchestrator][run]")
+TEST_CASE("a run's history records each state it enters, first kept", "[norca][run]")
 {
     auto run = makeRun(Item::Pr, Preparing { PrepareStep::Fetch });
     std::ignore = beginEffects(run);
@@ -2754,10 +2754,10 @@ TEST_CASE("a run's history records each state it enters, first kept", "[orchestr
     CHECK(run.history.back() == StateChange { .wallMs = NowMs + 100, .state = "running" });
 }
 
-TEST_CASE("a run's times are read from its history", "[orchestrator][run]")
+TEST_CASE("a run's times are read from its history", "[norca][run]")
 {
-    using orchestrator::RunTimes;
-    using orchestrator::timesOf;
+    using norca::RunTimes;
+    using norca::timesOf;
     CHECK(timesOf({}) == RunTimes {});
     auto const once = std::vector { StateChange { .wallMs = 1'000, .state = "preparing" } };
     CHECK(timesOf(once) == RunTimes {});
@@ -2777,17 +2777,17 @@ TEST_CASE("a run's times are read from its history", "[orchestrator][run]")
 }
 
 TEST_CASE("a topic run round-trips its slug and its text, and nothing else has a topic",
-          "[orchestrator][run]")
+          "[norca][run]")
 {
     auto run = makeRun(Item::Issue, Running {});
-    run.item = orchestrator::TopicRef { .slug = "fix-the-ci-flake" };
+    run.item = norca::TopicRef { .slug = "fix-the-ci-flake" };
     run.url.clear();
     run.topic = "Fix the CI flake";
-    REQUIRE(orchestrator::isStorable(run));
-    auto const json = orchestrator::toJson(run);
+    REQUIRE(norca::isStorable(run));
+    auto const json = norca::toJson(run);
     CHECK(json.contains(R"("itemKind":"topic")"));
     CHECK(json.contains(R"("itemKey":"fix-the-ci-flake")"));
-    auto const read = orchestrator::runFromJson(json);
+    auto const read = norca::runFromJson(json);
     REQUIRE(read.has_value());
     CHECK(read->item == run.item);
     CHECK(read->topic == "Fix the CI flake");
@@ -2795,24 +2795,24 @@ TEST_CASE("a topic run round-trips its slug and its text, and nothing else has a
 
     SECTION("a slug its text would not make is refused")
     {
-        run.item = orchestrator::TopicRef { .slug = "Not A Slug" };
-        CHECK_FALSE(orchestrator::isStorable(run));
+        run.item = norca::TopicRef { .slug = "Not A Slug" };
+        CHECK_FALSE(norca::isStorable(run));
     }
     SECTION("a topic with a web page is refused")
     {
         run.url = "https://example.com";
-        CHECK_FALSE(orchestrator::isStorable(run));
+        CHECK_FALSE(norca::isStorable(run));
     }
     SECTION("a topic without its text is refused")
     {
         run.topic.clear();
-        CHECK_FALSE(orchestrator::isStorable(run));
+        CHECK_FALSE(norca::isStorable(run));
     }
     SECTION("an issue with a topic is refused")
     {
         auto issue = makeRun(Item::Issue, Running {});
         issue.topic = "stray";
-        CHECK_FALSE(orchestrator::isStorable(issue));
+        CHECK_FALSE(norca::isStorable(issue));
     }
 }
 
@@ -2833,7 +2833,7 @@ constexpr auto RunStoredBeforeWorkers =
 
 /// @return Each of @p arguments as its name and value, in order.
 [[nodiscard]] std::vector<std::pair<std::string_view, std::string>> pairsOf(
-    std::span<orchestrator::Argument const> arguments)
+    std::span<norca::Argument const> arguments)
 {
     auto pairs = std::vector<std::pair<std::string_view, std::string>> {};
     for (auto const& argument: arguments)
@@ -2844,47 +2844,47 @@ constexpr auto RunStoredBeforeWorkers =
 } // namespace
 
 TEST_CASE("a run's worker, agent and set round-trip, and the defaults are not written",
-          "[orchestrator][run][workers]")
+          "[norca][run][workers]")
 {
     auto run = makeRun(Item::Pr, Running {});
-    auto const defaults = orchestrator::toJson(run);
+    auto const defaults = norca::toJson(run);
     CHECK_FALSE(defaults.contains(R"("worker")"));
     CHECK_FALSE(defaults.contains(R"("agent")"));
     CHECK_FALSE(defaults.contains(R"("envSet")"));
 
     run.worker = "work";
-    run.agent = orchestrator::AgentKind::Copilot;
+    run.agent = norca::AgentKind::Copilot;
     run.envSet = "copilot-work";
-    auto const read = runFromJson(orchestrator::toJson(run));
+    auto const read = runFromJson(norca::toJson(run));
     REQUIRE(read.has_value());
     CHECK(read->worker == "work");
-    CHECK(read->agent == orchestrator::AgentKind::Copilot);
+    CHECK(read->agent == norca::AgentKind::Copilot);
     CHECK(read->envSet == "copilot-work");
 }
 
-TEST_CASE("a run stored before workers reads as the implicit worker's", "[orchestrator][run][workers]")
+TEST_CASE("a run stored before workers reads as the implicit worker's", "[norca][run][workers]")
 {
     auto const read = runFromJson(RunStoredBeforeWorkers);
     REQUIRE(read.has_value());
     CHECK(read->worker.empty());
-    CHECK(read->agent == orchestrator::AgentKind::Claude);
+    CHECK(read->agent == norca::AgentKind::Claude);
     CHECK(read->envSet.empty());
 }
 
-TEST_CASE("a worker or set that is no name is refused", "[orchestrator][run][workers]")
+TEST_CASE("a worker or set that is no name is refused", "[norca][run][workers]")
 {
     auto run = makeRun(Item::Pr, Running {});
     run.worker = "a b";
-    CHECK_FALSE(orchestrator::isStorable(run));
+    CHECK_FALSE(norca::isStorable(run));
     run.worker = "work";
     run.envSet = "a b";
-    CHECK_FALSE(orchestrator::isStorable(run));
+    CHECK_FALSE(norca::isStorable(run));
     run.envSet = "copilot-work";
-    CHECK(orchestrator::isStorable(run));
+    CHECK(norca::isStorable(run));
 
     // An agent the store does not name is no stored run.
-    run.agent = orchestrator::AgentKind::Copilot;
-    auto json = orchestrator::toJson(run);
+    run.agent = norca::AgentKind::Copilot;
+    auto json = norca::toJson(run);
     constexpr auto Copilot = R"("agent":"copilot")"sv;
     auto const at = json.find(Copilot);
     REQUIRE(at != std::string::npos);
@@ -2893,43 +2893,43 @@ TEST_CASE("a worker or set that is no name is refused", "[orchestrator][run][wor
 }
 
 TEST_CASE("a Copilot run's tab takes its model, prompt and set, and nothing of Claude's",
-          "[orchestrator][run][workers]")
+          "[norca][run][workers]")
 {
     auto run = makeRun(Item::Pr, Running {});
     run.worker = "work";
-    run.agent = orchestrator::AgentKind::Copilot;
+    run.agent = norca::AgentKind::Copilot;
     run.envSet = "copilot-work";
-    CHECK(orchestrator::agentPaneTemplateOf(run) == "copilot");
-    CHECK(pairsOf(orchestrator::agentPaneArguments(run))
+    CHECK(norca::agentPaneTemplateOf(run) == "copilot");
+    CHECK(pairsOf(norca::agentPaneArguments(run))
           == std::vector<std::pair<std::string_view, std::string>> {
               { "model", run.model }, { "prompt", run.prompt }, { "env-set", "copilot-work" } });
-    auto const set = orchestrator::envSetArgumentOf(run);
+    auto const set = norca::envSetArgumentOf(run);
     REQUIRE(set.has_value());
     CHECK(set->name == "env-set");
     CHECK(set->value == "copilot-work");
 
     // A Claude run with a set passes it after its own arguments; one without passes none.
-    run.agent = orchestrator::AgentKind::Claude;
+    run.agent = norca::AgentKind::Claude;
     run.envSet = "claude-work";
-    auto const arguments = orchestrator::agentPaneArguments(run);
+    auto const arguments = norca::agentPaneArguments(run);
     REQUIRE_FALSE(arguments.empty());
     CHECK(arguments.back().name == "env-set");
     CHECK(arguments.back().value == "claude-work");
-    CHECK(orchestrator::agentPaneTemplateOf(run) == orchestrator::AgentPlainPaneTemplate);
+    CHECK(norca::agentPaneTemplateOf(run) == norca::AgentPlainPaneTemplate);
     run.envSet.clear();
-    CHECK_FALSE(orchestrator::envSetArgumentOf(run).has_value());
-    CHECK(std::ranges::none_of(orchestrator::agentPaneArguments(run), [](orchestrator::Argument const& a) {
-        return a.name == orchestrator::EnvSetArgument;
+    CHECK_FALSE(norca::envSetArgumentOf(run).has_value());
+    CHECK(std::ranges::none_of(norca::agentPaneArguments(run), [](norca::Argument const& a) {
+        return a.name == norca::EnvSetArgument;
     }));
 }
 
-TEST_CASE("a closed run is its own ended value, spelled closed", "[orchestrator][run][workers]")
+TEST_CASE("a closed run is its own ended value, spelled closed", "[norca][run][workers]")
 {
-    CHECK(orchestrator::endedName(Ended::Closed) == "closed");
+    CHECK(norca::endedName(Ended::Closed) == "closed");
 
     auto run = makeRun(Item::Pr, kept(Ended::Closed));
-    run.agent = orchestrator::AgentKind::Copilot;
-    auto const json = orchestrator::toJson(run);
+    run.agent = norca::AgentKind::Copilot;
+    auto const json = norca::toJson(run);
     CHECK(json.contains(R"("ended":"closed")"));
     auto const read = runFromJson(json);
     REQUIRE(read.has_value());
@@ -2937,15 +2937,15 @@ TEST_CASE("a closed run is its own ended value, spelled closed", "[orchestrator]
 }
 
 TEST_CASE("a Copilot run whose tab closed ends closed, whatever it last reported",
-          "[orchestrator][run][workers]")
+          "[norca][run][workers]")
 {
     for (auto const lastStatus: { std::optional<AgentStatus> {}, std::optional { AgentStatus::Working } })
     {
         auto run = makeRun(Item::Pr, Running {});
-        run.agent = orchestrator::AgentKind::Copilot;
+        run.agent = norca::AgentKind::Copilot;
         run.pane = "pane-7";
         run.lastStatus = lastStatus;
-        CHECK(describe(orchestrator::advance(run, PaneGone {}, knownContext())) == "persist, read-git-file");
+        CHECK(describe(norca::advance(run, PaneGone {}, knownContext())) == "persist, read-git-file");
         CHECK(describe(run.state) == "Ending(verify, closed)");
         CHECK_FALSE(run.pane.has_value());
     }
@@ -2953,15 +2953,15 @@ TEST_CASE("a Copilot run whose tab closed ends closed, whatever it last reported
     // A Claude run that never reported is still a broken one.
     auto claude = makeRun(Item::Pr, Running {});
     claude.pane = "pane-7";
-    CHECK(describe(orchestrator::advance(claude, PaneGone {}, knownContext())) == "persist, read-git-file");
+    CHECK(describe(norca::advance(claude, PaneGone {}, knownContext())) == "persist, read-git-file");
     CHECK(describe(claude.state) == "Ending(verify, never-reported)");
 }
 
-TEST_CASE("the steps that fetch or add a worktree write the repository's shared refs", "[orchestrator][run]")
+TEST_CASE("the steps that fetch or add a worktree write the repository's shared refs", "[norca][run]")
 {
-    using orchestrator::PrepareStep;
-    using orchestrator::SharedRefs;
-    using orchestrator::sharedRefsOf;
+    using norca::PrepareStep;
+    using norca::SharedRefs;
+    using norca::sharedRefsOf;
     CHECK(sharedRefsOf(PrepareStep::Fetch) == SharedRefs::Written);
     CHECK(sharedRefsOf(PrepareStep::WorktreeAdd) == SharedRefs::Written);
     CHECK(sharedRefsOf(PrepareStep::Checkout) == SharedRefs::Written);
@@ -2969,39 +2969,39 @@ TEST_CASE("the steps that fetch or add a worktree write the repository's shared 
 }
 
 TEST_CASE("run origin round-trips, and a run stored before origins reads as the user's",
-          "[orchestrator][run]")
+          "[norca][run]")
 {
     auto run = makeRun(Item::Pr, Running {});
-    auto const user = orchestrator::toJson(run);
+    auto const user = norca::toJson(run);
     CHECK_FALSE(user.contains(R"("origin":)"));
-    auto const readUser = orchestrator::runFromJson(user);
+    auto const readUser = norca::runFromJson(user);
     REQUIRE(readUser.has_value());
-    CHECK(readUser->origin == orchestrator::RunOrigin::User);
+    CHECK(readUser->origin == norca::RunOrigin::User);
     CHECK(readUser->originRule.empty());
 
-    run.origin = orchestrator::RunOrigin::Rule;
+    run.origin = norca::RunOrigin::Rule;
     run.originRule = "pipeline_failed/fix_ci";
-    auto const rule = orchestrator::toJson(run);
+    auto const rule = norca::toJson(run);
     CHECK(rule.contains(R"("origin":"rule")"));
-    auto const readRule = orchestrator::runFromJson(rule);
+    auto const readRule = norca::runFromJson(rule);
     REQUIRE(readRule.has_value());
-    CHECK(readRule->origin == orchestrator::RunOrigin::Rule);
+    CHECK(readRule->origin == norca::RunOrigin::Rule);
     CHECK(readRule->originRule == "pipeline_failed/fix_ci");
 
-    run.origin = orchestrator::RunOrigin::Bulk;
+    run.origin = norca::RunOrigin::Bulk;
     run.originRule.clear();
-    auto const readBulk = orchestrator::runFromJson(orchestrator::toJson(run));
+    auto const readBulk = norca::runFromJson(norca::toJson(run));
     REQUIRE(readBulk.has_value());
-    CHECK(readBulk->origin == orchestrator::RunOrigin::Bulk);
+    CHECK(readBulk->origin == norca::RunOrigin::Bulk);
 }
 
-TEST_CASE("a stored run with an origin no row spells is unreadable", "[orchestrator][run]")
+TEST_CASE("a stored run with an origin no row spells is unreadable", "[norca][run]")
 {
     auto run = makeRun(Item::Pr, Running {});
-    run.origin = orchestrator::RunOrigin::Bulk;
-    auto json = orchestrator::toJson(run);
+    run.origin = norca::RunOrigin::Bulk;
+    auto json = norca::toJson(run);
     auto const at = json.find(R"("origin":"bulk")");
     REQUIRE(at != std::string::npos);
     json.replace(at, std::string_view { R"("origin":"bulk")" }.size(), R"("origin":"cron")");
-    CHECK_FALSE(orchestrator::runFromJson(json).has_value());
+    CHECK_FALSE(norca::runFromJson(json).has_value());
 }

@@ -9,7 +9,7 @@
 #include <string_view>
 #include <vector>
 
-#include <orchestrator/core/Sanitize.hpp>
+#include <norca/core/Sanitize.hpp>
 
 using namespace std::string_view_literals;
 
@@ -83,7 +83,7 @@ struct NoteRow
     std::string_view input;
     NoteExpectation expectation;
     std::string_view expected;     ///< The note, when accepted.
-    orchestrator::NoteError error; ///< The reason, when refused.
+    norca::NoteError error; ///< The reason, when refused.
 };
 
 /// @p Count copies of 'x', then @p Tail copies of @p tail.
@@ -97,10 +97,10 @@ constexpr auto xsThen(char tail = 'x')
     return text;
 }
 
-constexpr auto Longest = xsThen<orchestrator::MaxNoteChars>();
-constexpr auto TooLong = xsThen<orchestrator::MaxNoteChars + 1>();
+constexpr auto Longest = xsThen<norca::MaxNoteChars>();
+constexpr auto TooLong = xsThen<norca::MaxNoteChars + 1>();
 // Controls do not shorten the input that is measured: 500 characters plus one ESC is too long.
-constexpr auto TooLongWithControl = xsThen<orchestrator::MaxNoteChars, 1>('\x1b');
+constexpr auto TooLongWithControl = xsThen<norca::MaxNoteChars, 1>('\x1b');
 
 constexpr auto NoteRows = std::array {
     NoteRow { .input = "keep the order",
@@ -118,31 +118,31 @@ constexpr auto NoteRows = std::array {
     NoteRow { .input = "-p evil",
               .expectation = NoteExpectation::Refused,
               .expected = {},
-              .error = orchestrator::NoteError::StartsWithDash },
+              .error = norca::NoteError::StartsWithDash },
     NoteRow { .input = "\x1b-p",
               .expectation = NoteExpectation::Refused,
               .expected = {},
-              .error = orchestrator::NoteError::StartsWithDash },
+              .error = norca::NoteError::StartsWithDash },
     NoteRow { .input = viewOf(TooLong),
               .expectation = NoteExpectation::Refused,
               .expected = {},
-              .error = orchestrator::NoteError::TooLong },
+              .error = norca::NoteError::TooLong },
     NoteRow { .input = viewOf(TooLongWithControl),
               .expectation = NoteExpectation::Refused,
               .expected = {},
-              .error = orchestrator::NoteError::TooLong },
+              .error = norca::NoteError::TooLong },
 };
 
 } // namespace
 
-TEST_CASE("Sanitize", "[orchestrator][sanitize]")
+TEST_CASE("Sanitize", "[norca][sanitize]")
 {
     SECTION("displayText")
     {
         for (auto const& row: DisplayRows)
         {
             CAPTURE(row.input, row.maxChars, row.expected);
-            CHECK(orchestrator::displayText(row.input, row.maxChars) == row.expected);
+            CHECK(norca::displayText(row.input, row.maxChars) == row.expected);
         }
     }
 
@@ -151,7 +151,7 @@ TEST_CASE("Sanitize", "[orchestrator][sanitize]")
         for (auto const& row: NoteRows)
         {
             CAPTURE(row.input, row.expectation, row.expected, row.error);
-            auto const note = orchestrator::singleLineNote(row.input);
+            auto const note = norca::singleLineNote(row.input);
             REQUIRE(note.has_value() == (row.expectation == NoteExpectation::Accepted));
             if (note)
                 CHECK(*note == row.expected);
@@ -161,7 +161,7 @@ TEST_CASE("Sanitize", "[orchestrator][sanitize]")
     }
 }
 
-TEST_CASE("holdsInvisible", "[orchestrator][sanitize]")
+TEST_CASE("holdsInvisible", "[norca][sanitize]")
 {
     // One code point of each range of the table, spelled in UTF-8, after a visible prefix.
     for (auto const invisible: { "\u00AD"sv,
@@ -186,38 +186,38 @@ TEST_CASE("holdsInvisible", "[orchestrator][sanitize]")
     {
         auto const text = std::string { "/w/a" } + std::string { invisible };
         CAPTURE(text);
-        CHECK(orchestrator::holdsInvisible(text));
+        CHECK(norca::holdsInvisible(text));
         // displayText() keeps them: they are part of text people write.
-        CHECK(orchestrator::displayText(text, 100) == text);
+        CHECK(norca::displayText(text, 100) == text);
     }
     for (auto const visible:
          { ""sv, "/w/it's a test"sv, "語"sv, "\u200A"sv, "\u2065"sv, "\uFE10"sv, "\xff"sv })
     {
         CAPTURE(visible);
-        CHECK(!orchestrator::holdsInvisible(visible));
+        CHECK(!norca::holdsInvisible(visible));
     }
 }
 
-TEST_CASE("displayLines keeps indentation and drops controls", "[orchestrator][sanitize]")
+TEST_CASE("displayLines keeps indentation and drops controls", "[norca][sanitize]")
 {
-    CHECK(orchestrator::displayLines("  - a\n\t- b\r\n\x1b[31mc", 10, 80)
+    CHECK(norca::displayLines("  - a\n\t- b\r\n\x1b[31mc", 10, 80)
           == std::vector<std::string> { "  - a", "    - b", "[31mc" });
     // A final LF ends the last line; an empty line stays one; a line of spaces is empty.
-    CHECK(orchestrator::displayLines("a\n\n   \nb\n", 10, 80)
+    CHECK(norca::displayLines("a\n\n   \nb\n", 10, 80)
           == std::vector<std::string> { "a", "", "", "b" });
     // A lone CR is dropped, as is any other control character.
-    CHECK(orchestrator::displayLines("a\rb\x07", 10, 80) == std::vector<std::string> { "ab" });
+    CHECK(norca::displayLines("a\rb\x07", 10, 80) == std::vector<std::string> { "ab" });
     // Indentation is capped; the rest is cut as displayText() cuts it.
-    CHECK(orchestrator::displayLines("\t\t\t\t\t\t\t\t\t\t\tx", 10, 80)
-          == std::vector<std::string> { std::string(orchestrator::MaxIndentColumns, ' ') + "x" });
-    CHECK(orchestrator::displayLines("  abcdef", 10, 4) == std::vector<std::string> { "  abc…" });
-    CHECK(orchestrator::displayLines("", 10, 80).empty());
+    CHECK(norca::displayLines("\t\t\t\t\t\t\t\t\t\t\tx", 10, 80)
+          == std::vector<std::string> { std::string(norca::MaxIndentColumns, ' ') + "x" });
+    CHECK(norca::displayLines("  abcdef", 10, 4) == std::vector<std::string> { "  abc…" });
+    CHECK(norca::displayLines("", 10, 80).empty());
 }
 
-TEST_CASE("displayLines cuts at maxLines", "[orchestrator][sanitize]")
+TEST_CASE("displayLines cuts at maxLines", "[norca][sanitize]")
 {
-    CHECK(orchestrator::displayLines("a\nb\nc", 2, 80) == std::vector<std::string> { "a", "…" });
-    CHECK(orchestrator::displayLines("a\nb", 2, 80) == std::vector<std::string> { "a", "b" });
-    CHECK(orchestrator::displayLines("a\nb\n", 2, 80) == std::vector<std::string> { "a", "b" });
-    CHECK(orchestrator::displayLines("a\nb", 0, 80).empty());
+    CHECK(norca::displayLines("a\nb\nc", 2, 80) == std::vector<std::string> { "a", "…" });
+    CHECK(norca::displayLines("a\nb", 2, 80) == std::vector<std::string> { "a", "b" });
+    CHECK(norca::displayLines("a\nb\n", 2, 80) == std::vector<std::string> { "a", "b" });
+    CHECK(norca::displayLines("a\nb", 0, 80).empty());
 }

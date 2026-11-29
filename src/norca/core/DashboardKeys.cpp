@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/core/DashboardKeys.hpp>
+#include <norca/core/DashboardKeys.hpp>
 
 #include <algorithm>
 #include <array>
@@ -8,7 +8,7 @@
 
 using namespace std::string_view_literals;
 
-namespace orchestrator
+namespace norca
 {
 
 namespace
@@ -133,4 +133,4 @@ std::span<MessagePassKey const> messagePassKeys() noexcept
     return MessagePassKeys;
 }
 
-} // namespace orchestrator
+} // namespace norca

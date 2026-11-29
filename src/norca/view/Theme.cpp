@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/view/Theme.hpp>
+#include <norca/view/Theme.hpp>
 
 #include <algorithm>
 #include <array>
@@ -11,7 +11,7 @@
 
 using core::tui::operator""_rgb;
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 namespace
@@ -105,4 +105,4 @@ core::tui::Style const& styleOf(core::tui::Theme const& theme, Role role) noexce
     return theme.*Roles[index < Roles.size() ? index : 0].field;
 }
 
-} // namespace orchestrator::view
+} // namespace norca::view

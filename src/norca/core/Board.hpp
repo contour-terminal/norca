@@ -7,9 +7,9 @@
 #include <optional>
 #include <string>
 
-#include <orchestrator/core/Run.hpp>
+#include <norca/core/Run.hpp>
 
-namespace orchestrator
+namespace norca
 {
 
 /// How often a status board a tab shows is read again.
@@ -41,4 +41,4 @@ struct Board
     [[nodiscard]] bool operator==(Board const&) const = default;
 };
 
-} // namespace orchestrator
+} // namespace norca

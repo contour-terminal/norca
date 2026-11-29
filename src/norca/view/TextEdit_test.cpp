@@ -6,11 +6,11 @@
 #include <string>
 #include <string_view>
 
-#include <orchestrator/view/TextEdit.hpp>
+#include <norca/view/TextEdit.hpp>
 
-using orchestrator::view::applyTextEdit;
-using orchestrator::view::TextEdit;
-using orchestrator::view::textEditOf;
+using norca::view::applyTextEdit;
+using norca::view::TextEdit;
+using norca::view::textEditOf;
 
 namespace
 {
@@ -24,7 +24,7 @@ using core::tui::Modifier;
 }
 } // namespace
 
-TEST_CASE("the line-editing keys", "[orchestrator][view][edit]")
+TEST_CASE("the line-editing keys", "[norca][view][edit]")
 {
     struct Row
     {
@@ -47,7 +47,7 @@ TEST_CASE("the line-editing keys", "[orchestrator][view][edit]")
         CHECK(textEditOf(row.key) == row.edit);
 }
 
-TEST_CASE("an edit drops from the end of the text", "[orchestrator][view][edit]")
+TEST_CASE("an edit drops from the end of the text", "[norca][view][edit]")
 {
     struct Row
     {

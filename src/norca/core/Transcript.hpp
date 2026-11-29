@@ -10,7 +10,7 @@
 
 /// One page of an agent's transcript, as `contour agent transcript --json` prints it in format 1
 /// (contract/agent-transcript/). The JSON reader stays in Transcript.cpp.
-namespace orchestrator
+namespace norca
 {
 
 /// The format the orchestrator asks for and reads; a page in another one is a FormatMismatch.
@@ -72,4 +72,4 @@ inline constexpr std::string_view UnsupportedFormatPrefix = "unsupported transcr
 /// @return FormatMismatch for the format refusal; NotJson for any other failure, which printed no page.
 [[nodiscard]] TranscriptReadError classifyTranscriptFailure(std::string_view stderrText) noexcept;
 
-} // namespace orchestrator
+} // namespace norca

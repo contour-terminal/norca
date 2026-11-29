@@ -11,7 +11,7 @@
 #include <optional>
 #include <string>
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 /// What a line-editing key does to a field's text.
@@ -32,4 +32,4 @@ enum class TextEdit : uint8_t
 /// @param edit What to drop.
 void applyTextEdit(std::string& text, TextEdit edit);
 
-} // namespace orchestrator::view
+} // namespace norca::view

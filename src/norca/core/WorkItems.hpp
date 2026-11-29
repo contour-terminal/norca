@@ -9,12 +9,12 @@
 #include <string_view>
 #include <vector>
 
-#include <orchestrator/core/Config.hpp>
-#include <orchestrator/core/Model.hpp>
-#include <orchestrator/core/Run.hpp>
-#include <orchestrator/core/WorkGroups.hpp>
+#include <norca/core/Config.hpp>
+#include <norca/core/Model.hpp>
+#include <norca/core/Run.hpp>
+#include <norca/core/WorkGroups.hpp>
 
-namespace orchestrator
+namespace norca
 {
 
 /// Whether a ticket or forge issue is being worked on.
@@ -183,4 +183,4 @@ struct TaskSuggestion
                                              std::span<Run const> runs,
                                              std::string_view taskId);
 
-} // namespace orchestrator
+} // namespace norca

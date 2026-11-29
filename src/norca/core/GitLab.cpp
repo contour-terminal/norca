@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/core/GitLab.hpp>
+#include <norca/core/GitLab.hpp>
 
 #include <algorithm>
 #include <array>
@@ -14,13 +14,13 @@
 #include <vector>
 
 #include <glaze/glaze.hpp>
-#include <orchestrator/core/ArgumentKinds.hpp>
-#include <orchestrator/core/GitLabJson.hpp>
-#include <orchestrator/core/Json.hpp>
-#include <orchestrator/core/Model.hpp>
-#include <orchestrator/core/Sanitize.hpp>
-#include <orchestrator/core/Spelling.hpp>
-#include <orchestrator/core/Timestamps.hpp>
+#include <norca/core/ArgumentKinds.hpp>
+#include <norca/core/GitLabJson.hpp>
+#include <norca/core/Json.hpp>
+#include <norca/core/Model.hpp>
+#include <norca/core/Sanitize.hpp>
+#include <norca/core/Spelling.hpp>
+#include <norca/core/Timestamps.hpp>
 
 using namespace std::string_view_literals;
 
@@ -29,9 +29,9 @@ using namespace std::string_view_literals;
 
 /// A merge request.
 template <>
-struct glz::meta<orchestrator::gitlab::detail::JsonMergeRequest>
+struct glz::meta<norca::gitlab::detail::JsonMergeRequest>
 {
-    using T = orchestrator::gitlab::detail::JsonMergeRequest;
+    using T = norca::gitlab::detail::JsonMergeRequest;
     // NOLINTNEXTLINE(readability-identifier-naming)
     static constexpr auto value = glz::object("iid",
                                               &T::iid,
@@ -61,23 +61,23 @@ struct glz::meta<orchestrator::gitlab::detail::JsonMergeRequest>
 
 /// An issue.
 template <>
-struct glz::meta<orchestrator::gitlab::detail::JsonIssue>
+struct glz::meta<norca::gitlab::detail::JsonIssue>
 {
-    using T = orchestrator::gitlab::detail::JsonIssue;
+    using T = norca::gitlab::detail::JsonIssue;
     // NOLINTNEXTLINE(readability-identifier-naming)
     static constexpr auto value = glz::object("iid", &T::iid, "title", &T::title, "web_url", &T::webUrl);
 };
 
 /// A project.
 template <>
-struct glz::meta<orchestrator::gitlab::detail::JsonProject>
+struct glz::meta<norca::gitlab::detail::JsonProject>
 {
-    using T = orchestrator::gitlab::detail::JsonProject;
+    using T = norca::gitlab::detail::JsonProject;
     // NOLINTNEXTLINE(readability-identifier-naming)
     static constexpr auto value = glz::object("default_branch", &T::defaultBranch);
 };
 
-namespace orchestrator::gitlab
+namespace norca::gitlab
 {
 
 namespace
@@ -271,4 +271,4 @@ std::vector<ChangeRequest> enriched(std::vector<ChangeRequest> listed,
     return listed;
 }
 
-} // namespace orchestrator::gitlab
+} // namespace norca::gitlab

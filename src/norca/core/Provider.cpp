@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/core/Provider.hpp>
+#include <norca/core/Provider.hpp>
 
 #include <algorithm>
 #include <array>
@@ -7,10 +7,10 @@
 #include <span>
 #include <string>
 
-#include <orchestrator/core/GitHub.hpp>
-#include <orchestrator/core/GitLab.hpp>
+#include <norca/core/GitHub.hpp>
+#include <norca/core/GitLab.hpp>
 
-namespace orchestrator
+namespace norca
 {
 
 namespace
@@ -76,4 +76,4 @@ std::string unrecordedText(Provider const& provider)
     return std::format("not yet supported: {} has no recorded fixture", provider.name);
 }
 
-} // namespace orchestrator
+} // namespace norca

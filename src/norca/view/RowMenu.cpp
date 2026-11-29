@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/view/RowMenu.hpp>
+#include <norca/view/RowMenu.hpp>
 
 #include <core/tui/Canvas.hpp>
 #include <core/tui/KeyCode.hpp>
@@ -13,10 +13,10 @@
 #include <string>
 #include <string_view>
 
-#include <orchestrator/view/Sections.hpp>
-#include <orchestrator/view/Theme.hpp>
+#include <norca/view/Sections.hpp>
+#include <norca/view/Theme.hpp>
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 namespace
@@ -133,4 +133,4 @@ core::tui::Size RowMenuView::preferredSize() const
     return { .width = widest + SideColumns, .height = static_cast<int>(RowMenuEntries.size()) + 2 };
 }
 
-} // namespace orchestrator::view
+} // namespace norca::view

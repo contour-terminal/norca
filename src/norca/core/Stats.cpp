@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/core/Stats.hpp>
+#include <norca/core/Stats.hpp>
 
 #include <string_view>
 #include <utility>
 
 #include <glaze/glaze.hpp>
-#include <orchestrator/core/Json.hpp>
-#include <orchestrator/core/Sanitize.hpp>
+#include <norca/core/Json.hpp>
+#include <norca/core/Sanitize.hpp>
 
 using namespace std::string_view_literals;
 
-namespace orchestrator
+namespace norca
 {
 
 namespace
@@ -28,19 +28,19 @@ namespace
     }
 } // namespace
 
-} // namespace orchestrator
+} // namespace norca
 
 // Glaze reflects only types with linkage: the format's probe lives here, in a named namespace.
-namespace orchestrator::stats::detail
+namespace norca::stats::detail
 {
 /// What is read of a report first: its format, which decides whether the rest may be read at all.
 struct JsonFormat
 {
     uint32_t format = 0;
 };
-} // namespace orchestrator::stats::detail
+} // namespace norca::stats::detail
 
-namespace orchestrator
+namespace norca
 {
 
 std::expected<RunStats, StatsReadError> parseStats(std::string_view json)
@@ -88,4 +88,4 @@ std::optional<double> cacheHitOf(StatsTokens const& tokens) noexcept
     return static_cast<double>(tokens.cacheRead) / static_cast<double>(input);
 }
 
-} // namespace orchestrator
+} // namespace norca

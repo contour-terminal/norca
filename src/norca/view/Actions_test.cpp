@@ -10,16 +10,16 @@
 #include <string_view>
 #include <utility>
 
-#include <orchestrator/view/Actions.hpp>
-#include <orchestrator/view/Fleet.hpp>
-#include <orchestrator/view/Keys.hpp>
-#include <orchestrator/view/Sections.hpp>
-#include <orchestrator/view/ViewFixtures.hpp>
+#include <norca/view/Actions.hpp>
+#include <norca/view/Fleet.hpp>
+#include <norca/view/Keys.hpp>
+#include <norca/view/Sections.hpp>
+#include <norca/view/ViewFixtures.hpp>
 
 using namespace std::string_view_literals;
-using namespace orchestrator;
-using namespace orchestrator::view;
-using namespace orchestrator::view::test;
+using namespace norca;
+using namespace norca::view;
+using namespace norca::view::test;
 
 namespace
 {
@@ -53,7 +53,7 @@ constexpr auto EnterOnly = std::array { KeyCommand::Open, KeyCommand::RunAgain }
 
 } // namespace
 
-TEST_CASE("rowStateOf: what a run is, as far as its actions go", "[orchestrator][view][actions]")
+TEST_CASE("rowStateOf: what a run is, as far as its actions go", "[norca][view][actions]")
 {
     struct Case
     {
@@ -88,7 +88,7 @@ TEST_CASE("rowStateOf: what a run is, as far as its actions go", "[orchestrator]
     }
 }
 
-TEST_CASE("every state has one primary action, and lists a command once", "[orchestrator][view][actions]")
+TEST_CASE("every state has one primary action, and lists a command once", "[norca][view][actions]")
 {
     CHECK(actionsFor(RowState::None).empty());
     for (auto const state: RowStates)
@@ -112,7 +112,7 @@ TEST_CASE("every state has one primary action, and lists a command once", "[orch
         states, {}, [](RowState state) { return std::ranges::find(RowStates, state) - RowStates.begin(); }));
 }
 
-TEST_CASE("every action is named, and has a key unless only ⏎ runs it", "[orchestrator][view][actions]")
+TEST_CASE("every action is named, and has a key unless only ⏎ runs it", "[norca][view][actions]")
 {
     for (auto const& action: actionRows())
     {
@@ -126,7 +126,7 @@ TEST_CASE("every action is named, and has a key unless only ⏎ runs it", "[orch
         CHECK(isDispatched(command.command));
 }
 
-TEST_CASE("⏎ does each state's primary action", "[orchestrator][view][actions]")
+TEST_CASE("⏎ does each state's primary action", "[norca][view][actions]")
 {
     struct Case
     {
@@ -155,7 +155,7 @@ TEST_CASE("⏎ does each state's primary action", "[orchestrator][view][actions]
     }
 }
 
-TEST_CASE("whyNot names why an action does not apply", "[orchestrator][view][actions]")
+TEST_CASE("whyNot names why an action does not apply", "[norca][view][actions]")
 {
     auto const working = workingRow();
     CHECK(whyNot(&working, KeyCommand::EndRun, nullptr).empty());
@@ -181,7 +181,7 @@ TEST_CASE("whyNot names why an action does not apply", "[orchestrator][view][act
     CHECK(refusalNotice(&working, KeyCommand::EndRun, nullptr).empty());
 }
 
-TEST_CASE("the bar: the row's actions in rank order, then ^k all actions", "[orchestrator][view][actions]")
+TEST_CASE("the bar: the row's actions in rank order, then ^k all actions", "[norca][view][actions]")
 {
     auto const working = workingRow();
     CHECK(actionHints(&working)

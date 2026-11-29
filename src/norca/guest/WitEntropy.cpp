@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // The guest's one source of randomness, read through WASI. WebAssembly only.
-#include <orchestrator/guest/WitEntropy.hpp>
+#include <norca/guest/WitEntropy.hpp>
 
 #include <array>
 #include <cstdint>
@@ -9,7 +9,7 @@
 
 #include <wasi/api.h>
 
-namespace orchestrator::guest
+namespace norca::guest
 {
 
 namespace
@@ -36,4 +36,4 @@ IUuidSource& witEntropy()
     return instance;
 }
 
-} // namespace orchestrator::guest
+} // namespace norca::guest

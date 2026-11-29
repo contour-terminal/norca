@@ -16,28 +16,28 @@
 #include <system_error>
 #include <vector>
 
-#include <orchestrator/core/Fixtures.hpp>
+#include <norca/core/Fixtures.hpp>
 
 namespace
 {
 
-[[nodiscard]] std::filesystem::path fixturePath(orchestrator::FixtureRoot root, std::string_view relativePath)
+[[nodiscard]] std::filesystem::path fixturePath(norca::FixtureRoot root, std::string_view relativePath)
 {
     switch (root)
     {
-        case orchestrator::FixtureRoot::Contract:
-            return std::filesystem::path(ORCHESTRATOR_CONTRACT_DIR) / relativePath;
-        case orchestrator::FixtureRoot::Testdata:
-            return std::filesystem::path(ORCHESTRATOR_TESTDATA_DIR) / relativePath;
-        case orchestrator::FixtureRoot::Screens:
-            return std::filesystem::path(ORCHESTRATOR_VIEW_TESTDATA_DIR) / relativePath;
+        case norca::FixtureRoot::Contract:
+            return std::filesystem::path(NORCA_CONTRACT_DIR) / relativePath;
+        case norca::FixtureRoot::Testdata:
+            return std::filesystem::path(NORCA_TESTDATA_DIR) / relativePath;
+        case norca::FixtureRoot::Screens:
+            return std::filesystem::path(NORCA_VIEW_TESTDATA_DIR) / relativePath;
     }
     return {};
 }
 
 } // namespace
 
-namespace orchestrator
+namespace norca
 {
 
 std::string readFixture(FixtureRoot root, std::string_view relativePath)
@@ -71,7 +71,7 @@ void writeFixture(FixtureRoot root, std::string_view relativePath, std::string_v
 
 bool updatingGoldens()
 {
-    return core::LiveEnvironment {}.get("ORCHESTRATOR_UPDATE_GOLDENS").has_value();
+    return core::LiveEnvironment {}.get("NORCA_UPDATE_GOLDENS").has_value();
 }
 
 std::vector<std::string> fixtureNames(FixtureRoot root, std::string_view relativeDirectory)
@@ -88,7 +88,7 @@ std::vector<std::string> fixtureNames(FixtureRoot root, std::string_view relativ
     return names;
 }
 
-} // namespace orchestrator
+} // namespace norca
 
 int main(int argc, char const* argv[])
 {

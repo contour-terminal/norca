@@ -5,11 +5,11 @@
 #include <string>
 #include <vector>
 
-#include <orchestrator/core/Run.hpp>
-#include <orchestrator/core/Stats.hpp>
-#include <orchestrator/core/Timeline.hpp>
+#include <norca/core/Run.hpp>
+#include <norca/core/Stats.hpp>
+#include <norca/core/Timeline.hpp>
 
-using namespace orchestrator;
+using namespace norca;
 
 namespace
 {
@@ -34,12 +34,12 @@ constexpr auto Now = uint64_t { 1'794'600'000'000 };
 
 } // namespace
 
-TEST_CASE("no runs, nothing charted", "[orchestrator][timeline]")
+TEST_CASE("no runs, nothing charted", "[norca][timeline]")
 {
     CHECK(timelineOf({}, Now) == Timeline {});
 }
 
-TEST_CASE("a finished run counts where it started, ran and ended", "[orchestrator][timeline]")
+TEST_CASE("a finished run counts where it started, ran and ended", "[norca][timeline]")
 {
     // Dispatched three hours and a half ago, active for two hours, ended an hour later.
     auto const start = Now - (3 * Hour) - (Hour / 2);
@@ -71,7 +71,7 @@ TEST_CASE("a finished run counts where it started, ran and ended", "[orchestrato
     CHECK(timeline.activeNow == 0);
 }
 
-TEST_CASE("a run still active counts up to now", "[orchestrator][timeline]")
+TEST_CASE("a run still active counts up to now", "[norca][timeline]")
 {
     auto const runs = std::vector {
         runWith({ StateChange { .wallMs = Now - Hour - (Hour / 2), .state = "preparing" },
@@ -89,7 +89,7 @@ TEST_CASE("a run still active counts up to now", "[orchestrator][timeline]")
     CHECK(timeline.started[23] == 1);
 }
 
-TEST_CASE("what lies before the window is left out", "[orchestrator][timeline]")
+TEST_CASE("what lies before the window is left out", "[norca][timeline]")
 {
     auto const start = Now - (30 * Hour);
     auto const runs = std::vector { runWith({ StateChange { .wallMs = start, .state = "preparing" },
@@ -104,7 +104,7 @@ TEST_CASE("what lies before the window is left out", "[orchestrator][timeline]")
     CHECK(timelineOf(runs, Now) == Timeline {});
 }
 
-TEST_CASE("a live run without a history counts from its dispatch", "[orchestrator][timeline]")
+TEST_CASE("a live run without a history counts from its dispatch", "[norca][timeline]")
 {
     auto run = Run {};
     run.state = Running {};

@@ -7,11 +7,11 @@
 #include <string_view>
 #include <vector>
 
-#include <orchestrator/core/Engine.hpp>
-#include <orchestrator/core/HostPaths.hpp>
+#include <norca/core/Engine.hpp>
+#include <norca/core/HostPaths.hpp>
 
 /// What Engine.cpp, EngineDispatch.cpp and EnginePoll.cpp share; nothing else includes this header.
-namespace orchestrator::engine::detail
+namespace norca::engine::detail
 {
 
 /// What a finished command's outcome amounts to.
@@ -109,4 +109,4 @@ inline constexpr std::string_view RecordTagSuffix = "#record";
 /// What every poll tag starts with.
 inline constexpr std::string_view PollTagPrefix = "poll/";
 
-} // namespace orchestrator::engine::detail
+} // namespace norca::engine::detail

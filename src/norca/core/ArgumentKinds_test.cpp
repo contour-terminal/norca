@@ -12,16 +12,16 @@
 #include <system_error>
 #include <vector>
 
-#include <orchestrator/core/ArgumentKinds.hpp>
-#include <orchestrator/core/Fixtures.hpp>
+#include <norca/core/ArgumentKinds.hpp>
+#include <norca/core/Fixtures.hpp>
 
 using namespace std::string_view_literals;
 
 namespace
 {
 
-using orchestrator::argumentAccepts;
-using orchestrator::ArgumentKind;
+using norca::argumentAccepts;
+using norca::ArgumentKind;
 
 enum class Verdict : uint8_t
 {
@@ -68,8 +68,8 @@ constexpr auto absolutePath()
     return path;
 }
 
-constexpr auto Path4096 = absolutePath<orchestrator::MaxPathBytes>();
-constexpr auto Path4097 = absolutePath<orchestrator::MaxPathBytes + 1>();
+constexpr auto Path4096 = absolutePath<norca::MaxPathBytes>();
+constexpr auto Path4097 = absolutePath<norca::MaxPathBytes + 1>();
 
 constexpr auto AcceptRows = std::array {
     AcceptRow { .kind = ArgumentKind::Number, .value = "2334", .expected = Verdict::Accepted },
@@ -213,7 +213,7 @@ struct CorpusRow
 /// @return Its rows, in order.
 [[nodiscard]] std::vector<CorpusRow> windowsCorpus(std::string_view file)
 {
-    auto const text = orchestrator::readFixture(orchestrator::FixtureRoot::Contract,
+    auto const text = norca::readFixture(norca::FixtureRoot::Contract,
                                                 "windows-paths/" + std::string { file });
     auto rows = std::vector<CorpusRow> {};
     for (auto const& range: std::views::split(text, '\n'))
@@ -236,7 +236,7 @@ struct CorpusRow
 
 } // namespace
 
-TEST_CASE("argumentAccepts judges every kind by its rule", "[orchestrator][arguments]")
+TEST_CASE("argumentAccepts judges every kind by its rule", "[norca][arguments]")
 {
     for (auto const& row: AcceptRows)
     {
@@ -246,16 +246,16 @@ TEST_CASE("argumentAccepts judges every kind by its rule", "[orchestrator][argum
     }
 }
 
-TEST_CASE("the Windows grammar agrees with the host's corpus", "[orchestrator][arguments]")
+TEST_CASE("the Windows grammar agrees with the host's corpus", "[norca][arguments]")
 {
     for (auto const& row: windowsCorpus("names.txt"))
     {
         CAPTURE(row.value);
-        CHECK(orchestrator::detail::isPlainWindowsName(row.value) == (row.expected == Verdict::Accepted));
+        CHECK(norca::detail::isPlainWindowsName(row.value) == (row.expected == Verdict::Accepted));
     }
     for (auto const& row: windowsCorpus("paths.txt"))
     {
         CAPTURE(row.value);
-        CHECK(orchestrator::detail::isNormalisedAbsolute(row.value) == (row.expected == Verdict::Accepted));
+        CHECK(norca::detail::isNormalisedAbsolute(row.value) == (row.expected == Verdict::Accepted));
     }
 }

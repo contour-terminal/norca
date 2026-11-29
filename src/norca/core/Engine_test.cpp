@@ -17,19 +17,19 @@
 #include <variant>
 #include <vector>
 
-#include <orchestrator/core/Commands.hpp>
-#include <orchestrator/core/Engine.hpp>
-#include <orchestrator/core/EngineDetail.hpp>
-#include <orchestrator/core/Fixtures.hpp>
-#include <orchestrator/core/Hooks.hpp>
-#include <orchestrator/core/HostOutput.hpp>
-#include <orchestrator/core/HostPaths.hpp>
-#include <orchestrator/core/IssueSources.hpp>
-#include <orchestrator/core/Overloaded.hpp>
-#include <orchestrator/core/Permissions.hpp>
-#include <orchestrator/core/Provider.hpp>
-#include <orchestrator/core/Run.hpp>
-#include <orchestrator/core/UnmeasuredSources.hpp>
+#include <norca/core/Commands.hpp>
+#include <norca/core/Engine.hpp>
+#include <norca/core/EngineDetail.hpp>
+#include <norca/core/Fixtures.hpp>
+#include <norca/core/Hooks.hpp>
+#include <norca/core/HostOutput.hpp>
+#include <norca/core/HostPaths.hpp>
+#include <norca/core/IssueSources.hpp>
+#include <norca/core/Overloaded.hpp>
+#include <norca/core/Permissions.hpp>
+#include <norca/core/Provider.hpp>
+#include <norca/core/Run.hpp>
+#include <norca/core/UnmeasuredSources.hpp>
 
 using namespace std::string_literals;
 using namespace std::string_view_literals;
@@ -37,7 +37,7 @@ using namespace std::string_view_literals;
 namespace
 {
 
-using namespace orchestrator;
+using namespace norca;
 
 // {{{ the world the tests run in
 
@@ -836,7 +836,7 @@ template <typename State>
 
 // {{{ 1. start
 
-TEST_CASE("start checks the login and the hooks before any list", "[orchestrator][engine]")
+TEST_CASE("start checks the login and the hooks before any list", "[norca][engine]")
 {
     auto harness = Harness { contextFor({}) };
     harness.answersPluginsCheck = Harness::PluginsCheck::Left;
@@ -877,7 +877,7 @@ TEST_CASE("start checks the login and the hooks before any list", "[orchestrator
     CHECK(other.engine().problems().empty());
 }
 
-TEST_CASE("a command's exit code is shown in decimal, an NTSTATUS in hex", "[orchestrator][engine]")
+TEST_CASE("a command's exit code is shown in decimal, an NTSTATUS in hex", "[norca][engine]")
 {
     CHECK(engine::detail::judge(failed(1)).why == "it exited with 1");
     CHECK(engine::detail::judge(failed(128)).why == "it exited with 128");
@@ -887,7 +887,7 @@ TEST_CASE("a command's exit code is shown in decimal, an NTSTATUS in hex", "[orc
           == "fatal: boom"); // stderr wins
 }
 
-TEST_CASE("published() is the last summary", "[orchestrator][engine]")
+TEST_CASE("published() is the last summary", "[norca][engine]")
 {
     auto const harness = booted();
     REQUIRE(harness.lastSummary());
@@ -896,7 +896,7 @@ TEST_CASE("published() is the last summary", "[orchestrator][engine]")
     CHECK(harness.engine().published().shortText.contains("✗2"));
 }
 
-TEST_CASE("repositories() lists the configured names in order", "[orchestrator][engine]")
+TEST_CASE("repositories() lists the configured names in order", "[norca][engine]")
 {
     auto const settings = Settings {
         .repos = R"([ { "name": "zeta", "path": "~/projects/contour", "forge": "github", "issues": [] },
@@ -919,7 +919,7 @@ TEST_CASE("repositories() lists the configured names in order", "[orchestrator][
 // {{{ 2. and 3. dispatch
 
 TEST_CASE("a PR dispatch fetches, adds a detached worktree, checks the PR out and opens the agent",
-          "[orchestrator][engine]")
+          "[norca][engine]")
 {
     auto harness = booted();
     auto const dispatched = harness.feed(prDispatch());
@@ -956,7 +956,7 @@ TEST_CASE("a PR dispatch fetches, adds a detached worktree, checks the PR out an
     CHECK(holds<Running>(harness.run(PrId)));
 }
 
-TEST_CASE("an issue dispatch adds a branch and waits for the default branch", "[orchestrator][engine]")
+TEST_CASE("an issue dispatch adds a branch and waits for the default branch", "[norca][engine]")
 {
     SECTION("before the default branch is known")
     {
@@ -985,7 +985,7 @@ TEST_CASE("an issue dispatch adds a branch and waits for the default branch", "[
 // }}}
 // {{{ 4. limits
 
-TEST_CASE("dispatch limits count active runs only", "[orchestrator][engine]")
+TEST_CASE("dispatch limits count active runs only", "[norca][engine]")
 {
     struct Row
     {
@@ -1018,7 +1018,7 @@ TEST_CASE("dispatch limits count active runs only", "[orchestrator][engine]")
     }
 }
 
-TEST_CASE("dispatch carries its origin into the run", "[orchestrator][engine]")
+TEST_CASE("dispatch carries its origin into the run", "[norca][engine]")
 {
     auto harness = booted({});
     auto request = prDispatch();
@@ -1031,7 +1031,7 @@ TEST_CASE("dispatch carries its origin into the run", "[orchestrator][engine]")
     CHECK(run->originRule == "pipeline_failed/fix_ci");
 }
 
-TEST_CASE("preview equals what dispatch stores", "[orchestrator][engine]")
+TEST_CASE("preview equals what dispatch stores", "[norca][engine]")
 {
     for (auto const& request: { prDispatch(2375), issueDispatch(2356) })
     {
@@ -1065,7 +1065,7 @@ TEST_CASE("preview equals what dispatch stores", "[orchestrator][engine]")
     }
 }
 
-TEST_CASE("preview reports the limits", "[orchestrator][engine]")
+TEST_CASE("preview reports the limits", "[norca][engine]")
 {
     auto harness = booted(Settings { .limits = R"("max_agents_per_repo": 4,)" });
     for (auto const number: { 2375, 2369, 2346 })
@@ -1081,7 +1081,7 @@ TEST_CASE("preview reports the limits", "[orchestrator][engine]")
     CHECK(harness.engine().preview(prDispatch(2375)) == std::unexpected { DispatchRefusal::AlreadyRunning });
 }
 
-TEST_CASE("the same item active refuses; finished does not", "[orchestrator][engine]")
+TEST_CASE("the same item active refuses; finished does not", "[norca][engine]")
 {
     enum class Stage : uint8_t
     {
@@ -1130,7 +1130,7 @@ TEST_CASE("the same item active refuses; finished does not", "[orchestrator][eng
     }
 }
 
-TEST_CASE("a new run in the second of a finished one gets an id of its own", "[orchestrator][engine]")
+TEST_CASE("a new run in the second of a finished one gets an id of its own", "[norca][engine]")
 {
     auto harness = booted({});
     harness.runToRunning(prDispatch());
@@ -1143,7 +1143,7 @@ TEST_CASE("a new run in the second of a finished one gets an id of its own", "[o
     CHECK(std::ranges::contains(runs, std::format("{}-2", PrId), &Run::id));
 }
 
-TEST_CASE("a new run in the second of an orphan's id gets an id of its own", "[orchestrator][engine]")
+TEST_CASE("a new run in the second of an orphan's id gets an id of its own", "[norca][engine]")
 {
     // A worktree no run accounts for holds the plain id's path or its branch: `git worktree add -b` would
     // refuse either, so the new run takes the next ordinal.
@@ -1179,7 +1179,7 @@ TEST_CASE("a new run in the second of an orphan's id gets an id of its own", "[o
     }
 }
 
-TEST_CASE("dispatch refusals name what is unknown", "[orchestrator][engine]")
+TEST_CASE("dispatch refusals name what is unknown", "[norca][engine]")
 {
     struct Row
     {
@@ -1234,7 +1234,7 @@ TEST_CASE("dispatch refusals name what is unknown", "[orchestrator][engine]")
 // }}}
 // {{{ 5. to 7. endings
 
-TEST_CASE("a clean ending removes the worktree and frees the slot", "[orchestrator][engine]")
+TEST_CASE("a clean ending removes the worktree and frees the slot", "[norca][engine]")
 {
     auto harness = booted({ .limits = R"("max_agents": 1,)" });
     harness.runToRunning(prDispatch());
@@ -1267,7 +1267,7 @@ TEST_CASE("a clean ending removes the worktree and frees the slot", "[orchestrat
     CHECK(countOf<DispatchRefused>(harness.feed(another)) == 0);
 }
 
-TEST_CASE("a run in a large clean repository ends removed", "[orchestrator][engine]")
+TEST_CASE("a run in a large clean repository ends removed", "[norca][engine]")
 {
     // A listing larger than the host keeps of a stream: the host drops its unmarked entries as declared, and
     // the check reads what is left. Once the host kept it whole the listing was cut, and every run was kept.
@@ -1292,7 +1292,7 @@ TEST_CASE("a run in a large clean repository ends removed", "[orchestrator][engi
     CHECK(finished->fate == Fate::Removed);
 }
 
-TEST_CASE("a run whose index check output was cut is kept, saying what to do", "[orchestrator][engine]")
+TEST_CASE("a run whose index check output was cut is kept, saying what to do", "[norca][engine]")
 {
     auto harness = booted();
     harness.runToRunning(prDispatch());
@@ -1309,7 +1309,7 @@ TEST_CASE("a run whose index check output was cut is kept, saying what to do", "
     CHECK(!harness.pending("git-head-reachable"));
 }
 
-TEST_CASE("a reported run ends as completed", "[orchestrator][engine]")
+TEST_CASE("a reported run ends as completed", "[norca][engine]")
 {
     auto harness = booted();
     harness.runToRunning(prDispatch());
@@ -1321,7 +1321,7 @@ TEST_CASE("a reported run ends as completed", "[orchestrator][engine]")
     CHECK(finished->fate == Fate::Removed);
 }
 
-TEST_CASE("end_done_after ends a run that stayed done that long", "[orchestrator][engine]")
+TEST_CASE("end_done_after ends a run that stayed done that long", "[norca][engine]")
 {
     auto harness = booted({ .limits = R"("end_done_after": "10m",)" });
     harness.runToRunning(prDispatch());
@@ -1343,7 +1343,7 @@ TEST_CASE("end_done_after ends a run that stayed done that long", "[orchestrator
     CHECK(finished->fate == Fate::Removed);
 }
 
-TEST_CASE("end_done_after waits again for an agent that went back to work", "[orchestrator][engine]")
+TEST_CASE("end_done_after waits again for an agent that went back to work", "[norca][engine]")
 {
     auto harness = booted({ .limits = R"("end_done_after": "10m",)" });
     harness.runToRunning(prDispatch());
@@ -1357,7 +1357,7 @@ TEST_CASE("end_done_after waits again for an agent that went back to work", "[or
     CHECK(countOf<ClosePane>(harness.wake(1 * Minute)) == 1);
 }
 
-TEST_CASE("a task's end_done_after overrides the global one", "[orchestrator][engine]")
+TEST_CASE("a task's end_done_after overrides the global one", "[norca][engine]")
 {
     // The task's own wait, with no global one.
     auto ownWait = booted({ .fixCiKeys = R"("end_done_after": "5m",)" });
@@ -1375,7 +1375,7 @@ TEST_CASE("a task's end_done_after overrides the global one", "[orchestrator][en
     CHECK(holds<Done>(never.run(PrId)));
 }
 
-TEST_CASE("without end_done_after a done run waits for the user", "[orchestrator][engine]")
+TEST_CASE("without end_done_after a done run waits for the user", "[norca][engine]")
 {
     auto harness = booted();
     harness.runToRunning(prDispatch());
@@ -1384,7 +1384,7 @@ TEST_CASE("without end_done_after a done run waits for the user", "[orchestrator
     CHECK(holds<Done>(harness.run(PrId)));
 }
 
-TEST_CASE("a modified worktree is kept, then removed once clean", "[orchestrator][engine]")
+TEST_CASE("a modified worktree is kept, then removed once clean", "[norca][engine]")
 {
     struct Row
     {
@@ -1427,7 +1427,7 @@ TEST_CASE("a modified worktree is kept, then removed once clean", "[orchestrator
     }
 }
 
-TEST_CASE("a worktree removed by hand ends the run; anything else keeps it", "[orchestrator][engine]")
+TEST_CASE("a worktree removed by hand ends the run; anything else keeps it", "[norca][engine]")
 {
     struct Row
     {
@@ -1461,7 +1461,7 @@ TEST_CASE("a worktree removed by hand ends the run; anything else keeps it", "[o
 }
 
 TEST_CASE("a worktree directory git no longer lists ends the run removed, naming the directory",
-          "[orchestrator][engine]")
+          "[norca][engine]")
 {
     // On Windows a directory some process still runs in cannot be deleted: `git worktree remove` drops the
     // worktree from git and deletes its files, `.git` among them, and leaves the directory.
@@ -1532,7 +1532,7 @@ TEST_CASE("a worktree directory git no longer lists ends the run removed, naming
 }
 
 TEST_CASE("a kept run checked again ends removed once git no longer lists its directory",
-          "[orchestrator][engine]")
+          "[norca][engine]")
 {
     // The removal failed on the directory itself, and its check again then found no .git file: kept. The
     // user's `x` checks it again.
@@ -1566,7 +1566,7 @@ TEST_CASE("a kept run checked again ends removed once git no longer lists its di
     CHECK(countOf<StoreRemove>(harness.feed(DismissRun { .run = std::string(PrId) })) == 1);
 }
 
-TEST_CASE("a run waiting for the worktree list survives a restart", "[orchestrator][engine]")
+TEST_CASE("a run waiting for the worktree list survives a restart", "[norca][engine]")
 {
     auto stored = storedRun(Ending { .step = EndStep::WorktreeList,
                                      .cause = Ended::Completed,
@@ -1584,7 +1584,7 @@ TEST_CASE("a run waiting for the worktree list survives a restart", "[orchestrat
     CHECK(finished->ended == Ended::Completed);
 }
 
-TEST_CASE("a running run with a listed pane is never ended by the worktree list", "[orchestrator][engine]")
+TEST_CASE("a running run with a listed pane is never ended by the worktree list", "[norca][engine]")
 {
     auto harness = booted();
     harness.runToRunning(prDispatch());
@@ -1602,7 +1602,7 @@ TEST_CASE("a running run with a listed pane is never ended by the worktree list"
 // }}}
 // {{{ 8. and 9. lost hints and cold restart
 
-TEST_CASE("lost hints: a pane gone is seen in the listing after a later wake", "[orchestrator][engine]")
+TEST_CASE("lost hints: a pane gone is seen in the listing after a later wake", "[norca][engine]")
 {
     auto harness = booted();
     harness.runToRunning(prDispatch());
@@ -1615,7 +1615,7 @@ TEST_CASE("lost hints: a pane gone is seen in the listing after a later wake", "
 }
 
 TEST_CASE("cold restart: a running run whose agent is gone has its pane closed, then ends",
-          "[orchestrator][engine]")
+          "[norca][engine]")
 {
     auto context = contextFor({});
     auto stored = storedRun(Running {});
@@ -1638,7 +1638,7 @@ TEST_CASE("cold restart: a running run whose agent is gone has its pane closed, 
 // }}}
 // {{{ 10. guest restart mid-dispatch
 
-TEST_CASE("guest restart mid-dispatch", "[orchestrator][engine]")
+TEST_CASE("guest restart mid-dispatch", "[norca][engine]")
 {
     enum class Known : uint8_t
     {
@@ -1843,7 +1843,7 @@ TEST_CASE("guest restart mid-dispatch", "[orchestrator][engine]")
     }
 }
 
-TEST_CASE("a stale reply to an earlier attempt is ignored", "[orchestrator][engine]")
+TEST_CASE("a stale reply to an earlier attempt is ignored", "[norca][engine]")
 {
     auto stored = storedRun(Ending { .step = EndStep::Status,
                                      .cause = Ended::Completed,
@@ -1877,7 +1877,7 @@ TEST_CASE("a stale reply to an earlier attempt is ignored", "[orchestrator][engi
                                  .removal = Removal::NotIssued } });
 }
 
-TEST_CASE("nothing deletes from a worktree while a tab of its run is listed", "[orchestrator][engine]")
+TEST_CASE("nothing deletes from a worktree while a tab of its run is listed", "[norca][engine]")
 {
     auto const status = Ending { .step = EndStep::Status,
                                  .cause = Ended::Completed,
@@ -1915,7 +1915,7 @@ TEST_CASE("nothing deletes from a worktree while a tab of its run is listed", "[
 }
 
 TEST_CASE("a listing of the driver's own records never ends a close it did not record",
-          "[orchestrator][engine]")
+          "[norca][engine]")
 {
     struct Row
     {
@@ -1945,7 +1945,7 @@ TEST_CASE("a listing of the driver's own records never ends a close it did not r
 // }}}
 // {{{ 11. reachability and operations
 
-TEST_CASE("an unreachable HEAD or an operation in progress keeps the worktree", "[orchestrator][engine]")
+TEST_CASE("an unreachable HEAD or an operation in progress keeps the worktree", "[norca][engine]")
 {
     struct Row
     {
@@ -1984,7 +1984,7 @@ TEST_CASE("an unreachable HEAD or an operation in progress keeps the worktree", 
 // }}}
 // {{{ 12. ending a Done run
 
-TEST_CASE("ending a Done run closes its tab, then checks the worktree", "[orchestrator][engine]")
+TEST_CASE("ending a Done run closes its tab, then checks the worktree", "[norca][engine]")
 {
     SECTION("EndRun")
     {
@@ -2018,7 +2018,7 @@ TEST_CASE("ending a Done run closes its tab, then checks the worktree", "[orches
 // }}}
 // {{{ 13. the Finished list
 
-TEST_CASE("finished entries are new until seen and purged after the retention", "[orchestrator][engine]")
+TEST_CASE("finished entries are new until seen and purged after the retention", "[norca][engine]")
 {
     auto harness = booted({ .limits = R"("finished_retention": "1h",)" });
     harness.runToRunning(prDispatch());
@@ -2045,7 +2045,7 @@ TEST_CASE("finished entries are new until seen and purged after the retention", 
     CHECK(harness.run(keptId) != nullptr);
 }
 
-TEST_CASE("a kept run survives a restart with its reason", "[orchestrator][engine]")
+TEST_CASE("a kept run survives a restart with its reason", "[norca][engine]")
 {
     // The start knows no main checkout until the first worktree listing answers: a re-check issued before
     // then could only replace the recorded reason with a transient one.
@@ -2092,7 +2092,7 @@ TEST_CASE("a kept run survives a restart with its reason", "[orchestrator][engin
 
 TEST_CASE("a run whose tab vanished while the extension was down waits for the checkout, then runs the full "
           "checks",
-          "[orchestrator][engine]")
+          "[norca][engine]")
 {
     struct Row
     {
@@ -2146,7 +2146,7 @@ TEST_CASE("a run whose tab vanished while the extension was down waits for the c
     }
 }
 
-TEST_CASE("a run waiting for the main checkout settles only on a definitive answer", "[orchestrator][engine]")
+TEST_CASE("a run waiting for the main checkout settles only on a definitive answer", "[norca][engine]")
 {
     /// How the repository's worktree listing answers, every time it is asked.
     enum class Listing : uint8_t
@@ -2209,7 +2209,7 @@ TEST_CASE("a run waiting for the main checkout settles only on a definitive answ
 // }}}
 // {{{ 14. status boards
 
-TEST_CASE("a Windows host's worktree files are read by the host's spelling", "[orchestrator][engine]")
+TEST_CASE("a Windows host's worktree files are read by the host's spelling", "[norca][engine]")
 {
     constexpr auto Root = R"(C:\Users\u\wt)"sv;
     constexpr auto Main = R"(C:\Users\u\src\contour)"sv;
@@ -2239,7 +2239,7 @@ TEST_CASE("a Windows host's worktree files are read by the host's spelling", "[o
 }
 
 TEST_CASE("past the threshold, a running agent's wakes read its status board until it exists",
-          "[orchestrator][engine]")
+          "[norca][engine]")
 {
     auto harness = booted();
     harness.runToRunning(prDispatch());
@@ -2276,7 +2276,7 @@ TEST_CASE("past the threshold, a running agent's wakes read its status board unt
 }
 
 TEST_CASE("no status board is read while blocked or done, nor with a threshold of 0",
-          "[orchestrator][engine]")
+          "[norca][engine]")
 {
     SECTION("blocked or done")
     {
@@ -2303,7 +2303,7 @@ TEST_CASE("no status board is read while blocked or done, nor with a threshold o
     }
 }
 
-TEST_CASE("ShowBoard reads now and every 5 s while shown", "[orchestrator][engine][board]")
+TEST_CASE("ShowBoard reads now and every 5 s while shown", "[norca][engine][board]")
 {
     constexpr auto Period = static_cast<uint64_t>(BoardRefreshEvery.count());
     auto harness = booted();
@@ -2333,7 +2333,7 @@ TEST_CASE("ShowBoard reads now and every 5 s while shown", "[orchestrator][engin
     CHECK(harness.readsTagged("#board-view").empty());
 }
 
-TEST_CASE("a board read keeps its bytes and time", "[orchestrator][engine][board]")
+TEST_CASE("a board read keeps its bytes and time", "[norca][engine][board]")
 {
     constexpr auto Modified = uint64_t { 1'700'000'000'000 };
     auto harness = booted();
@@ -2364,7 +2364,7 @@ TEST_CASE("a board read keeps its bytes and time", "[orchestrator][engine][board
                                [](Effect const& effect) { return std::holds_alternative<Redraw>(effect); }));
 }
 
-TEST_CASE("a board read that fails keeps the reason", "[orchestrator][engine][board]")
+TEST_CASE("a board read that fails keeps the reason", "[norca][engine][board]")
 {
     struct Case
     {
@@ -2402,7 +2402,7 @@ TEST_CASE("a board read that fails keeps the reason", "[orchestrator][engine][bo
     }
 }
 
-TEST_CASE("the threshold read only marks the row", "[orchestrator][engine][board]")
+TEST_CASE("the threshold read only marks the row", "[norca][engine][board]")
 {
     auto harness = booted();
     harness.runToRunning(prDispatch());
@@ -2417,7 +2417,7 @@ TEST_CASE("the threshold read only marks the row", "[orchestrator][engine][board
     CHECK(harness.readsTagged("#board-view").empty());
 }
 
-TEST_CASE("showing a Finished run's board marks it seen", "[orchestrator][engine][board]")
+TEST_CASE("showing a Finished run's board marks it seen", "[norca][engine][board]")
 {
     auto context = contextFor({});
     context.stored.push_back(entryOf(storedRun(Finished { .ended = Ended::Completed,
@@ -2438,7 +2438,7 @@ TEST_CASE("showing a Finished run's board marks it seen", "[orchestrator][engine
     CHECK(harness.engine().board(PrId)->state == BoardState::Gone);
 }
 
-TEST_CASE("a finished run's shown board is not read again", "[orchestrator][engine][board]")
+TEST_CASE("a finished run's shown board is not read again", "[norca][engine][board]")
 {
     constexpr auto Period = static_cast<uint64_t>(BoardRefreshEvery.count());
     auto context = contextFor({});
@@ -2467,7 +2467,7 @@ TEST_CASE("a finished run's shown board is not read again", "[orchestrator][engi
     CHECK(harness.readsTagged("#board-view").size() == 1);
 }
 
-TEST_CASE("a run's worktree is kept until a finished run removed it", "[orchestrator][run]")
+TEST_CASE("a run's worktree is kept until a finished run removed it", "[norca][run]")
 {
     auto run = storedRun(Running {}, PrId);
     CHECK(keepsWorktree(run));
@@ -2481,7 +2481,7 @@ TEST_CASE("a run's worktree is kept until a finished run removed it", "[orchestr
     CHECK_FALSE(keepsWorktree(run));
 }
 
-TEST_CASE("two tabs showing one board read it once per period", "[orchestrator][engine][board]")
+TEST_CASE("two tabs showing one board read it once per period", "[norca][engine][board]")
 {
     constexpr auto Period = static_cast<uint64_t>(BoardRefreshEvery.count());
     auto harness = booted();
@@ -2502,7 +2502,7 @@ TEST_CASE("two tabs showing one board read it once per period", "[orchestrator][
     CHECK(harness.readsTagged("#board-view").size() == 1);
 }
 
-TEST_CASE("HideBoard for one tab keeps the other's", "[orchestrator][engine][board]")
+TEST_CASE("HideBoard for one tab keeps the other's", "[norca][engine][board]")
 {
     constexpr auto Period = static_cast<uint64_t>(BoardRefreshEvery.count());
     auto harness = booted();
@@ -2528,7 +2528,7 @@ TEST_CASE("HideBoard for one tab keeps the other's", "[orchestrator][engine][boa
 // }}}
 // {{{ 15. problems and back-off
 
-TEST_CASE("a failed login backs off and lists nothing", "[orchestrator][engine]")
+TEST_CASE("a failed login backs off and lists nothing", "[norca][engine]")
 {
     auto harness = Harness { contextFor({}) };
     harness.finish("agent-setup-check", ok("[]"));
@@ -2559,7 +2559,7 @@ TEST_CASE("a failed login backs off and lists nothing", "[orchestrator][engine]"
     CHECK(harness.pending("gh-prs"));
 }
 
-TEST_CASE("bad lists", "[orchestrator][engine]")
+TEST_CASE("bad lists", "[norca][engine]")
 {
     struct Row
     {
@@ -2589,7 +2589,7 @@ TEST_CASE("bad lists", "[orchestrator][engine]")
     }
 }
 
-TEST_CASE("a cut list is incomplete and no failure", "[orchestrator][engine]")
+TEST_CASE("a cut list is incomplete and no failure", "[norca][engine]")
 {
     auto const fixture = readFixture(FixtureRoot::Testdata, "github/prs-open.json");
     struct Row
@@ -2630,7 +2630,7 @@ TEST_CASE("a cut list is incomplete and no failure", "[orchestrator][engine]")
     }
 }
 
-TEST_CASE("a list at the limit or with skipped entries is shown with a notice", "[orchestrator][engine]")
+TEST_CASE("a list at the limit or with skipped entries is shown with a notice", "[norca][engine]")
 {
     auto many = std::string("[");
     for (auto const number: std::views::iota(1, 101))
@@ -2661,7 +2661,7 @@ TEST_CASE("a list at the limit or with skipped entries is shown with a notice", 
     }
 }
 
-TEST_CASE("a missing directory and missing hooks are problems", "[orchestrator][engine]")
+TEST_CASE("a missing directory and missing hooks are problems", "[norca][engine]")
 {
     auto harness = Harness { contextFor({}) };
     harness.finish("gh-auth", cwdMissing());
@@ -2672,7 +2672,7 @@ TEST_CASE("a missing directory and missing hooks are problems", "[orchestrator][
     CHECK(mentions(harness.engine().problems(), "hooks are missing"));
 }
 
-TEST_CASE("the hooks problem line says what is lost", "[orchestrator][engine][hooks]")
+TEST_CASE("the hooks problem line says what is lost", "[norca][engine][hooks]")
 {
     auto harness = Harness { contextFor({}) };
     harness.finish("agent-setup-check",
@@ -2684,7 +2684,7 @@ TEST_CASE("the hooks problem line says what is lost", "[orchestrator][engine][ho
     CHECK_FALSE(mentions(harness.engine().problems(), "every run would end"));
 }
 
-TEST_CASE("hooksStateOf reads the setup dry run", "[orchestrator][engine][hooks]")
+TEST_CASE("hooksStateOf reads the setup dry run", "[norca][engine][hooks]")
 {
     struct Row
     {
@@ -2721,7 +2721,7 @@ TEST_CASE("hooksStateOf reads the setup dry run", "[orchestrator][engine][hooks]
 // }}}
 // {{{ 16. concurrency
 
-TEST_CASE("never more than MaxInFlight commands, and runs ahead of polls", "[orchestrator][engine]")
+TEST_CASE("never more than MaxInFlight commands, and runs ahead of polls", "[norca][engine]")
 {
     auto settings = Settings {
         .limits = "",
@@ -2765,7 +2765,7 @@ constexpr auto RefWritingCommands = std::array { "git-fetch"sv, "git-worktree-ad
 constexpr auto RefLockError =
     "error: cannot lock ref 'refs/remotes/origin/bugfix/x': is at 1111111 but expected 2222222"sv;
 
-TEST_CASE("two runs of one repository write its shared refs one step at a time", "[orchestrator][engine]")
+TEST_CASE("two runs of one repository write its shared refs one step at a time", "[norca][engine]")
 {
     auto harness = booted(Settings { .limits = R"("max_agents_per_repo": 4,)" });
     harness.feed(prDispatch(2375));
@@ -2796,7 +2796,7 @@ TEST_CASE("two runs of one repository write its shared refs one step at a time",
     CHECK(firstCheckout < secondCheckout);
 }
 
-TEST_CASE("runs of two repositories prepare side by side", "[orchestrator][engine]")
+TEST_CASE("runs of two repositories prepare side by side", "[norca][engine]")
 {
     auto harness = booted(
         Settings { .repos = R"([ { "name": "contour", "path": "~/projects/contour", "forge": "github" },
@@ -2809,7 +2809,7 @@ TEST_CASE("runs of two repositories prepare side by side", "[orchestrator][engin
     CHECK(harness.commandsIssued("git-fetch") == 2);
 }
 
-TEST_CASE("a step that failed on a ref lock is tried once more", "[orchestrator][engine]")
+TEST_CASE("a step that failed on a ref lock is tried once more", "[norca][engine]")
 {
     auto harness = booted(Settings { .limits = R"("max_agents_per_repo": 4,)" });
     harness.feed(prDispatch());
@@ -2859,7 +2859,7 @@ TEST_CASE("a step that failed on a ref lock is tried once more", "[orchestrator]
     }
 }
 
-TEST_CASE("a fetch that failed on a ref lock twice ends the preparation", "[orchestrator][engine]")
+TEST_CASE("a fetch that failed on a ref lock twice ends the preparation", "[norca][engine]")
 {
     auto harness = booted();
     harness.feed(prDispatch());
@@ -2874,7 +2874,7 @@ TEST_CASE("a fetch that failed on a ref lock twice ends the preparation", "[orch
     CHECK(harness.commandsIssued("git-fetch") == 2);
 }
 
-TEST_CASE("a run that moved on while its retry waited frees its repository's refs", "[orchestrator][engine]")
+TEST_CASE("a run that moved on while its retry waited frees its repository's refs", "[norca][engine]")
 {
     auto harness = booted(Settings { .limits = R"("max_agents_per_repo": 4,)" });
     harness.feed(prDispatch());
@@ -2894,7 +2894,7 @@ TEST_CASE("a run that moved on while its retry waited frees its repository's ref
 }
 
 TEST_CASE("a ref-writing step abandoned at its deadline frees its repository's refs",
-          "[orchestrator][engine]")
+          "[norca][engine]")
 {
     auto harness = booted(Settings { .limits = R"("max_agents_per_repo": 4,)" });
     harness.feed(prDispatch());
@@ -2917,7 +2917,7 @@ TEST_CASE("a ref-writing step abandoned at its deadline frees its repository's r
 // }}}
 // {{{ 17. orphans
 
-TEST_CASE("orphan worktrees are listed", "[orchestrator][engine]")
+TEST_CASE("orphan worktrees are listed", "[norca][engine]")
 {
     auto harness = Harness { contextFor({}) };
     auto const orphanPath = worktreeOf("contour", "pr-1-20260101-000000");
@@ -2932,7 +2932,7 @@ TEST_CASE("orphan worktrees are listed", "[orchestrator][engine]")
     CHECK(harness.engine().orphans("contour").size() == 1);
 }
 
-TEST_CASE("a worktree a run just removed is no orphan, and is listed again at once", "[orchestrator][engine]")
+TEST_CASE("a worktree a run just removed is no orphan, and is listed again at once", "[norca][engine]")
 {
     // The poll's last listing was asked for while the run ran, so it names the worktree the run then removed:
     // until a listing asked for after the removal arrives, the finished run accounts for it.
@@ -2954,7 +2954,7 @@ TEST_CASE("a worktree a run just removed is no orphan, and is listed again at on
     CHECK_FALSE(harness.pending("git-worktree-list"));
 }
 
-TEST_CASE("a worktree a later listing still names for a removed run is an orphan", "[orchestrator][engine]")
+TEST_CASE("a worktree a later listing still names for a removed run is an orphan", "[norca][engine]")
 {
     // A guest fault between storing the removal and the command can leave the worktree behind: a listing
     // asked for after the run finished shows it.
@@ -2968,7 +2968,7 @@ TEST_CASE("a worktree a later listing still names for a removed run is an orphan
     CHECK_FALSE(harness.pending("git-worktree-list"));
 }
 
-TEST_CASE("a list that comes back as it was asks for no redraw", "[orchestrator][engine]")
+TEST_CASE("a list that comes back as it was asks for no redraw", "[norca][engine]")
 {
     auto harness = Harness { contextFor({}) };
     auto const prs = readFixture(FixtureRoot::Testdata, "github/prs-open.json");
@@ -2994,7 +2994,7 @@ TEST_CASE("a list that comes back as it was asks for no redraw", "[orchestrator]
     CHECK(poll(failed(1, "boom")) == 1);
 }
 
-TEST_CASE("orphans are not problem lines", "[orchestrator][engine]")
+TEST_CASE("orphans are not problem lines", "[norca][engine]")
 {
     // The dashboard lists them in a section of their own; a problem line as well would show each twice.
     auto harness = Harness { contextFor({}) };
@@ -3016,7 +3016,7 @@ TEST_CASE("orphans are not problem lines", "[orchestrator][engine]")
 // }}}
 // {{{ 19. bad configuration
 
-TEST_CASE("a bad configuration is one problem line and refuses every dispatch", "[orchestrator][engine]")
+TEST_CASE("a bad configuration is one problem line and refuses every dispatch", "[norca][engine]")
 {
     auto context = contextFor({});
     context.configJson = R"({ "worktree_root": 7 })";
@@ -3029,7 +3029,7 @@ TEST_CASE("a bad configuration is one problem line and refuses every dispatch", 
     CHECK(commandsIn(harness.wake(10 * Minute)).empty());
 }
 
-TEST_CASE("a bad configuration runs no command whatever the user asks for", "[orchestrator][engine]")
+TEST_CASE("a bad configuration runs no command whatever the user asks for", "[norca][engine]")
 {
     // Ended by the user, so the engine works on it outside any configuration.
     auto kept = storedRun(Finished { .ended = Ended::EndedByYou,
@@ -3066,7 +3066,7 @@ TEST_CASE("a bad configuration runs no command whatever the user asks for", "[or
 // }}}
 // {{{ 20. tampered worktree
 
-TEST_CASE("tampered worktree", "[orchestrator][engine]")
+TEST_CASE("tampered worktree", "[norca][engine]")
 {
     SECTION("an altered .git file")
     {
@@ -3205,7 +3205,7 @@ TEST_CASE("tampered worktree", "[orchestrator][engine]")
 // }}}
 // {{{ 21. never reported
 
-TEST_CASE("an agent that never reported is shown as failed and can be dismissed", "[orchestrator][engine]")
+TEST_CASE("an agent that never reported is shown as failed and can be dismissed", "[norca][engine]")
 {
     auto harness = booted();
     harness.runToRunning(prDispatch());
@@ -3222,7 +3222,7 @@ TEST_CASE("an agent that never reported is shown as failed and can be dismissed"
 // }}}
 // {{{ 22. and 23. stored state
 
-TEST_CASE("config change is not a removal", "[orchestrator][engine]")
+TEST_CASE("config change is not a removal", "[norca][engine]")
 {
     auto stored = storedRun(Running {});
     stored.pane = "p1";
@@ -3240,7 +3240,7 @@ TEST_CASE("config change is not a removal", "[orchestrator][engine]")
     CHECK(!harness.hasRead("/.git"));
 }
 
-TEST_CASE("unreadable store entries are kept and reported", "[orchestrator][engine]")
+TEST_CASE("unreadable store entries are kept and reported", "[norca][engine]")
 {
     auto good = storedRun(Running {});
     good.pane = "p1";
@@ -3258,7 +3258,7 @@ TEST_CASE("unreadable store entries are kept and reported", "[orchestrator][engi
     CHECK(holds<Running>(harness.run(PrId)));
 }
 
-TEST_CASE("after a reboot the board threshold counts from the start", "[orchestrator][engine]")
+TEST_CASE("after a reboot the board threshold counts from the start", "[norca][engine]")
 {
     auto good = storedRun(Running {});
     good.pane = "p1";
@@ -3278,7 +3278,7 @@ TEST_CASE("after a reboot the board threshold counts from the start", "[orchestr
 // }}}
 // {{{ timing, deadlines and the driver contract
 
-TEST_CASE("a tab opened after a listing was asked for is not ended by that listing", "[orchestrator][engine]")
+TEST_CASE("a tab opened after a listing was asked for is not ended by that listing", "[norca][engine]")
 {
     auto harness = booted();
     harness.feed(prDispatch());
@@ -3294,7 +3294,7 @@ TEST_CASE("a tab opened after a listing was asked for is not ended by that listi
     CHECK(holds<Running>(harness.run(PrId)));
 }
 
-TEST_CASE("a command the host refuses to start is fed back as Refused", "[orchestrator][engine]")
+TEST_CASE("a command the host refuses to start is fed back as Refused", "[norca][engine]")
 {
     auto refused = ok();
     refused.start = StartResult::Refused;
@@ -3317,7 +3317,7 @@ TEST_CASE("a command the host refuses to start is fed back as Refused", "[orches
     CHECK(login.wakeAt() - login.now() == 4 * Minute);
 }
 
-TEST_CASE("a reply that never comes is abandoned at its deadline", "[orchestrator][engine]")
+TEST_CASE("a reply that never comes is abandoned at its deadline", "[norca][engine]")
 {
     SECTION("a poll")
     {
@@ -3354,7 +3354,7 @@ TEST_CASE("a reply that never comes is abandoned at its deadline", "[orchestrato
     }
 }
 
-TEST_CASE("a tab that never opens is given up at its deadline", "[orchestrator][engine]")
+TEST_CASE("a tab that never opens is given up at its deadline", "[norca][engine]")
 {
     /// What the driver answers the OpenPane with.
     enum class Reply : uint8_t
@@ -3421,7 +3421,7 @@ TEST_CASE("a tab that never opens is given up at its deadline", "[orchestrator][
     }
 }
 
-TEST_CASE("a dispatch's nearTab reaches its OpenPane", "[orchestrator][engine][panes]")
+TEST_CASE("a dispatch's nearTab reaches its OpenPane", "[norca][engine][panes]")
 {
     for (auto const& nearTab: { std::optional<std::string> { "tab-7" }, std::optional<std::string> {} })
     {
@@ -3440,7 +3440,7 @@ TEST_CASE("a dispatch's nearTab reaches its OpenPane", "[orchestrator][engine][p
 }
 
 TEST_CASE("pane-open answering limit fails the run through the removal checks",
-          "[orchestrator][engine][panes]")
+          "[norca][engine][panes]")
 {
     // A live upgrade runs: the host answers limit, and the run is not retried.
     auto harness = booted();
@@ -3461,7 +3461,7 @@ TEST_CASE("pane-open answering limit fails the run through the removal checks",
     CHECK(!countsAsActive(*run));
 }
 
-TEST_CASE("nothing deletes from a worktree before a listing is known", "[orchestrator][engine][panes]")
+TEST_CASE("nothing deletes from a worktree before a listing is known", "[norca][engine][panes]")
 {
     auto stored = storedRun(Ending { .step = EndStep::Status,
                                      .cause = Ended::Completed,
@@ -3479,7 +3479,7 @@ TEST_CASE("nothing deletes from a worktree before a listing is known", "[orchest
     CHECK(kept->entries == std::vector { "git worktree remove failed: the open tabs are not known yet"s });
 }
 
-TEST_CASE("start with an unknown listing skips reconciliation", "[orchestrator][engine][panes]")
+TEST_CASE("start with an unknown listing skips reconciliation", "[norca][engine][panes]")
 {
     auto const contextWith = [](PaneListing listing) {
         auto stored = storedRun(Running {});
@@ -3510,7 +3510,7 @@ TEST_CASE("start with an unknown listing skips reconciliation", "[orchestrator][
     }
 }
 
-TEST_CASE("start resolves only the calls the stored runs awaited", "[orchestrator][engine]")
+TEST_CASE("start resolves only the calls the stored runs awaited", "[norca][engine]")
 {
     auto stored = storedRun(Running {});
     stored.pane = "p1";
@@ -3530,7 +3530,7 @@ TEST_CASE("start resolves only the calls the stored runs awaited", "[orchestrato
     CHECK(harness.run(PrId)->attempt == stored.attempt + 1);
 }
 
-TEST_CASE("an ending run neither blocks its item nor holds a slot", "[orchestrator][engine]")
+TEST_CASE("an ending run neither blocks its item nor holds a slot", "[norca][engine]")
 {
     auto harness = booted({ .limits = R"("max_agents": 1,)" });
     harness.runToRunning(prDispatch());
@@ -3541,7 +3541,7 @@ TEST_CASE("an ending run neither blocks its item nor holds a slot", "[orchestrat
     CHECK(countOf<DispatchRefused>(harness.feed(again)) == 0);
 }
 
-TEST_CASE("the engine knows a run's main checkout once a listing names it", "[orchestrator][engine]")
+TEST_CASE("the engine knows a run's main checkout once a listing names it", "[norca][engine]")
 {
     /// Where the stored run's repository stands.
     enum class Repo : uint8_t
@@ -3598,7 +3598,7 @@ TEST_CASE("the engine knows a run's main checkout once a listing names it", "[or
     }
 }
 
-TEST_CASE("a run of a repository no longer configured can still be ended", "[orchestrator][engine]")
+TEST_CASE("a run of a repository no longer configured can still be ended", "[norca][engine]")
 {
     auto settings =
         Settings { .limits = R"("max_agents": 1,)",
@@ -3636,7 +3636,7 @@ TEST_CASE("a run of a repository no longer configured can still be ended", "[orc
 }
 
 TEST_CASE("a run outside the configuration is never tried again, and may be dismissed",
-          "[orchestrator][engine]")
+          "[norca][engine]")
 {
     auto const settings =
         Settings { .repos = R"([ { "name": "other", "path": "~/projects/other", "forge": "github" } ])",
@@ -3683,7 +3683,7 @@ TEST_CASE("a run outside the configuration is never tried again, and may be dism
     CHECK(harness.run(RemovedId) == nullptr);
 }
 
-TEST_CASE("a refused configuration places no run outside it", "[orchestrator][engine]")
+TEST_CASE("a refused configuration places no run outside it", "[norca][engine]")
 {
     auto context = contextFor({});
     context.configJson = R"({ "worktree_root": 7 })";
@@ -3698,7 +3698,7 @@ TEST_CASE("a refused configuration places no run outside it", "[orchestrator][en
     CHECK(countOf<ReadFile>(retried) == 0);
 }
 
-TEST_CASE("a run dispatched under the configuration is inside it", "[orchestrator][engine]")
+TEST_CASE("a run dispatched under the configuration is inside it", "[norca][engine]")
 {
     auto harness = Harness { contextFor({}) };
     harness.boot();
@@ -3716,7 +3716,7 @@ TEST_CASE("a run dispatched under the configuration is inside it", "[orchestrato
 
 // {{{ fix round 2
 
-TEST_CASE("a run ended outside the configuration completes after a restart", "[orchestrator][engine]")
+TEST_CASE("a run ended outside the configuration completes after a restart", "[norca][engine]")
 {
     auto const settings =
         Settings { .limits = R"("finished_retention": "1h",)",
@@ -3773,7 +3773,7 @@ TEST_CASE("a run ended outside the configuration completes after a restart", "[o
     }
 }
 
-TEST_CASE("a reply arriving just after its deadline still counts", "[orchestrator][engine]")
+TEST_CASE("a reply arriving just after its deadline still counts", "[norca][engine]")
 {
     auto harness = booted();
     harness.feed(prDispatch());
@@ -3785,7 +3785,7 @@ TEST_CASE("a reply arriving just after its deadline still counts", "[orchestrato
     CHECK(holds<Preparing>(harness.run(PrId)));
 }
 
-TEST_CASE("pollInterval doubles up to the back-off limit and never shortens", "[orchestrator][engine]")
+TEST_CASE("pollInterval doubles up to the back-off limit and never shortens", "[norca][engine]")
 {
     struct Row
     {
@@ -3867,7 +3867,7 @@ namespace
 
 } // namespace
 
-TEST_CASE("a restart takes over the poll a previous instance left running", "[orchestrator][engine]")
+TEST_CASE("a restart takes over the poll a previous instance left running", "[norca][engine]")
 {
     auto const prs = readFixture(FixtureRoot::Testdata, "github/prs-open.json");
 
@@ -3924,7 +3924,7 @@ TEST_CASE("a restart takes over the poll a previous instance left running", "[or
     }
 }
 
-TEST_CASE("a resumed poll ends, and the next one is scheduled after it", "[orchestrator][engine]")
+TEST_CASE("a resumed poll ends, and the next one is scheduled after it", "[norca][engine]")
 {
     auto const pollEvery = static_cast<uint64_t>(DefaultPollEvery.count());
 
@@ -3986,7 +3986,7 @@ TEST_CASE("a resumed poll ends, and the next one is scheduled after it", "[orche
     }
 }
 
-TEST_CASE("a restart runs no list whose result it takes in", "[orchestrator][engine]")
+TEST_CASE("a restart runs no list whose result it takes in", "[norca][engine]")
 {
 
     SECTION("the login check and a list finished: the check's answer issues the other lists only")
@@ -4071,7 +4071,7 @@ namespace
 
 } // namespace
 
-TEST_CASE("ReadTranscript runs the command in the worktree root", "[orchestrator][engine][transcript]")
+TEST_CASE("ReadTranscript runs the command in the worktree root", "[norca][engine][transcript]")
 {
     auto harness = withFinishedRuns(1);
     auto const id = finishedId(0);
@@ -4106,7 +4106,7 @@ TEST_CASE("ReadTranscript runs the command in the worktree root", "[orchestrator
     CHECK_FALSE(harness.pending("agent-transcript"));
 }
 
-TEST_CASE("a page read again as it was asks for no redraw", "[orchestrator][engine][transcript]")
+TEST_CASE("a page read again as it was asks for no redraw", "[norca][engine][transcript]")
 {
     auto harness = withFinishedRuns(1);
     auto const id = finishedId(0);
@@ -4126,7 +4126,7 @@ TEST_CASE("a page read again as it was asks for no redraw", "[orchestrator][engi
           == 1);
 }
 
-TEST_CASE("a transcript page is kept per run, four runs at most", "[orchestrator][engine][transcript]")
+TEST_CASE("a transcript page is kept per run, four runs at most", "[norca][engine][transcript]")
 {
     auto harness = withFinishedRuns(5);
     for (auto const index: std::views::iota(0, 5))
@@ -4157,7 +4157,7 @@ TEST_CASE("a transcript page is kept per run, four runs at most", "[orchestrator
     CHECK(harness.engine().transcript("", finishedId(2)) == nullptr);
 }
 
-TEST_CASE("a page asked for while another loads is read next", "[orchestrator][engine][transcript]")
+TEST_CASE("a page asked for while another loads is read next", "[norca][engine][transcript]")
 {
     auto harness = withFinishedRuns(1);
     auto const id = finishedId(0);
@@ -4173,7 +4173,7 @@ TEST_CASE("a page asked for while another loads is read next", "[orchestrator][e
     CHECK(harness.engine().transcript("", id)->state == FetchState::Loading);
 }
 
-TEST_CASE("two tabs page one run, each on its own page", "[orchestrator][engine][transcript]")
+TEST_CASE("two tabs page one run, each on its own page", "[norca][engine][transcript]")
 {
     auto harness = withFinishedRuns(1);
     auto const id = finishedId(0);
@@ -4201,7 +4201,7 @@ TEST_CASE("two tabs page one run, each on its own page", "[orchestrator][engine]
 }
 
 TEST_CASE("a transcript a tab shows is kept while another tab reads five more",
-          "[orchestrator][engine][transcript]")
+          "[norca][engine][transcript]")
 {
     auto harness = withFinishedRuns(6);
     harness.feed(ReadTranscript { .run = finishedId(0), .tab = "tab-1", .page = 1, .monoMs = harness.now() });
@@ -4222,7 +4222,7 @@ TEST_CASE("a transcript a tab shows is kept while another tab reads five more",
     CHECK(harness.engine().transcript("tab-2", finishedId(5)) != nullptr);
 }
 
-TEST_CASE("a closed tab frees the transcripts kept for it", "[orchestrator][engine][transcript]")
+TEST_CASE("a closed tab frees the transcripts kept for it", "[norca][engine][transcript]")
 {
     auto harness = withFinishedRuns(5);
     for (auto const index: std::views::iota(0, 3))
@@ -4246,7 +4246,7 @@ TEST_CASE("a closed tab frees the transcripts kept for it", "[orchestrator][engi
 }
 
 TEST_CASE("a page whose tab closed lands in another tab that shows the run",
-          "[orchestrator][engine][transcript]")
+          "[norca][engine][transcript]")
 {
     auto harness = withFinishedRuns(1);
     auto const id = finishedId(0);
@@ -4265,7 +4265,7 @@ TEST_CASE("a page whose tab closed lands in another tab that shows the run",
     CHECK(harness.engine().transcript("tab-1", id) == nullptr);
 }
 
-TEST_CASE("a failed transcript keeps its sanitised reason", "[orchestrator][engine][transcript]")
+TEST_CASE("a failed transcript keeps its sanitised reason", "[norca][engine][transcript]")
 {
     auto harness = withFinishedRuns(1);
     auto const id = finishedId(0);
@@ -4289,7 +4289,7 @@ TEST_CASE("a failed transcript keeps its sanitised reason", "[orchestrator][engi
     CHECK_FALSE(view->failure.empty());
 }
 
-TEST_CASE("a format mismatch is its own state", "[orchestrator][engine][transcript]")
+TEST_CASE("a format mismatch is its own state", "[norca][engine][transcript]")
 {
     auto harness = withFinishedRuns(1);
     auto const id = finishedId(0);
@@ -4303,7 +4303,7 @@ TEST_CASE("a format mismatch is its own state", "[orchestrator][engine][transcri
     CHECK(harness.engine().transcript("", id)->state == FetchState::FormatMismatch);
 }
 
-TEST_CASE("reading a Finished run's transcript marks it seen", "[orchestrator][engine][transcript]")
+TEST_CASE("reading a Finished run's transcript marks it seen", "[norca][engine][transcript]")
 {
     auto harness = withFinishedRuns(1);
     auto const id = finishedId(0);
@@ -4331,7 +4331,7 @@ namespace
 
 } // namespace
 
-TEST_CASE("the engine polls glab-mrs and checks out with glab-mr-checkout", "[orchestrator][engine][gitlab]")
+TEST_CASE("the engine polls glab-mrs and checks out with glab-mr-checkout", "[norca][engine][gitlab]")
 {
     auto harness = Harness { gitlabContext() };
     CHECK(harness.pending("glab-auth"));
@@ -4359,7 +4359,7 @@ TEST_CASE("the engine polls glab-mrs and checks out with glab-mr-checkout", "[or
     CHECK(opened.size() == 1);
 }
 
-TEST_CASE("an auth check's output is never kept", "[orchestrator][engine][gitlab]")
+TEST_CASE("an auth check's output is never kept", "[norca][engine][gitlab]")
 {
     constexpr auto Secret = "glpat-0123456789abcdefghij"sv;
     auto harness = Harness { gitlabContext() };
@@ -4409,7 +4409,7 @@ constexpr auto RecordedWorkItems = std::ptrdiff_t { 31 };
 
 } // namespace
 
-TEST_CASE("a jira query runs acli in the repository", "[orchestrator][engine][jira]")
+TEST_CASE("a jira query runs acli in the repository", "[norca][engine][jira]")
 {
     auto harness = Harness { jiraContext() };
     harness.finish("agent-setup-check", ok("[]"));
@@ -4434,7 +4434,7 @@ TEST_CASE("a jira query runs acli in the repository", "[orchestrator][engine][ji
     CHECK(found->url == "https://example.atlassian.net/browse/ABC-1");
 }
 
-TEST_CASE("a failing acli shows its problem line", "[orchestrator][engine][jira]")
+TEST_CASE("a failing acli shows its problem line", "[norca][engine][jira]")
 {
     // A JQL acli refuses: exit 1, nothing on stdout, the reason on stderr.
     auto harness = Harness { jiraContext() };
@@ -4454,7 +4454,7 @@ TEST_CASE("a failing acli shows its problem line", "[orchestrator][engine][jira]
     CHECK(jiraItemsIn(harness.engine().unclaimedIssues("contour")) == RecordedWorkItems);
 }
 
-TEST_CASE("each issue source's login check runs once in the poll", "[orchestrator][engine][jira]")
+TEST_CASE("each issue source's login check runs once in the poll", "[norca][engine][jira]")
 {
     // Two repositories list from Jira: its login is checked once, in the first.
     auto context = contextFor(
@@ -4486,7 +4486,7 @@ TEST_CASE("each issue source's login check runs once in the poll", "[orchestrato
     }
 }
 
-TEST_CASE("an unmeasured issue source's login check never runs", "[orchestrator][engine][jira]")
+TEST_CASE("an unmeasured issue source's login check never runs", "[norca][engine][jira]")
 {
     // A Jira row that is Unmeasured: the configuration naming it is refused, and nothing of it runs.
     auto context = contextFor(
@@ -4500,7 +4500,7 @@ TEST_CASE("an unmeasured issue source's login check never runs", "[orchestrator]
 }
 
 TEST_CASE("a missing plugin is a problem, and installing it runs add, install and the check again",
-          "[orchestrator][engine][plugins]")
+          "[norca][engine][plugins]")
 {
     auto harness = Harness { contextFor({}) };
     harness.answersPluginsCheck = Harness::PluginsCheck::Left;
@@ -4553,7 +4553,7 @@ TEST_CASE("a missing plugin is a problem, and installing it runs add, install an
     }
 }
 
-TEST_CASE("plugins: [] checks for none", "[orchestrator][engine][plugins]")
+TEST_CASE("plugins: [] checks for none", "[norca][engine][plugins]")
 {
     auto harness = Harness { contextFor({ .limits = R"("plugins": [],)" }) };
     harness.answersPluginsCheck = Harness::PluginsCheck::Left;
@@ -4564,7 +4564,7 @@ TEST_CASE("plugins: [] checks for none", "[orchestrator][engine][plugins]")
 }
 
 TEST_CASE("every agent's system prompt asks for its board, unless status_board is off",
-          "[orchestrator][engine][board]")
+          "[norca][engine][board]")
 {
     auto const openedWith = [](Settings const& settings) {
         auto harness = Harness { contextFor(settings) };
@@ -4598,7 +4598,7 @@ TEST_CASE("every agent's system prompt asks for its board, unless status_board i
 }
 
 TEST_CASE("every agent starts with its permission profile as --settings",
-          "[orchestrator][engine][permissions]")
+          "[norca][engine][permissions]")
 {
     auto const openedWith = [](Settings const& settings) {
         auto harness = Harness { contextFor(settings) };
@@ -4649,7 +4649,7 @@ TEST_CASE("every agent starts with its permission profile as --settings",
 }
 
 TEST_CASE("a topic dispatches on a new branch named from its text, with the text as its prompt",
-          "[orchestrator][engine][topic]")
+          "[norca][engine][topic]")
 {
     auto harness = Harness { contextFor({ .repos = R"([ { "name": "contour", "path": "~/projects/contour",
                                                          "forge": "github", "base": "main" } ])" }) };
@@ -4693,7 +4693,7 @@ TEST_CASE("a topic dispatches on a new branch named from its text, with the text
     }
 }
 
-TEST_CASE("a jira item dispatches on a new branch named from its key", "[orchestrator][engine][jira]")
+TEST_CASE("a jira item dispatches on a new branch named from its key", "[norca][engine][jira]")
 {
     auto harness = Harness { jiraContext() };
     harness.boot();
@@ -4717,7 +4717,7 @@ TEST_CASE("a jira item dispatches on a new branch named from its key", "[orchest
     CHECK(opened.size() == 1);
 }
 
-TEST_CASE("a jira item's run prompt names it by its key", "[orchestrator][engine][jira]")
+TEST_CASE("a jira item's run prompt names it by its key", "[norca][engine][jira]")
 {
     auto harness = Harness { contextFor(
         Settings { .repos = R"j([ { "name": "contour", "path": "~/projects/contour", "forge": "github",
@@ -4750,7 +4750,7 @@ namespace
 } // namespace
 
 TEST_CASE("a live agent's statistics are read a minute after it started, then every minute",
-          "[orchestrator][engine][stats]")
+          "[norca][engine][stats]")
 {
     auto harness = booted();
     harness.holdStatsReads();
@@ -4776,7 +4776,7 @@ TEST_CASE("a live agent's statistics are read a minute after it started, then ev
     CHECK(countOf<StoreSet>(harness.finish("agent-stats", ok(statsReport("running.json")))) == 0);
 }
 
-TEST_CASE("a finished run's statistics are read once more, with the cost", "[orchestrator][engine][stats]")
+TEST_CASE("a finished run's statistics are read once more, with the cost", "[norca][engine][stats]")
 {
     auto harness = booted();
     harness.holdStatsReads();
@@ -4792,7 +4792,7 @@ TEST_CASE("a finished run's statistics are read once more, with the cost", "[orc
     CHECK_FALSE(harness.pending("agent-stats"));
 }
 
-TEST_CASE("a report that cannot be read leaves the last one standing", "[orchestrator][engine][stats]")
+TEST_CASE("a report that cannot be read leaves the last one standing", "[norca][engine][stats]")
 {
     auto harness = booted();
     harness.holdStatsReads();
@@ -4808,7 +4808,7 @@ TEST_CASE("a report that cannot be read leaves the last one standing", "[orchest
 }
 
 TEST_CASE("a finished run goes to the file of finished runs once, with its last statistics",
-          "[orchestrator][engine][stats]")
+          "[norca][engine][stats]")
 {
     auto harness = booted();
     harness.holdStatsReads();
@@ -4834,7 +4834,7 @@ TEST_CASE("a finished run goes to the file of finished runs once, with its last 
 }
 
 TEST_CASE("a record contour refused is not asked for again by the same instance",
-          "[orchestrator][engine][stats]")
+          "[norca][engine][stats]")
 {
     auto harness = booted();
     harness.holdStatsReads();
@@ -4848,7 +4848,7 @@ TEST_CASE("a record contour refused is not asked for again by the same instance"
     CHECK_FALSE(harness.pending("agent-record"));
 }
 
-TEST_CASE("statistics are read one at a time", "[orchestrator][engine][stats]")
+TEST_CASE("statistics are read one at a time", "[norca][engine][stats]")
 {
     auto harness = booted();
     harness.holdStatsReads();
@@ -4869,7 +4869,7 @@ TEST_CASE("statistics are read one at a time", "[orchestrator][engine][stats]")
 
 // {{{ folds
 
-TEST_CASE("a group the user folds is stored, and unfolded again", "[orchestrator][engine][folds]")
+TEST_CASE("a group the user folds is stored, and unfolded again", "[norca][engine][folds]")
 {
     auto harness = booted();
     CHECK_FALSE(harness.engine().isFolded("issues/contour"));
@@ -4886,7 +4886,7 @@ TEST_CASE("a group the user folds is stored, and unfolded again", "[orchestrator
     CHECK(all<StoreSet>(unfolded).front().value == "[]");
 }
 
-TEST_CASE("the folds a previous instance stored are folded again", "[orchestrator][engine][folds]")
+TEST_CASE("the folds a previous instance stored are folded again", "[norca][engine][folds]")
 {
     auto context = contextFor({});
     context.stored = { StoredEntry { .key = std::string { FoldsKey },
@@ -4898,7 +4898,7 @@ TEST_CASE("the folds a previous instance stored are folded again", "[orchestrato
     CHECK(harness.engine().problems().empty());
 }
 
-TEST_CASE("Engine: a fold the user sets replaces the group's toggle", "[orchestrator][engine][folds]")
+TEST_CASE("Engine: a fold the user sets replaces the group's toggle", "[norca][engine][folds]")
 {
     auto harness = booted();
     static_cast<void>(harness.feed(ToggleFold { .group = "work/else", .monoMs = harness.now() }));
@@ -4940,7 +4940,7 @@ TEST_CASE("Engine: a fold the user sets replaces the group's toggle", "[orchestr
 
 TEST_CASE(
     "a run whose request was answered with a reply that awaits a message waits while its tab still asks",
-    "[orchestrator][engine]")
+    "[norca][engine]")
 {
     auto harness = booted({});
     harness.runToRunning(prDispatch());
@@ -5008,7 +5008,7 @@ constexpr auto ClaudeWorker =
 
 } // namespace
 
-TEST_CASE("without workers every call is as it was", "[orchestrator][engine][workers]")
+TEST_CASE("without workers every call is as it was", "[norca][engine][workers]")
 {
     auto harness = booted();
     harness.holdStatsReads();
@@ -5040,7 +5040,7 @@ TEST_CASE("without workers every call is as it was", "[orchestrator][engine][wor
           == std::vector { "model"sv, "session"sv, "prompt"sv, "settings"sv, "board"sv });
 }
 
-TEST_CASE("a worker's set reaches its tab, transcript and stats", "[orchestrator][engine][workers]")
+TEST_CASE("a worker's set reaches its tab, transcript and stats", "[norca][engine][workers]")
 {
     auto harness = booted(Settings { .limits = ClaudeWorker });
     harness.holdStatsReads();
@@ -5072,7 +5072,7 @@ TEST_CASE("a worker's set reaches its tab, transcript and stats", "[orchestrator
     CHECK(argumentOf(*stats, EnvSetArgument) == "claude-work");
 }
 
-TEST_CASE("a run keeps its set when its worker is removed", "[orchestrator][engine][workers]")
+TEST_CASE("a run keeps its set when its worker is removed", "[norca][engine][workers]")
 {
     auto stored = storedRun(Running {});
     stored.pane = "p1";
@@ -5091,7 +5091,7 @@ TEST_CASE("a run keeps its set when its worker is removed", "[orchestrator][engi
     CHECK(argumentOf(*transcript, EnvSetArgument) == "old-set");
 }
 
-TEST_CASE("a refused set is a problem line naming it", "[orchestrator][engine][workers]")
+TEST_CASE("a refused set is a problem line naming it", "[norca][engine][workers]")
 {
     auto harness = booted(
         Settings { .limits = R"("workers": [ { "id": "work", "agent": "claude", "env_set": "gone" } ],)" });
@@ -5118,7 +5118,7 @@ TEST_CASE("a refused set is a problem line naming it", "[orchestrator][engine][w
     CHECK_FALSE(mentions(other.engine().problems(), "variable set"));
 }
 
-TEST_CASE("a refused set's line stays until a call with it succeeds", "[orchestrator][engine][workers]")
+TEST_CASE("a refused set's line stays until a call with it succeeds", "[norca][engine][workers]")
 {
     auto harness = booted(Settings { .limits = ClaudeWorker });
     harness.holdStatsReads();
@@ -5133,7 +5133,7 @@ TEST_CASE("a refused set's line stays until a call with it succeeds", "[orchestr
 }
 
 TEST_CASE("an unknown task worker is a problem line, and the first worker runs it",
-          "[orchestrator][engine][workers]")
+          "[norca][engine][workers]")
 {
     auto harness = booted(Settings { .limits = ClaudeWorker, .fixCiKeys = R"("worker": "nobody",)" });
     CHECK(mentions(harness.engine().problems(), "tasks[0].worker"));
@@ -5190,7 +5190,7 @@ std::vector<Effect> finishFor(Harness& harness,
 
 } // namespace
 
-TEST_CASE("the hooks are checked once per Claude worker set", "[orchestrator][engine][workers][hooks]")
+TEST_CASE("the hooks are checked once per Claude worker set", "[norca][engine][workers][hooks]")
 {
     auto harness = Harness { contextFor(Settings { .limits = ClaudeSetsWorkers }) };
     harness.answersPluginsCheck = Harness::PluginsCheck::Left;
@@ -5219,7 +5219,7 @@ TEST_CASE("the hooks are checked once per Claude worker set", "[orchestrator][en
     CHECK_FALSE(std::ranges::contains(problems, std::string { HooksMissingProblem }));
 }
 
-TEST_CASE("the hooks problem line names one worker", "[orchestrator][engine][workers][hooks]")
+TEST_CASE("the hooks problem line names one worker", "[norca][engine][workers][hooks]")
 {
     auto const workers = std::array { "claude-work"s };
     CHECK(
@@ -5229,7 +5229,7 @@ TEST_CASE("the hooks problem line names one worker", "[orchestrator][engine][wor
 }
 
 TEST_CASE("the plugins are checked and installed per Claude worker set",
-          "[orchestrator][engine][workers][hooks]")
+          "[norca][engine][workers][hooks]")
 {
     auto harness = Harness { contextFor(Settings { .limits = ClaudeSetsWorkers }) };
     harness.answersPluginsCheck = Harness::PluginsCheck::Left;
@@ -5287,7 +5287,7 @@ TEST_CASE("the plugins are checked and installed per Claude worker set",
     }
 }
 
-TEST_CASE("only Copilot workers check no hooks and no plugins", "[orchestrator][engine][workers][hooks]")
+TEST_CASE("only Copilot workers check no hooks and no plugins", "[norca][engine][workers][hooks]")
 {
     auto harness = booted(Settings { .limits = R"("workers": [ { "id": "c", "agent": "copilot" } ],)" });
     harness.feed(RefreshNow { .monoMs = harness.now() });
@@ -5301,7 +5301,7 @@ TEST_CASE("only Copilot workers check no hooks and no plugins", "[orchestrator][
 }
 
 TEST_CASE("without workers the setup checks pass no set and keep their lines",
-          "[orchestrator][engine][workers][hooks]")
+          "[norca][engine][workers][hooks]")
 {
     auto harness = Harness { contextFor({}) };
     harness.answersPluginsCheck = Harness::PluginsCheck::Left;
@@ -5330,7 +5330,7 @@ TEST_CASE("without workers the setup checks pass no set and keep their lines",
 }
 
 TEST_CASE("a repository named hooks or plugins is polled like any other, with or without workers",
-          "[orchestrator][engine][workers][hooks]")
+          "[norca][engine][workers][hooks]")
 {
     for (auto const name: { "hooks"sv, "plugins"sv })
         for (auto const workers: { ""sv, ClaudeSetsWorkers })
@@ -5352,7 +5352,7 @@ TEST_CASE("a repository named hooks or plugins is polled like any other, with or
         }
 }
 
-TEST_CASE("a set's tags cannot be a repository's", "[orchestrator][engine][workers][hooks]")
+TEST_CASE("a set's tags cannot be a repository's", "[norca][engine][workers][hooks]")
 {
     auto harness = Harness { contextFor(Settings { .limits = ClaudeSetsWorkers }) };
     for (auto const& check: issuedNamed(harness, "agent-setup-check"))
@@ -5365,7 +5365,7 @@ TEST_CASE("a set's tags cannot be a repository's", "[orchestrator][engine][worke
 }
 
 TEST_CASE("a repository named auth is polled like any other beside an issue source's login check",
-          "[orchestrator][engine][jira]")
+          "[norca][engine][jira]")
 {
     constexpr auto AuthPath = "/home/u/projects/auth"sv;
     auto harness = Harness { contextFor(
@@ -5385,7 +5385,7 @@ TEST_CASE("a repository named auth is polled like any other beside an issue sour
 }
 
 TEST_CASE("a set's answer after its worker was removed is answered to nobody",
-          "[orchestrator][engine][workers][hooks]")
+          "[norca][engine][workers][hooks]")
 {
     auto context = contextFor(Settings { .limits = ClaudeSetsWorkers });
     context.finished = { FinishedResult { .tag = "poll/hooks:gone",
@@ -5404,7 +5404,7 @@ TEST_CASE("a set's answer after its worker was removed is answered to nobody",
     }));
 }
 
-TEST_CASE("plugins: [] checks no set's plugins", "[orchestrator][engine][workers][hooks]")
+TEST_CASE("plugins: [] checks no set's plugins", "[norca][engine][workers][hooks]")
 {
     auto const limits = std::format("{} {}", ClaudeSetsWorkers, R"("plugins": [],)");
     auto harness = Harness { contextFor(Settings { .limits = limits }) };
@@ -5420,7 +5420,7 @@ TEST_CASE("plugins: [] checks no set's plugins", "[orchestrator][engine][workers
     CHECK(all<RunCommand>(harness.feed(InstallPlugins {})).empty());
 }
 
-TEST_CASE("a missing worktree root is said once, whatever the sets", "[orchestrator][engine][workers][hooks]")
+TEST_CASE("a missing worktree root is said once, whatever the sets", "[norca][engine][workers][hooks]")
 {
     auto harness = Harness { contextFor(Settings { .limits = ClaudeSetsWorkers }) };
     harness.answersPluginsCheck = Harness::PluginsCheck::Left;
@@ -5438,7 +5438,7 @@ TEST_CASE("a missing worktree root is said once, whatever the sets", "[orchestra
 
 // }}}
 
-TEST_CASE("a refused set's line goes once no run has the set", "[orchestrator][engine][workers]")
+TEST_CASE("a refused set's line goes once no run has the set", "[norca][engine][workers]")
 {
     auto harness = booted(
         Settings { .limits = R"("workers": [ { "id": "work", "agent": "claude", "env_set": "gone" } ],)" });
@@ -5458,7 +5458,7 @@ TEST_CASE("a refused set's line goes once no run has the set", "[orchestrator][e
     CHECK_FALSE(mentions(harness.engine().problems(), "variable set"));
 }
 
-TEST_CASE("a refused call of a run without a set names no set", "[orchestrator][engine][workers]")
+TEST_CASE("a refused call of a run without a set names no set", "[norca][engine][workers]")
 {
     // A missing program is refused as a bad argument too: without a set passed, it is no set's fault.
     auto harness = booted();
@@ -5474,7 +5474,7 @@ TEST_CASE("a refused call of a run without a set names no set", "[orchestrator][
 }
 
 TEST_CASE("an agent that takes no profile runs without one, and an unknown one is still refused",
-          "[orchestrator][engine][workers]")
+          "[norca][engine][workers]")
 {
     auto const settings = Settings { .limits = R"("workers": [ { "id": "cop", "agent": "copilot" } ],)" };
     auto harness = booted(settings);
@@ -5505,7 +5505,7 @@ constexpr auto NoCopilotTranscript = "Copilot runs keep no transcript Contour ca
 } // namespace
 
 TEST_CASE("a Copilot run runs until its tab closes, and ends closed",
-          "[orchestrator][engine][workers][copilot]")
+          "[norca][engine][workers][copilot]")
 {
     auto harness = booted(Settings { .limits = CopilotWorker, .fixCiKeys = R"("worker": "copilot",)" });
     harness.holdStatsReads();
@@ -5556,7 +5556,7 @@ TEST_CASE("a Copilot run runs until its tab closes, and ends closed",
 }
 
 TEST_CASE("a permission profile on a Copilot worker's task is one problem line",
-          "[orchestrator][engine][workers][copilot]")
+          "[norca][engine][workers][copilot]")
 {
     auto harness = booted(Settings { .limits = CopilotWorker,
                                      .fixCiKeys = R"("worker": "copilot", "permissions": "trusted",)" });
@@ -5626,7 +5626,7 @@ constexpr auto LookupTag = "poll/contour/jira-keys"sv;
 } // namespace
 
 TEST_CASE("a GitLab poll lists pipelines and failed jobs once per repository",
-          "[orchestrator][engine][gitlab][work]")
+          "[norca][engine][gitlab][work]")
 {
     auto harness = Harness { gitlabAndGithubContext() };
     harness.boot();
@@ -5650,7 +5650,7 @@ TEST_CASE("a GitLab poll lists pipelines and failed jobs once per repository",
 }
 
 TEST_CASE("a GitLab MR whose pipeline passed is not ready to merge while its merge status names a blocker",
-          "[orchestrator][engine][gitlab][work]")
+          "[norca][engine][gitlab][work]")
 {
     auto harness = Harness { gitlabContext() };
     harness.boot();
@@ -5680,7 +5680,7 @@ TEST_CASE("a GitLab MR whose pipeline passed is not ready to merge while its mer
 }
 
 TEST_CASE("a failed pipeline list leaves inferred rows and a problem line",
-          "[orchestrator][engine][gitlab][work]")
+          "[norca][engine][gitlab][work]")
 {
     auto harness = Harness { gitlabContext() };
     harness.boot();
@@ -5724,7 +5724,7 @@ TEST_CASE("a failed pipeline list leaves inferred rows and a problem line",
     CHECK(harness.pending("glab-mrs"));
 }
 
-TEST_CASE("an in_progress_jql runs once per poll and decides progress", "[orchestrator][engine][jira][work]")
+TEST_CASE("an in_progress_jql runs once per poll and decides progress", "[norca][engine][jira][work]")
 {
     auto harness = Harness { inProgressContext() };
     harness.answers["poll/contour/issues/0"] =
@@ -5778,7 +5778,7 @@ TEST_CASE("an in_progress_jql runs once per poll and decides progress", "[orches
 }
 
 TEST_CASE("one key lookup per poll for tickets MRs name that no source listed",
-          "[orchestrator][engine][jira][work]")
+          "[norca][engine][jira][work]")
 {
     auto harness = Harness { contextFor(
         Settings { .repos = R"j([ { "name": "contour", "path": "~/projects/contour", "forge": "github",
@@ -5844,7 +5844,7 @@ TEST_CASE("one key lookup per poll for tickets MRs name that no source listed",
     CHECK(harness.wakeAt() - harness.now() == 2 * Minute);
 }
 
-TEST_CASE("workItems joins the engine's lists in configuration order", "[orchestrator][engine][work]")
+TEST_CASE("workItems joins the engine's lists in configuration order", "[norca][engine][work]")
 {
     auto harness = Harness { contextFor(
         Settings { .repos = R"j([ { "name": "contour", "path": "~/projects/contour", "forge": "github",
@@ -5863,7 +5863,7 @@ TEST_CASE("workItems joins the engine's lists in configuration order", "[orchest
     CHECK(std::ranges::find_if(items, ticket)->repo == "contour");
 }
 
-TEST_CASE("a dispatch's worker overrides the task's for that run only", "[orchestrator][engine][workers]")
+TEST_CASE("a dispatch's worker overrides the task's for that run only", "[norca][engine][workers]")
 {
     auto const settings = Settings {
         .limits = R"("workers": [ { "id": "claude-a", "agent": "claude", "env_set": "a" },
@@ -5893,7 +5893,7 @@ TEST_CASE("a dispatch's worker overrides the task's for that run only", "[orches
     CHECK(harness.engine().preview(unknown) == std::unexpected { DispatchRefusal::UnknownWorker });
 }
 
-TEST_CASE("a worker that takes no profile is refused for a task with one", "[orchestrator][engine][workers]")
+TEST_CASE("a worker that takes no profile is refused for a task with one", "[norca][engine][workers]")
 {
     auto const limits = R"js("workers": [ { "id": "claude", "agent": "claude" },
                                        { "id": "copilot", "agent": "copilot" } ],
@@ -5975,7 +5975,7 @@ constexpr auto FixCiRule =
 
 } // namespace
 
-TEST_CASE("automation: paused by default, a poll starts nothing", "[orchestrator][engine][automation]")
+TEST_CASE("automation: paused by default, a poll starts nothing", "[norca][engine][automation]")
 {
     auto harness = automationHarness({ { .number = 1, .conclusion = "FAILURE" } });
     CHECK(harness.engine().automation() == AutomationSwitch::Paused);
@@ -5987,7 +5987,7 @@ TEST_CASE("automation: paused by default, a poll starts nothing", "[orchestrator
 }
 
 TEST_CASE("automation: switched on, a failing pull request gets its rule's task",
-          "[orchestrator][engine][automation]")
+          "[norca][engine][automation]")
 {
     auto harness = automationHarness({ { .number = 1, .conclusion = "FAILURE" }, { .number = 2 } });
     harness.feed(SetAutomation { .to = AutomationSwitch::On });
@@ -6010,7 +6010,7 @@ TEST_CASE("automation: switched on, a failing pull request gets its rule's task"
     CHECK(harness.engine().activeAutomaticRuns() == 1);
 }
 
-TEST_CASE("automation: the cap holds, and the rest is queued", "[orchestrator][engine][automation]")
+TEST_CASE("automation: the cap holds, and the rest is queued", "[norca][engine][automation]")
 {
     auto harness = automationHarness({ { .number = 1, .conclusion = "FAILURE" },
                                        { .number = 2, .conclusion = "FAILURE" },
@@ -6024,7 +6024,7 @@ TEST_CASE("automation: the cap holds, and the rest is queued", "[orchestrator][e
 }
 
 TEST_CASE("automation: one attempt per state, remembered across a restart",
-          "[orchestrator][engine][automation]")
+          "[norca][engine][automation]")
 {
     auto harness = automationHarness({ { .number = 1, .conclusion = "FAILURE" } });
     harness.feed(SetAutomation { .to = AutomationSwitch::On });
@@ -6062,7 +6062,7 @@ TEST_CASE("automation: one attempt per state, remembered across a restart",
     CHECK(restarted.automaticStarts().size() == 1);
 }
 
-TEST_CASE("automation: the user's runs neither count nor are blocked", "[orchestrator][engine][automation]")
+TEST_CASE("automation: the user's runs neither count nor are blocked", "[norca][engine][automation]")
 {
     auto harness = automationHarness(
         { { .number = 1, .conclusion = "FAILURE" }, { .number = 2, .conclusion = "FAILURE" } },
@@ -6074,7 +6074,7 @@ TEST_CASE("automation: the user's runs neither count nor are blocked", "[orchest
 }
 
 TEST_CASE("automation: a rule refused three polls in a row is paused, and resumed by the switch",
-          "[orchestrator][engine][automation]")
+          "[norca][engine][automation]")
 {
     auto harness = Harness { contextFor({ .limits = FixCiRule }) };
     harness.answers["gh-prs"] = ok(prsOf({ { .number = 1, .conclusion = "FAILURE" } }));
@@ -6107,7 +6107,7 @@ TEST_CASE("automation: a rule refused three polls in a row is paused, and resume
     CHECK(harness.automaticStarts().size() == 1);
 }
 
-TEST_CASE("automation: a full repository is no refusal, the item waits", "[orchestrator][engine][automation]")
+TEST_CASE("automation: a full repository is no refusal, the item waits", "[norca][engine][automation]")
 {
     auto harness = automationHarness(
         { { .number = 1, .conclusion = "FAILURE" }, { .number = 2 } },
@@ -6124,7 +6124,7 @@ TEST_CASE("automation: a full repository is no refusal, the item waits", "[orche
     CHECK_FALSE(mentions(harness.engine().problems(), "automation:"));
 }
 
-TEST_CASE("automation: a configuration without rules queues nothing", "[orchestrator][engine][automation]")
+TEST_CASE("automation: a configuration without rules queues nothing", "[norca][engine][automation]")
 {
     auto harness = automationHarness({ { .number = 1, .conclusion = "FAILURE" } }, {});
     CHECK_FALSE(harness.engine().hasAutomationRules());
@@ -6134,7 +6134,7 @@ TEST_CASE("automation: a configuration without rules queues nothing", "[orchestr
 }
 
 TEST_CASE("automation: a group start runs while paused, and keeps to the cap",
-          "[orchestrator][engine][automation]")
+          "[norca][engine][automation]")
 {
     auto harness =
         automationHarness({ { .number = 1 }, { .number = 2 } }, R"("automation": { "max_agents": 1 },)");
@@ -6145,7 +6145,7 @@ TEST_CASE("automation: a group start runs while paused, and keeps to the cap",
     CHECK(harness.engine().isQueuedForAutomation("contour/!2"));
 }
 
-TEST_CASE("automation: a poll forgets the items that left the list", "[orchestrator][engine][automation]")
+TEST_CASE("automation: a poll forgets the items that left the list", "[norca][engine][automation]")
 {
     auto harness = automationHarness({ { .number = 1, .conclusion = "FAILURE" } });
     harness.feed(SetAutomation { .to = AutomationSwitch::On });
@@ -6173,7 +6173,7 @@ namespace
 } // namespace
 
 TEST_CASE("automation: an automatic run ends as soon as its agent is done",
-          "[orchestrator][engine][automation]")
+          "[norca][engine][automation]")
 {
     auto harness = booted();
     harness.runToRunning(ruleDispatch());
@@ -6188,7 +6188,7 @@ TEST_CASE("automation: an automatic run ends as soon as its agent is done",
 }
 
 TEST_CASE("automation: a done automatic run with changes left ends kept",
-          "[orchestrator][engine][automation]")
+          "[norca][engine][automation]")
 {
     auto harness = booted();
     harness.runToRunning(ruleDispatch());
@@ -6207,7 +6207,7 @@ TEST_CASE("automation: a done automatic run with changes left ends kept",
 }
 
 TEST_CASE("automation: an automatic run that asks, waits or failed is left for the user",
-          "[orchestrator][engine][automation]")
+          "[norca][engine][automation]")
 {
     for (auto const status:
          { AgentStatus::Asking, AgentStatus::Waiting, AgentStatus::Error, AgentStatus::Idle })
@@ -6251,7 +6251,7 @@ void runAutomaticToEnd(Harness& harness, uint64_t number)
 } // namespace
 
 TEST_CASE("automation: rules wait for the whole poll, so a ticket an MR claims is never started",
-          "[orchestrator][engine][automation]")
+          "[norca][engine][automation]")
 {
     auto harness = Harness { contextFor({ .limits = R"("automation": { "enabled": true, "max_agents": 9,
                                    "rules": [ { "when": "no_mr_yet", "task": "issue" } ] },)" }) };
@@ -6269,7 +6269,7 @@ TEST_CASE("automation: rules wait for the whole poll, so a ticket an MR claims i
 }
 
 TEST_CASE("automation: a rule starts at most twice on one item, whatever changes",
-          "[orchestrator][engine][automation]")
+          "[norca][engine][automation]")
 {
     auto harness = automationHarness({ { .number = 1, .conclusion = "FAILURE" } });
     harness.feed(SetAutomation { .to = AutomationSwitch::On });
@@ -6290,7 +6290,7 @@ TEST_CASE("automation: a rule starts at most twice on one item, whatever changes
     CHECK(harness.automaticStarts().size() == MaxAutomaticAttempts);
 }
 
-TEST_CASE("automation: a failed poll forgets nothing", "[orchestrator][engine][automation]")
+TEST_CASE("automation: a failed poll forgets nothing", "[norca][engine][automation]")
 {
     auto harness = automationHarness({ { .number = 1, .conclusion = "FAILURE" } });
     harness.feed(SetAutomation { .to = AutomationSwitch::On });
@@ -6308,7 +6308,7 @@ TEST_CASE("automation: a failed poll forgets nothing", "[orchestrator][engine][a
 }
 
 TEST_CASE("automation: enabled stays in charge until the user turns the switch",
-          "[orchestrator][engine][automation]")
+          "[norca][engine][automation]")
 {
     constexpr auto Enabled =
         R"("automation": { "enabled": true, "rules": [ { "when": "pipeline_failed", "task": "fix_ci" } ] },)"sv;
@@ -6329,7 +6329,7 @@ TEST_CASE("automation: enabled stays in charge until the user turns the switch",
 }
 
 TEST_CASE("automation: a full repository does not hold back another one's items",
-          "[orchestrator][engine][automation]")
+          "[norca][engine][automation]")
 {
     auto harness = Harness { contextFor(
         { .limits = R"("max_agents_per_repo": 1,
@@ -6348,7 +6348,7 @@ TEST_CASE("automation: a full repository does not hold back another one's items"
     CHECK(harness.automaticStarts().front().request.repo == "other");
 }
 
-TEST_CASE("automation: a paused rule no longer configured is forgotten", "[orchestrator][engine][automation]")
+TEST_CASE("automation: a paused rule no longer configured is forgotten", "[norca][engine][automation]")
 {
     auto context = contextFor({ .limits = FixCiRule });
     context.stored.push_back(
@@ -6359,7 +6359,7 @@ TEST_CASE("automation: a paused rule no longer configured is forgotten", "[orche
     CHECK_FALSE(mentions(harness.engine().problems(), "conflicts/fix_ci"));
 }
 
-TEST_CASE("automation: its state is written once per step", "[orchestrator][engine][automation]")
+TEST_CASE("automation: its state is written once per step", "[norca][engine][automation]")
 {
     auto harness = automationHarness(
         { { .number = 1, .conclusion = "FAILURE" }, { .number = 2, .conclusion = "FAILURE" } });

@@ -8,7 +8,7 @@
 #include <string_view>
 #include <vector>
 
-namespace orchestrator
+namespace norca
 {
 
 /// Why singleLineNote refused a note.
@@ -75,4 +75,4 @@ inline constexpr std::size_t TabIndentColumns = 4;
 ///         characters, or the result starts with '-'.
 [[nodiscard]] std::expected<std::string, NoteError> singleLineNote(std::string_view input);
 
-} // namespace orchestrator
+} // namespace norca

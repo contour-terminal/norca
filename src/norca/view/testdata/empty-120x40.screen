@@ -2,7 +2,7 @@
  worktree_root: is required                                                                                             
 ╭─ Agents 0 ───────────────────────────────────╮ ╭─────────────────────────────────────────────────────────────────────╮
 │ Nothing to list until the orchestrator is c… │ │ Nothing selected.                                                   │
-│ Configure daemon.extensions.orchestrator.co… │ │                                                                     │
+│ Configure daemon.extensions.norca.config:    │ │                                                                     │
 │ worktree_root, models, repos and tasks.      │ │                                                                     │
 │ The line above says what is missing or wron… │ │                                                                     │
 │                                              │ │                                                                     │

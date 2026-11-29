@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/core/Sanitize.hpp>
+#include <norca/core/Sanitize.hpp>
 
 #include <algorithm>
 #include <array>
@@ -12,9 +12,9 @@
 #include <utility>
 #include <vector>
 
-#include <orchestrator/core/Utf8.hpp>
+#include <norca/core/Utf8.hpp>
 
-namespace orchestrator
+namespace norca
 {
 
 namespace
@@ -233,4 +233,4 @@ std::expected<std::string, NoteError> singleLineNote(std::string_view input)
     return note;
 }
 
-} // namespace orchestrator
+} // namespace norca

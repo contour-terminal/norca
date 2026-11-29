@@ -17,19 +17,19 @@
 #include <variant>
 #include <vector>
 
-#include <orchestrator/core/Agents.hpp>
-#include <orchestrator/core/Engine.hpp>
-#include <orchestrator/core/EngineDetail.hpp>
-#include <orchestrator/core/Finished.hpp>
-#include <orchestrator/core/IssueSources.hpp>
-#include <orchestrator/core/Plugins.hpp>
-#include <orchestrator/core/Provider.hpp>
-#include <orchestrator/core/Sanitize.hpp>
-#include <orchestrator/core/WorkItems.hpp>
+#include <norca/core/Agents.hpp>
+#include <norca/core/Engine.hpp>
+#include <norca/core/EngineDetail.hpp>
+#include <norca/core/Finished.hpp>
+#include <norca/core/IssueSources.hpp>
+#include <norca/core/Plugins.hpp>
+#include <norca/core/Provider.hpp>
+#include <norca/core/Sanitize.hpp>
+#include <norca/core/WorkItems.hpp>
 
 using namespace std::string_view_literals;
 
-namespace orchestrator
+namespace norca
 {
 
 namespace
@@ -549,7 +549,7 @@ void Engine::refreshOrphans()
     for (auto& repo: _repos)
     {
         auto found = repo.worktrees.empty() || !_config ? std::vector<WorktreeEntry> {}
-                                                        : orchestrator::orphans(_runs,
+                                                        : norca::orphans(_runs,
                                                                                 _config->worktreeRoot(),
                                                                                 repo.worktrees,
                                                                                 repo.worktreesListedMonoMs,
@@ -898,7 +898,7 @@ void Engine::onPluginsResult(std::string_view envSet, ProcessOutcome const& outc
         lines.push_back(
             line(std::format("the Claude Code plugins check{} failed: {}", whose, judgement.why)));
     else if (auto const enabled = enabledPluginsOf(outcome.stdoutText))
-        missing = orchestrator::missingPlugins(_config->plugins(), *enabled);
+        missing = norca::missingPlugins(_config->plugins(), *enabled);
     else
         lines.push_back(
             line(std::format("the Claude Code plugins check{} printed something unreadable", whose)));
@@ -1574,4 +1574,4 @@ void Engine::onShownBoardRead(std::string_view runId, FileRead const& read)
 
 // }}}
 
-} // namespace orchestrator
+} // namespace norca

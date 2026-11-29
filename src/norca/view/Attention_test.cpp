@@ -5,15 +5,15 @@
 #include <string_view>
 #include <vector>
 
-#include <orchestrator/view/Attention.hpp>
-#include <orchestrator/view/ViewFixtures.hpp>
+#include <norca/view/Attention.hpp>
+#include <norca/view/ViewFixtures.hpp>
 
 using namespace std::string_view_literals;
-using namespace orchestrator;
-using namespace orchestrator::view;
-using namespace orchestrator::view::test;
+using namespace norca;
+using namespace norca::view;
+using namespace norca::view::test;
 
-TEST_CASE("a run first met is seen as it is; a change since is news", "[orchestrator][view][attention]")
+TEST_CASE("a run first met is seen as it is; a change since is news", "[norca][view][attention]")
 {
     auto ledger = SeenLedger {};
     auto const working = RunMarks { .state = RowState::Working, .changedWallMs = 1, .log = "t1" };
@@ -32,7 +32,7 @@ TEST_CASE("a run first met is seen as it is; a change since is news", "[orchestr
     CHECK(ledger.newsOf("a", asking) == News::None);
 }
 
-TEST_CASE("a tab has news once its content changed since it was shown", "[orchestrator][view][attention]")
+TEST_CASE("a tab has news once its content changed since it was shown", "[norca][view][attention]")
 {
     auto ledger = SeenLedger {};
     auto const marks = RunMarks { .state = RowState::Working, .changedWallMs = 1, .log = {} };
@@ -59,7 +59,7 @@ TEST_CASE("a tab has news once its content changed since it was shown", "[orches
     CHECK(ledger.tabNewsOf("b", { .board = 6, .transcript = 8 }, FocusTab::Board) == News::None);
 }
 
-TEST_CASE("the runs that entered Needs you", "[orchestrator][view][attention]")
+TEST_CASE("the runs that entered Needs you", "[norca][view][attention]")
 {
     auto const rows = std::vector<Row> {
         Row { .kind = RowKind::Heading, .text = "NEEDS YOU" },

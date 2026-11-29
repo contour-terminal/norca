@@ -9,7 +9,7 @@
 /// reflects only types with linkage, so these cannot sit in GitLab.cpp's anonymous namespace. Only the keys
 /// the mapping reads are members: every other key of GitLab's objects is skipped. The snake_case keys are in
 /// GitLab.cpp's glz::meta.
-namespace orchestrator::gitlab::detail
+namespace norca::gitlab::detail
 {
 
 /// One merge request of the REST API's list (`GET /projects/:id/merge_requests`). The `bool` members are the
@@ -66,4 +66,4 @@ struct JsonProject
     std::string defaultBranch;
 };
 
-} // namespace orchestrator::gitlab::detail
+} // namespace norca::gitlab::detail

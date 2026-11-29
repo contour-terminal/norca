@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/view/Fleet.hpp>
+#include <norca/view/Fleet.hpp>
 
 #include <algorithm>
 #include <array>
@@ -13,12 +13,12 @@
 #include <utility>
 #include <variant>
 
-#include <orchestrator/core/Finished.hpp>
-#include <orchestrator/core/Overloaded.hpp>
+#include <norca/core/Finished.hpp>
+#include <norca/core/Overloaded.hpp>
 
 using namespace std::string_view_literals;
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 namespace
@@ -203,4 +203,4 @@ std::string meterOf(BoardProgress const& progress, int cells)
     return meter;
 }
 
-} // namespace orchestrator::view
+} // namespace norca::view

@@ -12,12 +12,12 @@
 #include <string_view>
 #include <vector>
 
-#include <orchestrator/core/Engine.hpp>
-#include <orchestrator/core/Run.hpp>
-#include <orchestrator/view/Fleet.hpp>
-#include <orchestrator/view/Sections.hpp>
+#include <norca/core/Engine.hpp>
+#include <norca/core/Run.hpp>
+#include <norca/view/Fleet.hpp>
+#include <norca/view/Sections.hpp>
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 /// What a run is, as far as the Fleet's news goes: compared with what it was when the user last looked.
@@ -94,4 +94,4 @@ class SeenLedger
 [[nodiscard]] std::vector<std::string> needsYouEntries(std::span<std::string const> before,
                                                        std::span<std::string const> now);
 
-} // namespace orchestrator::view
+} // namespace norca::view

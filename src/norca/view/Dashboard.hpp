@@ -14,13 +14,13 @@
 #include <string_view>
 #include <vector>
 
-#include <orchestrator/core/Engine.hpp>
-#include <orchestrator/core/Uuid.hpp>
-#include <orchestrator/view/DispatchForm.hpp>
-#include <orchestrator/view/HitMap.hpp>
-#include <orchestrator/view/Keys.hpp>
+#include <norca/core/Engine.hpp>
+#include <norca/core/Uuid.hpp>
+#include <norca/view/DispatchForm.hpp>
+#include <norca/view/HitMap.hpp>
+#include <norca/view/Keys.hpp>
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 /// What ends every frame: CUP to the top-left, where the hidden cursor rests (@see Dashboard::frame).
@@ -193,4 +193,4 @@ class Dashboard
     std::unique_ptr<State> _state;
 };
 
-} // namespace orchestrator::view
+} // namespace norca::view

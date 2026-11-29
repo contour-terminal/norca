@@ -2,7 +2,7 @@
 //
 // Prints the orchestrator's manifest, as its declared tables make it (manifestText()), to standard output and
 // nothing else. The build embeds this output in the WebAssembly module's manifest section
-// (cmake/EmbedManifest.cmake), and a test compares it with contract/manifest-v2/valid/orchestrator.manifest.
+// (cmake/EmbedManifest.cmake), and a test compares it with contract/manifest-v2/valid/norca.manifest.
 // A host tool, outside guest/: it writes to a stream.
 #include <cstdio>
 #include <cstdlib>
@@ -12,7 +12,7 @@
     #include <io.h>
 #endif
 
-#include <orchestrator/core/Commands.hpp>
+#include <norca/core/Commands.hpp>
 
 int main()
 {
@@ -21,7 +21,7 @@ int main()
     if (_setmode(_fileno(stdout), _O_BINARY) == -1)
         return EXIT_FAILURE;
 #endif
-    auto const text = orchestrator::manifestText();
+    auto const text = norca::manifestText();
     if (std::fwrite(text.data(), 1, text.size(), stdout) != text.size() || std::fflush(stdout) != 0)
         return EXIT_FAILURE;
     return EXIT_SUCCESS;

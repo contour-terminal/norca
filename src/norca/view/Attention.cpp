@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/view/Attention.hpp>
+#include <norca/view/Attention.hpp>
 
 #include <algorithm>
 #include <cstddef>
@@ -11,7 +11,7 @@
 #include <string_view>
 #include <vector>
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 namespace
@@ -112,4 +112,4 @@ std::vector<std::string> needsYouEntries(std::span<std::string const> before,
     return entries;
 }
 
-} // namespace orchestrator::view
+} // namespace norca::view

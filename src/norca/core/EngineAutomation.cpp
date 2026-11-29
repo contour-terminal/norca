@@ -15,12 +15,12 @@
 #include <vector>
 
 #include <glaze/glaze.hpp>
-#include <orchestrator/core/Automation.hpp>
-#include <orchestrator/core/Engine.hpp>
-#include <orchestrator/core/Json.hpp>
-#include <orchestrator/core/Sanitize.hpp>
+#include <norca/core/Automation.hpp>
+#include <norca/core/Engine.hpp>
+#include <norca/core/Json.hpp>
+#include <norca/core/Sanitize.hpp>
 
-namespace orchestrator::engine::detail
+namespace norca::engine::detail
 {
 
 /// Automation's store entry. Glaze reflects only types with linkage, so it cannot sit in an anonymous
@@ -34,20 +34,20 @@ struct JsonAutomationState
     std::vector<std::string> paused = {};                          ///< The paused rules' keys.
 };
 
-} // namespace orchestrator::engine::detail
+} // namespace norca::engine::detail
 
 /// The switch is stored as `switch`, a word C++ keeps for itself.
 template <>
-struct glz::meta<orchestrator::engine::detail::JsonAutomationState>
+struct glz::meta<norca::engine::detail::JsonAutomationState>
 {
-    using T = orchestrator::engine::detail::JsonAutomationState;
+    using T = norca::engine::detail::JsonAutomationState;
     // Glaze finds the table by this spelling, as the standard library finds `value_type`.
     // NOLINTNEXTLINE(readability-identifier-naming)
     static constexpr auto value =
         glz::object("switch", &T::on, "attempts", &T::attempts, "tries", &T::tries, "paused", &T::paused);
 };
 
-namespace orchestrator
+namespace norca
 {
 
 namespace
@@ -423,4 +423,4 @@ std::vector<std::string> Engine::automationProblems() const
     return lines;
 }
 
-} // namespace orchestrator
+} // namespace norca

@@ -6,15 +6,15 @@
 #include <string>
 #include <string_view>
 
-#include <orchestrator/core/ArgumentKinds.hpp>
-#include <orchestrator/core/HostPaths.hpp>
-#include <orchestrator/core/Model.hpp>
-#include <orchestrator/core/Naming.hpp>
+#include <norca/core/ArgumentKinds.hpp>
+#include <norca/core/HostPaths.hpp>
+#include <norca/core/Model.hpp>
+#include <norca/core/Naming.hpp>
 
 namespace
 {
 
-using orchestrator::Stamp;
+using norca::Stamp;
 
 struct StampRow
 {
@@ -78,22 +78,22 @@ constexpr auto StampRows = std::array {
                .utcOffsetMinutes = INT32_MIN,
                .expected = { .year = 2026, .month = 11, .day = 12, .hour = 14, .minute = 8, .second = 47 } },
     // The year keeps four digits: a local time past 9999 counts as its last second.
-    StampRow { .unixMs = orchestrator::MaxStampUnixMs,
+    StampRow { .unixMs = norca::MaxStampUnixMs,
                .utcOffsetMinutes = 60,
                .expected = { .year = 9999, .month = 12, .day = 31, .hour = 23, .minute = 59, .second = 59 } },
     StampRow { .unixMs = UINT64_MAX,
-               .utcOffsetMinutes = orchestrator::MaxUtcOffsetMinutes,
+               .utcOffsetMinutes = norca::MaxUtcOffsetMinutes,
                .expected = { .year = 9999, .month = 12, .day = 31, .hour = 23, .minute = 59, .second = 59 } },
-    StampRow { .unixMs = orchestrator::MaxStampUnixMs,
+    StampRow { .unixMs = norca::MaxStampUnixMs,
                .utcOffsetMinutes = -60,
                .expected = { .year = 9999, .month = 12, .day = 31, .hour = 22, .minute = 59, .second = 59 } },
 };
 
-static_assert(orchestrator::stampFromUnixMs(StampRows[0].unixMs, StampRows[0].utcOffsetMinutes)
+static_assert(norca::stampFromUnixMs(StampRows[0].unixMs, StampRows[0].utcOffsetMinutes)
               == StampRows[0].expected);
-static_assert(orchestrator::stampFromUnixMs(StampRows[1].unixMs, StampRows[1].utcOffsetMinutes)
+static_assert(norca::stampFromUnixMs(StampRows[1].unixMs, StampRows[1].utcOffsetMinutes)
               == StampRows[1].expected);
-static_assert(orchestrator::stampFromUnixMs(StampRows[2].unixMs, StampRows[2].utcOffsetMinutes)
+static_assert(norca::stampFromUnixMs(StampRows[2].unixMs, StampRows[2].utcOffsetMinutes)
               == StampRows[2].expected);
 
 /// What a row expects of isJiraKey.
@@ -126,12 +126,12 @@ constexpr auto JiraKeyRows = std::array {
     JiraKeyRow { .text = "ABCDEFGHIJKLMNOPQRSTUVWXYZ-123456", .expectation = KeyExpectation::Rejected },
 };
 
-static_assert(orchestrator::isJiraKey("CT-418"));
-static_assert(!orchestrator::isJiraKey("ct-418"));
+static_assert(norca::isJiraKey("CT-418"));
+static_assert(!norca::isJiraKey("ct-418"));
 
 struct NameRow
 {
-    orchestrator::ItemRef item;
+    norca::ItemRef item;
     std::string_view slug;
     std::string_view runId;
     std::string_view branch;
@@ -144,14 +144,14 @@ constexpr auto Afternoon =
 
 } // namespace
 
-TEST_CASE("Naming", "[orchestrator][naming]")
+TEST_CASE("Naming", "[norca][naming]")
 {
     SECTION("stampFromUnixMs")
     {
         for (auto const& row: StampRows)
         {
             CAPTURE(row.unixMs, row.utcOffsetMinutes);
-            auto const stamp = orchestrator::stampFromUnixMs(row.unixMs, row.utcOffsetMinutes);
+            auto const stamp = norca::stampFromUnixMs(row.unixMs, row.utcOffsetMinutes);
             CAPTURE(stamp.year, stamp.month, stamp.day, stamp.hour, stamp.minute, stamp.second);
             CHECK(stamp == row.expected);
         }
@@ -162,40 +162,40 @@ TEST_CASE("Naming", "[orchestrator][naming]")
         for (auto const& row: JiraKeyRows)
         {
             CAPTURE(row.text, row.expectation);
-            CHECK(orchestrator::isJiraKey(row.text) == (row.expectation == KeyExpectation::Accepted));
+            CHECK(norca::isJiraKey(row.text) == (row.expectation == KeyExpectation::Accepted));
         }
     }
 
     SECTION("names")
     {
         auto const rows = std::array {
-            NameRow { .item = orchestrator::ChangeRequestRef { .number = 2334 },
+            NameRow { .item = norca::ChangeRequestRef { .number = 2334 },
                       .slug = "pr-2334",
                       .runId = "pr-2334-20261113-150847",
                       .branch = "agent/pr-2334-20261113-150847",
                       .worktree = "/home/u/wt/contour/pr-2334-20261113-150847" },
-            NameRow { .item = orchestrator::IssueRef { .number = 2301 },
+            NameRow { .item = norca::IssueRef { .number = 2301 },
                       .slug = "issue-2301",
                       .runId = "issue-2301-20261113-150847",
                       .branch = "agent/issue-2301-20261113-150847",
                       .worktree = "/home/u/wt/contour/issue-2301-20261113-150847" },
-            NameRow { .item = orchestrator::TopicRef { .slug = "fix-the-ci-flake" },
+            NameRow { .item = norca::TopicRef { .slug = "fix-the-ci-flake" },
                       .slug = "topic-fix-the-ci-flake",
                       .runId = "topic-fix-the-ci-flake-20261113-150847",
                       .branch = "agent/topic-fix-the-ci-flake-20261113-150847",
                       .worktree = "/home/u/wt/contour/topic-fix-the-ci-flake-20261113-150847" },
-            NameRow { .item = orchestrator::JiraRef { .key = "CT-418" },
+            NameRow { .item = norca::JiraRef { .key = "CT-418" },
                       .slug = "ct-418",
                       .runId = "ct-418-20261113-150847",
                       .branch = "agent/ct-418-20261113-150847",
                       .worktree = "/home/u/wt/contour/ct-418-20261113-150847" },
             // The largest number and the longest key still make a Name.
-            NameRow { .item = orchestrator::IssueRef { .number = UINT64_MAX },
+            NameRow { .item = norca::IssueRef { .number = UINT64_MAX },
                       .slug = "issue-18446744073709551615",
                       .runId = "issue-18446744073709551615-20261113-150847",
                       .branch = "agent/issue-18446744073709551615-20261113-150847",
                       .worktree = "/home/u/wt/contour/issue-18446744073709551615-20261113-150847" },
-            NameRow { .item = orchestrator::JiraRef { .key = "ABCDEFGHIJKLMNOPQRSTUVWXYZ-12345" },
+            NameRow { .item = norca::JiraRef { .key = "ABCDEFGHIJKLMNOPQRSTUVWXYZ-12345" },
                       .slug = "abcdefghijklmnopqrstuvwxyz-12345",
                       .runId = "abcdefghijklmnopqrstuvwxyz-12345-20261113-150847",
                       .branch = "agent/abcdefghijklmnopqrstuvwxyz-12345-20261113-150847",
@@ -204,38 +204,38 @@ TEST_CASE("Naming", "[orchestrator][naming]")
         for (auto const& row: rows)
         {
             CAPTURE(row.slug, row.runId, row.branch, row.worktree);
-            auto const slug = orchestrator::itemSlug(row.item);
+            auto const slug = norca::itemSlug(row.item);
             REQUIRE(slug.has_value());
             CHECK(*slug == row.slug);
-            auto const runId = orchestrator::runId(row.item, Afternoon);
+            auto const runId = norca::runId(row.item, Afternoon);
             REQUIRE(runId.has_value());
             CHECK(runId->text() == row.runId);
-            CHECK(orchestrator::argumentAccepts(orchestrator::ArgumentKind::Name, runId->text()));
-            auto const branch = orchestrator::branchName(*runId);
+            CHECK(norca::argumentAccepts(norca::ArgumentKind::Name, runId->text()));
+            auto const branch = norca::branchName(*runId);
             CHECK(branch == row.branch);
-            CHECK(orchestrator::argumentAccepts(orchestrator::ArgumentKind::Ref, branch));
+            CHECK(norca::argumentAccepts(norca::ArgumentKind::Ref, branch));
             auto const worktree =
-                orchestrator::worktreePath("/home/u/wt", "contour", *runId, orchestrator::PathStyle::Posix);
+                norca::worktreePath("/home/u/wt", "contour", *runId, norca::PathStyle::Posix);
             CHECK(worktree == row.worktree);
-            CHECK(orchestrator::argumentAccepts(orchestrator::ArgumentKind::Path, worktree));
+            CHECK(norca::argumentAccepts(norca::ArgumentKind::Path, worktree));
             // A Windows host's worktree root is joined with its own separator.
             auto const windows =
-                orchestrator::worktreePath(R"(C:\wt)", "contour", *runId, orchestrator::PathStyle::Windows);
+                norca::worktreePath(R"(C:\wt)", "contour", *runId, norca::PathStyle::Windows);
             CHECK(windows == std::string(R"(C:\wt\contour\)") + std::string(runId->text()));
-            CHECK(orchestrator::argumentAccepts(orchestrator::ArgumentKind::Path, windows));
+            CHECK(norca::argumentAccepts(norca::ArgumentKind::Path, windows));
         }
     }
 
     SECTION("a second run of an item in one second takes an ordinal")
     {
-        auto const item = orchestrator::ItemRef { orchestrator::ChangeRequestRef { .number = 2334 } };
-        CHECK(orchestrator::runId(item, Afternoon, 1)->text() == "pr-2334-20261113-150847");
-        CHECK(orchestrator::runId(item, Afternoon, 2)->text() == "pr-2334-20261113-150847-2");
+        auto const item = norca::ItemRef { norca::ChangeRequestRef { .number = 2334 } };
+        CHECK(norca::runId(item, Afternoon, 1)->text() == "pr-2334-20261113-150847");
+        CHECK(norca::runId(item, Afternoon, 2)->text() == "pr-2334-20261113-150847-2");
         auto const longest =
-            orchestrator::ItemRef { orchestrator::JiraRef { .key = "ABCDEFGHIJKLMNOPQRSTUVWXYZ-12345" } };
-        auto const id = orchestrator::runId(longest, Afternoon, 99);
+            norca::ItemRef { norca::JiraRef { .key = "ABCDEFGHIJKLMNOPQRSTUVWXYZ-12345" } };
+        auto const id = norca::runId(longest, Afternoon, 99);
         REQUIRE(id.has_value());
-        CHECK(orchestrator::argumentAccepts(orchestrator::ArgumentKind::Name, id->text()));
+        CHECK(norca::argumentAccepts(norca::ArgumentKind::Name, id->text()));
     }
 
     SECTION("a key that is not a Jira key makes no run id")
@@ -246,48 +246,48 @@ TEST_CASE("Naming", "[orchestrator][naming]")
         for (auto const key: Keys)
         {
             CAPTURE(key);
-            auto const item = orchestrator::ItemRef { orchestrator::JiraRef { .key = std::string { key } } };
-            auto const slug = orchestrator::itemSlug(item);
+            auto const item = norca::ItemRef { norca::JiraRef { .key = std::string { key } } };
+            auto const slug = norca::itemSlug(item);
             REQUIRE_FALSE(slug.has_value());
-            CHECK(slug.error() == orchestrator::NamingError::NotJiraKey);
-            auto const runId = orchestrator::runId(item, Afternoon);
+            CHECK(slug.error() == norca::NamingError::NotJiraKey);
+            auto const runId = norca::runId(item, Afternoon);
             REQUIRE_FALSE(runId.has_value());
-            CHECK(runId.error() == orchestrator::NamingError::NotJiraKey);
+            CHECK(runId.error() == norca::NamingError::NotJiraKey);
         }
     }
 
     SECTION("every run id is a Name, whatever the stamp")
     {
         constexpr auto Stamps = std::array {
-            orchestrator::stampFromUnixMs(0, -orchestrator::MaxUtcOffsetMinutes),
-            orchestrator::stampFromUnixMs(UINT64_MAX, orchestrator::MaxUtcOffsetMinutes),
+            norca::stampFromUnixMs(0, -norca::MaxUtcOffsetMinutes),
+            norca::stampFromUnixMs(UINT64_MAX, norca::MaxUtcOffsetMinutes),
             Afternoon,
         };
         for (auto const& stamp: Stamps)
         {
             CAPTURE(stamp.year, stamp.month, stamp.day, stamp.hour, stamp.minute, stamp.second);
-            auto const runId = orchestrator::runId(orchestrator::IssueRef { .number = UINT64_MAX }, stamp);
+            auto const runId = norca::runId(norca::IssueRef { .number = UINT64_MAX }, stamp);
             REQUIRE(runId.has_value());
             CHECK(runId->text().size()
                   == std::string_view { "issue-18446744073709551615-20261113-150847" }.size());
-            CHECK(orchestrator::argumentAccepts(orchestrator::ArgumentKind::Name, runId->text()));
-            CHECK(orchestrator::argumentAccepts(orchestrator::ArgumentKind::Ref,
-                                                orchestrator::branchName(*runId)));
-            CHECK(orchestrator::argumentAccepts(
-                orchestrator::ArgumentKind::Path,
-                orchestrator::worktreePath("/w", "r", *runId, orchestrator::PathStyle::Posix)));
+            CHECK(norca::argumentAccepts(norca::ArgumentKind::Name, runId->text()));
+            CHECK(norca::argumentAccepts(norca::ArgumentKind::Ref,
+                                                norca::branchName(*runId)));
+            CHECK(norca::argumentAccepts(
+                norca::ArgumentKind::Path,
+                norca::worktreePath("/w", "r", *runId, norca::PathStyle::Posix)));
         }
     }
 }
 
-TEST_CASE("Naming.topicSlug", "[orchestrator][naming]")
+TEST_CASE("Naming.topicSlug", "[norca][naming]")
 {
     struct Row
     {
         std::string_view text;
         std::string_view slug;
     };
-    auto const longest = std::string(orchestrator::MaxTopicSlugChars, 'a');
+    auto const longest = std::string(norca::MaxTopicSlugChars, 'a');
     for (auto const& row: std::array {
              Row { .text = "Fix the CI flake!", .slug = "fix-the-ci-flake" },
              // Anything but ASCII letters and digits folds into one dash; none leads or trails.
@@ -300,19 +300,19 @@ TEST_CASE("Naming.topicSlug", "[orchestrator][naming]")
          })
     {
         CAPTURE(row.text);
-        CHECK(orchestrator::topicSlug(row.text) == row.slug);
+        CHECK(norca::topicSlug(row.text) == row.slug);
     }
     // Cut at MaxTopicSlugChars, and a dash the cut leaves last goes too.
-    CHECK(orchestrator::topicSlug(std::string(60, 'a')) == longest);
-    CHECK(orchestrator::topicSlug(std::string(39, 'a') + " b") == std::string(39, 'a'));
+    CHECK(norca::topicSlug(std::string(60, 'a')) == longest);
+    CHECK(norca::topicSlug(std::string(39, 'a') + " b") == std::string(39, 'a'));
 }
 
-TEST_CASE("Naming.itemKey", "[orchestrator][naming]")
+TEST_CASE("Naming.itemKey", "[norca][naming]")
 {
     // The key a task's prompt sees as {key}: a Jira key as it is, a forge number in decimal, and none for a
     // topic.
-    CHECK(orchestrator::itemKey(orchestrator::JiraRef { .key = "DEV-1234" }) == "DEV-1234");
-    CHECK(orchestrator::itemKey(orchestrator::ChangeRequestRef { .number = 42 }) == "42");
-    CHECK(orchestrator::itemKey(orchestrator::IssueRef { .number = 7 }) == "7");
-    CHECK(orchestrator::itemKey(orchestrator::TopicRef { .slug = "fix-ci" }).empty());
+    CHECK(norca::itemKey(norca::JiraRef { .key = "DEV-1234" }) == "DEV-1234");
+    CHECK(norca::itemKey(norca::ChangeRequestRef { .number = 42 }) == "42");
+    CHECK(norca::itemKey(norca::IssueRef { .number = 7 }) == "7");
+    CHECK(norca::itemKey(norca::TopicRef { .slug = "fix-ci" }).empty());
 }

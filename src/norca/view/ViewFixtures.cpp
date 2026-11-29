@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/view/ViewFixtures.hpp>
+#include <norca/view/ViewFixtures.hpp>
 
 #include <core/tui/TestHelpers.hpp>
 
@@ -18,11 +18,11 @@
 #include <variant>
 #include <vector>
 
-#include <orchestrator/core/Fixtures.hpp>
-#include <orchestrator/view/NavInput.hpp>
-#include <orchestrator/view/Theme.hpp>
+#include <norca/core/Fixtures.hpp>
+#include <norca/view/NavInput.hpp>
+#include <norca/view/Theme.hpp>
 
-namespace orchestrator::view::test
+namespace norca::view::test
 {
 
 std::optional<NavAction> navFor(core::tui::KeyEvent const& key, NavContext context)
@@ -419,9 +419,9 @@ void checkGolden(std::string_view name, std::string const& screen)
         writeFixture(FixtureRoot::Screens, path, screen + "\n");
         return;
     }
-    INFO("golden " << path << "; set ORCHESTRATOR_UPDATE_GOLDENS=1 to write it");
+    INFO("golden " << path << "; set NORCA_UPDATE_GOLDENS=1 to write it");
     REQUIRE(expected.has_value());
     CHECK(screen + "\n" == *expected);
 }
 
-} // namespace orchestrator::view::test
+} // namespace norca::view::test

@@ -17,11 +17,11 @@
 #include <string_view>
 #include <vector>
 
-#include <orchestrator/core/NavKeys.hpp>
-#include <orchestrator/core/WorkItems.hpp>
-#include <orchestrator/view/HitMap.hpp>
+#include <norca/core/NavKeys.hpp>
+#include <norca/core/WorkItems.hpp>
+#include <norca/view/HitMap.hpp>
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 /// What a row menu entry does.
@@ -106,4 +106,4 @@ class RowMenuView final: public core::tui::Component
     HitMap& _hits;
 };
 
-} // namespace orchestrator::view
+} // namespace norca::view

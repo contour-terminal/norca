@@ -8,9 +8,9 @@
 #include <ranges>
 #include <string_view>
 
-#include <orchestrator/core/HostPaths.hpp>
+#include <norca/core/HostPaths.hpp>
 
-namespace orchestrator
+namespace norca
 {
 
 /// What a declared argument may hold. The host checks every value against its kind before it starts
@@ -248,4 +248,4 @@ namespace detail
     return {};
 }
 
-} // namespace orchestrator
+} // namespace norca

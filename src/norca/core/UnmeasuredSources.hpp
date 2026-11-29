@@ -3,15 +3,15 @@
 
 #include <vector>
 
-#include <orchestrator/core/Config.hpp>
-#include <orchestrator/core/IssueSources.hpp>
-#include <orchestrator/core/Model.hpp>
-#include <orchestrator/core/Provider.hpp>
+#include <norca/core/Config.hpp>
+#include <norca/core/IssueSources.hpp>
+#include <norca/core/Model.hpp>
+#include <norca/core/Provider.hpp>
 
 /// Test support: the tables a configuration is checked against, with one row of each marked Unmeasured, so
 /// that the refusal of a tool whose output was never recorded stays tested once every shipped row is
 /// Recorded.
-namespace orchestrator
+namespace norca
 {
 
 /// @return The shipped providers() and issueSources(), except that GitLab's provider row and Jira's issue
@@ -35,4 +35,4 @@ namespace orchestrator
     return SourceTables { .providers = providerRows, .issueSources = issueSourceRows };
 }
 
-} // namespace orchestrator
+} // namespace norca

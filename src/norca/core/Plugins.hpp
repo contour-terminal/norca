@@ -10,7 +10,7 @@
 #include <string_view>
 #include <vector>
 
-namespace orchestrator
+namespace norca
 {
 
 /// A plugin the agents need: one row of the configuration's `plugins`.
@@ -37,4 +37,4 @@ struct PluginRequirement
 [[nodiscard]] std::vector<PluginRequirement> missingPlugins(std::span<PluginRequirement const> required,
                                                             std::span<std::string const> enabled);
 
-} // namespace orchestrator
+} // namespace norca

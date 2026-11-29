@@ -5,12 +5,12 @@
 #include <string>
 #include <vector>
 
-#include <orchestrator/view/BoardMarkdown.hpp>
+#include <norca/view/BoardMarkdown.hpp>
 
-using orchestrator::view::BoardFit;
-using orchestrator::view::BoardLine;
-using orchestrator::view::renderBoardMarkdown;
-using orchestrator::view::Role;
+using norca::view::BoardFit;
+using norca::view::BoardLine;
+using norca::view::renderBoardMarkdown;
+using norca::view::Role;
 
 namespace
 {
@@ -22,7 +22,7 @@ namespace
 
 } // namespace
 
-TEST_CASE("BoardMarkdown: headings, lists, task boxes, quotes and rules", "[orchestrator][view][board]")
+TEST_CASE("BoardMarkdown: headings, lists, task boxes, quotes and rules", "[norca][view][board]")
 {
     CHECK(rendered({ "# Fix CI", "## Done", "#hashtag" })
           == std::vector { BoardLine { .text = "Fix CI", .role = Role::Accent },
@@ -39,7 +39,7 @@ TEST_CASE("BoardMarkdown: headings, lists, task boxes, quotes and rules", "[orch
               BoardLine { .text = std::string { "────────────────────────" }, .role = Role::Dim } });
 }
 
-TEST_CASE("BoardMarkdown: inline markers and links", "[orchestrator][view][board]")
+TEST_CASE("BoardMarkdown: inline markers and links", "[norca][view][board]")
 {
     CHECK(rendered({ "Run **ctest** in `out/` -- see [the PR](https://x/1)." })
           == std::vector { BoardLine { .text = "Run ctest in out/ -- see the PR.", .role = Role::Text } });
@@ -48,7 +48,7 @@ TEST_CASE("BoardMarkdown: inline markers and links", "[orchestrator][view][board
           == std::vector { BoardLine { .text = "[not a link", .role = Role::Text } });
 }
 
-TEST_CASE("BoardMarkdown: a table is aligned, its separator dropped", "[orchestrator][view][board]")
+TEST_CASE("BoardMarkdown: a table is aligned, its separator dropped", "[norca][view][board]")
 {
     CHECK(
         rendered({ "| Phase | State |", "|-------|:-----:|", "| build | done |", "| test | running |" })
@@ -57,7 +57,7 @@ TEST_CASE("BoardMarkdown: a table is aligned, its separator dropped", "[orchestr
                          BoardLine { .text = "test  │ running", .role = Role::Text, .fit = BoardFit::Cut } });
 }
 
-TEST_CASE("BoardMarkdown: a fenced block is dim and keeps its markers", "[orchestrator][view][board]")
+TEST_CASE("BoardMarkdown: a fenced block is dim and keeps its markers", "[norca][view][board]")
 {
     CHECK(rendered({ "```sh", "- not a list", "**x**", "```", "- a list" })
           == std::vector { BoardLine { .text = "- not a list", .role = Role::Dim, .fit = BoardFit::Cut },

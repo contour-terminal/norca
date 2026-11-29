@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/core/FailureWords.hpp>
+#include <norca/core/FailureWords.hpp>
 
 #include <algorithm>
 #include <array>
@@ -8,7 +8,7 @@
 
 using namespace std::string_view_literals;
 
-namespace orchestrator
+namespace norca
 {
 
 namespace
@@ -58,4 +58,4 @@ std::string_view plainFailure(std::string_view why) noexcept
     return row ? row->plain : why;
 }
 
-} // namespace orchestrator
+} // namespace norca

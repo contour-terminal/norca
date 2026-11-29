@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 #
-# The test orchestrator_manifest_matches_corpus, run with `cmake -P`: runs MANIFEST_TOOL, writes what it prints
+# The test norca_manifest_matches_corpus, run with `cmake -P`: runs MANIFEST_TOOL, writes what it prints
 # to ACTUAL, and fails unless that is byte for byte the file EXPECTED.
 foreach(_required IN ITEMS MANIFEST_TOOL EXPECTED ACTUAL)
     if(NOT ${_required})

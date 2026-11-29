@@ -11,11 +11,11 @@
 #include <string>
 #include <string_view>
 
-#include <orchestrator/core/Run.hpp>
-#include <orchestrator/view/BoardMarkdown.hpp>
-#include <orchestrator/view/Theme.hpp>
+#include <norca/core/Run.hpp>
+#include <norca/view/BoardMarkdown.hpp>
+#include <norca/view/Theme.hpp>
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 /// What the Focus shows of the selected run.
@@ -133,4 +133,4 @@ struct BoardProgress
 /// @return A meter of @p cells: `▰` for the share done, `▱` for the rest.
 [[nodiscard]] std::string meterOf(BoardProgress const& progress, int cells);
 
-} // namespace orchestrator::view
+} // namespace norca::view

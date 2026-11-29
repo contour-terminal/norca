@@ -16,19 +16,19 @@
 #include <variant>
 #include <vector>
 
-#include <orchestrator/core/Automation.hpp>
-#include <orchestrator/core/Board.hpp>
-#include <orchestrator/core/Commands.hpp>
-#include <orchestrator/core/Config.hpp>
-#include <orchestrator/core/Finished.hpp>
-#include <orchestrator/core/Hooks.hpp>
-#include <orchestrator/core/Model.hpp>
-#include <orchestrator/core/Reconcile.hpp>
-#include <orchestrator/core/Run.hpp>
-#include <orchestrator/core/Transcript.hpp>
-#include <orchestrator/core/WorkItems.hpp>
+#include <norca/core/Automation.hpp>
+#include <norca/core/Board.hpp>
+#include <norca/core/Commands.hpp>
+#include <norca/core/Config.hpp>
+#include <norca/core/Finished.hpp>
+#include <norca/core/Hooks.hpp>
+#include <norca/core/Model.hpp>
+#include <norca/core/Reconcile.hpp>
+#include <norca/core/Run.hpp>
+#include <norca/core/Transcript.hpp>
+#include <norca/core/WorkItems.hpp>
 
-namespace orchestrator
+namespace norca
 {
 
 /// The most commands the engine has the host run at once; the rest wait in a queue.
@@ -1150,4 +1150,4 @@ struct Engine::Started
     std::vector<Effect> effects; ///< Its first effects.
 };
 
-} // namespace orchestrator
+} // namespace norca

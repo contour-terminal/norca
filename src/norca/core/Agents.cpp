@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/core/Agents.hpp>
+#include <norca/core/Agents.hpp>
 
 #include <algorithm>
 #include <cstddef>
 #include <ranges>
 #include <utility>
 
-namespace orchestrator
+namespace norca
 {
 
 // agentRowOf indexes AgentRows by its kind, so each row stands at its kind's value.
@@ -27,4 +27,4 @@ AgentRow const* findAgent(std::string_view name) noexcept
     return row != AgentRows.end() ? &*row : nullptr;
 }
 
-} // namespace orchestrator
+} // namespace norca

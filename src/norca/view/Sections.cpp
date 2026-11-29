@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/view/Sections.hpp>
+#include <norca/view/Sections.hpp>
 
 #include <core/tui/Canvas.hpp>
 #include <core/tui/Unicode.hpp>
@@ -24,25 +24,25 @@
 #include <variant>
 #include <vector>
 
-#include <orchestrator/core/Commands.hpp>
-#include <orchestrator/core/Config.hpp>
-#include <orchestrator/core/FailureWords.hpp>
-#include <orchestrator/core/Finished.hpp>
-#include <orchestrator/core/Model.hpp>
-#include <orchestrator/core/Naming.hpp>
-#include <orchestrator/core/Overloaded.hpp>
-#include <orchestrator/core/Permissions.hpp>
-#include <orchestrator/core/Reconcile.hpp>
-#include <orchestrator/core/Run.hpp>
-#include <orchestrator/core/Sanitize.hpp>
-#include <orchestrator/core/Utf8.hpp>
-#include <orchestrator/view/BoardMarkdown.hpp>
-#include <orchestrator/view/Fleet.hpp>
-#include <orchestrator/view/StatusBoard.hpp>
+#include <norca/core/Commands.hpp>
+#include <norca/core/Config.hpp>
+#include <norca/core/FailureWords.hpp>
+#include <norca/core/Finished.hpp>
+#include <norca/core/Model.hpp>
+#include <norca/core/Naming.hpp>
+#include <norca/core/Overloaded.hpp>
+#include <norca/core/Permissions.hpp>
+#include <norca/core/Reconcile.hpp>
+#include <norca/core/Run.hpp>
+#include <norca/core/Sanitize.hpp>
+#include <norca/core/Utf8.hpp>
+#include <norca/view/BoardMarkdown.hpp>
+#include <norca/view/Fleet.hpp>
+#include <norca/view/StatusBoard.hpp>
 
 using namespace std::string_view_literals;
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 namespace
@@ -787,7 +787,7 @@ namespace
             Row { .kind = RowKind::Notice,
                   .text = hasRuns ? "Only the runs are listed until the orchestrator is configured."
                                   : "Nothing to list until the orchestrator is configured." },
-            Row { .kind = RowKind::Notice, .text = "Configure daemon.extensions.orchestrator.config:" },
+            Row { .kind = RowKind::Notice, .text = "Configure daemon.extensions.norca.config:" },
             Row { .kind = RowKind::Notice, .text = "worktree_root, models, repos and tasks." },
             Row { .kind = RowKind::Notice, .text = "The line above says what is missing or wrong." },
         };
@@ -1123,4 +1123,4 @@ bool containsIgnoringCase(std::string_view haystack, std::string_view needle) no
     return !std::ranges::search(haystack, needle, {}, asciiLower, asciiLower).empty();
 }
 
-} // namespace orchestrator::view
+} // namespace norca::view

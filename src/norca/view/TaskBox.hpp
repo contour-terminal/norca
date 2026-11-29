@@ -16,12 +16,12 @@
 #include <string>
 #include <string_view>
 
-#include <orchestrator/core/Engine.hpp>
-#include <orchestrator/view/DispatchForm.hpp>
-#include <orchestrator/view/HitMap.hpp>
-#include <orchestrator/view/StartDialog.hpp>
+#include <norca/core/Engine.hpp>
+#include <norca/view/DispatchForm.hpp>
+#include <norca/view/HitMap.hpp>
+#include <norca/view/StartDialog.hpp>
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 /// Where the `n` box's keys go.
@@ -151,4 +151,4 @@ class TaskBoxView final: public core::tui::Component
 /// The widest the `n` box is drawn.
 inline constexpr int TaskBoxMaxColumns = 80;
 
-} // namespace orchestrator::view
+} // namespace norca::view

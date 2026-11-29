@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #pragma once
 
-namespace orchestrator
+namespace norca
 {
 
 /// Combines lambdas into one overload set for std::visit. core::base has one too, but the core links nothing
@@ -12,4 +12,4 @@ struct Overloaded: Ts...
     using Ts::operator()...;
 };
 
-} // namespace orchestrator
+} // namespace norca

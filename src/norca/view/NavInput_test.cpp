@@ -10,16 +10,16 @@
 #include <string>
 #include <string_view>
 
-#include <orchestrator/core/DashboardKeys.hpp>
-#include <orchestrator/core/NavKeys.hpp>
-#include <orchestrator/view/Keys.hpp>
-#include <orchestrator/view/NavInput.hpp>
-#include <orchestrator/view/ViewFixtures.hpp>
+#include <norca/core/DashboardKeys.hpp>
+#include <norca/core/NavKeys.hpp>
+#include <norca/view/Keys.hpp>
+#include <norca/view/NavInput.hpp>
+#include <norca/view/ViewFixtures.hpp>
 
 using namespace std::string_view_literals;
-using namespace orchestrator;
-using namespace orchestrator::view;
-using namespace orchestrator::view::test;
+using namespace norca;
+using namespace norca::view;
+using namespace norca::view::test;
 using core::tui::KeyCode;
 using core::tui::KeyEvent;
 using core::tui::Modifier;
@@ -41,7 +41,7 @@ namespace
 
 } // namespace
 
-TEST_CASE("keyNameFor names a key as a binding spells it", "[orchestrator][view][navinput]")
+TEST_CASE("keyNameFor names a key as a binding spells it", "[norca][view][navinput]")
 {
     CHECK(keyNameFor(character(U'j')) == "j");
     CHECK(keyNameFor(character(U'G', Modifier::Shift)) == "G");
@@ -52,7 +52,7 @@ TEST_CASE("keyNameFor names a key as a binding spells it", "[orchestrator][view]
     CHECK(keyNameFor(character(U'h', Modifier::Ctrl)).empty());
 }
 
-TEST_CASE("navActionOf resolves the defaults while navigating", "[orchestrator][view][navinput]")
+TEST_CASE("navActionOf resolves the defaults while navigating", "[norca][view][navinput]")
 {
     auto const keys = NavKeys::defaults(VimKeys::On);
     auto pending = std::string {};
@@ -80,7 +80,7 @@ TEST_CASE("navActionOf resolves the defaults while navigating", "[orchestrator][
     }
 }
 
-TEST_CASE("navActionOf while typing: letters type, esc leaves the field", "[orchestrator][view][navinput]")
+TEST_CASE("navActionOf while typing: letters type, esc leaves the field", "[norca][view][navinput]")
 {
     auto const keys = NavKeys::defaults(VimKeys::On);
     auto pending = std::string {};
@@ -89,7 +89,7 @@ TEST_CASE("navActionOf while typing: letters type, esc leaves the field", "[orch
     CHECK(navActionOf(special(KeyCode::Escape), NavContext::Typing, keys, pending) == NavAction::LeaveField);
 }
 
-TEST_CASE("listCommandOf: what a movement action is in each list", "[orchestrator][view][navinput]")
+TEST_CASE("listCommandOf: what a movement action is in each list", "[norca][view][navinput]")
 {
     CHECK(listCommandOf(NavAction::NextValue, View::Work) == KeyCommand::RepoNext);
     CHECK(listCommandOf(NavAction::NextValue, View::Agents) == KeyCommand::NextPage);
@@ -98,7 +98,7 @@ TEST_CASE("listCommandOf: what a movement action is in each list", "[orchestrato
     CHECK(listCommandOf(NavAction::LeaveField, View::Agents) == std::nullopt);
 }
 
-TEST_CASE("navKeyLabel names an action's first key", "[orchestrator][view][navinput]")
+TEST_CASE("navKeyLabel names an action's first key", "[norca][view][navinput]")
 {
     CHECK(navKeyLabel(NavKeys::defaults(VimKeys::On), NavAction::MoveDown) == "↓");
     CHECK(navKeyLabel(NavKeys::defaults(VimKeys::On), NavAction::EnterField) == "i");
@@ -107,7 +107,7 @@ TEST_CASE("navKeyLabel names an action's first key", "[orchestrator][view][navin
 }
 
 TEST_CASE("the key tables bind command keys only, as commandKeys() lists them",
-          "[orchestrator][view][navinput]")
+          "[norca][view][navinput]")
 {
     // A command key shares a key with an action's own defaults only here (Decision 8).
     constexpr auto SharedWithActions = std::array { "enter"sv, "esc"sv };
@@ -124,7 +124,7 @@ TEST_CASE("the key tables bind command keys only, as commandKeys() lists them",
         }
 }
 
-TEST_CASE("navContextOf follows the start dialog's and the n box's mode", "[orchestrator][view][navinput]")
+TEST_CASE("navContextOf follows the start dialog's and the n box's mode", "[norca][view][navinput]")
 {
     auto box = DashboardFixture { World {} };
     CHECK(box.dashboard.input("n").empty());
@@ -143,7 +143,7 @@ TEST_CASE("navContextOf follows the start dialog's and the n box's mode", "[orch
     CHECK(navContextOf(dialog.dashboard.interaction(), KeyContext {}) == NavContext::Typing);
 }
 
-TEST_CASE("navContextOf: an overlay over a typed filter navigates", "[orchestrator][view][navinput]")
+TEST_CASE("navContextOf: an overlay over a typed filter navigates", "[norca][view][navinput]")
 {
     auto interaction = Interaction { .overlay = Overlay::Timeline, .filtering = Filtering::Typing };
     CHECK(navContextOf(interaction, KeyContext {}) == NavContext::Navigating);

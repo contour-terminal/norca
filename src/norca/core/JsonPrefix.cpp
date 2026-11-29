@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/core/JsonPrefix.hpp>
+#include <norca/core/JsonPrefix.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -9,7 +9,7 @@
 #include <string>
 #include <string_view>
 
-namespace orchestrator::json
+namespace norca::json
 {
 
 namespace
@@ -65,4 +65,4 @@ std::optional<std::string> closedArrayPrefix(std::string_view text)
     return std::format("{}]", text.substr(0, *closedUpTo));
 }
 
-} // namespace orchestrator::json
+} // namespace norca::json

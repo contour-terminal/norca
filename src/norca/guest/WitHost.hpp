@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 #pragma once
 
-#include <orchestrator/guest/HostCalls.hpp>
+#include <norca/guest/HostCalls.hpp>
 
-namespace orchestrator::guest
+namespace norca::guest
 {
 
 /// @return The daemon world's imports, through the bindings `wit-bindgen c` generated (bindings/daemon.h).
 ///         WebAssembly only.
 [[nodiscard]] IGuestHost& witHost();
 
-} // namespace orchestrator::guest
+} // namespace norca::guest

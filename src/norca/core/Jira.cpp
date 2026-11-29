@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/core/Jira.hpp>
+#include <norca/core/Jira.hpp>
 
 #include <algorithm>
 #include <array>
@@ -12,15 +12,15 @@
 #include <string_view>
 
 #include <glaze/glaze.hpp>
-#include <orchestrator/core/JiraJson.hpp>
-#include <orchestrator/core/Json.hpp>
-#include <orchestrator/core/Model.hpp>
-#include <orchestrator/core/Naming.hpp>
-#include <orchestrator/core/Sanitize.hpp>
+#include <norca/core/JiraJson.hpp>
+#include <norca/core/Json.hpp>
+#include <norca/core/Model.hpp>
+#include <norca/core/Naming.hpp>
+#include <norca/core/Sanitize.hpp>
 
 using namespace std::string_view_literals;
 
-namespace orchestrator::jira
+namespace norca::jira
 {
 
 namespace
@@ -109,4 +109,4 @@ std::expected<Listed<Issue>, ParseError> issues(std::string_view stdoutText,
     });
 }
 
-} // namespace orchestrator::jira
+} // namespace norca::jira

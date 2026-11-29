@@ -7,7 +7,7 @@
 #include <string_view>
 #include <vector>
 
-namespace orchestrator
+namespace norca
 {
 
 /// The source directories test fixtures are read from.
@@ -37,7 +37,7 @@ enum class FixtureRoot : uint8_t
 /// @param bytes What the file is to hold.
 void writeFixture(FixtureRoot root, std::string_view relativePath, std::string_view bytes);
 
-/// @return Whether golden fixtures are to be written rather than compared: ORCHESTRATOR_UPDATE_GOLDENS is
+/// @return Whether golden fixtures are to be written rather than compared: NORCA_UPDATE_GOLDENS is
 /// set.
 [[nodiscard]] bool updatingGoldens();
 
@@ -47,4 +47,4 @@ void writeFixture(FixtureRoot root, std::string_view relativePath, std::string_v
 /// @return The file names, without their directory, sorted.
 [[nodiscard]] std::vector<std::string> fixtureNames(FixtureRoot root, std::string_view relativeDirectory);
 
-} // namespace orchestrator
+} // namespace norca

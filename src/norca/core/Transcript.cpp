@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/core/Transcript.hpp>
+#include <norca/core/Transcript.hpp>
 
 #include <algorithm>
 #include <array>
@@ -8,13 +8,13 @@
 #include <utility>
 
 #include <glaze/glaze.hpp>
-#include <orchestrator/core/Json.hpp>
-#include <orchestrator/core/Naming.hpp>
-#include <orchestrator/core/TranscriptJson.hpp>
+#include <norca/core/Json.hpp>
+#include <norca/core/Naming.hpp>
+#include <norca/core/TranscriptJson.hpp>
 
 using namespace std::string_view_literals;
 
-namespace orchestrator
+namespace norca
 {
 
 namespace
@@ -100,4 +100,4 @@ TranscriptReadError classifyTranscriptFailure(std::string_view stderrText) noexc
                                                            : TranscriptReadError::NotJson;
 }
 
-} // namespace orchestrator
+} // namespace norca

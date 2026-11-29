@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/view/StatusBoard.hpp>
+#include <norca/view/StatusBoard.hpp>
 
 #include <core/Utils.hpp>
 
@@ -16,14 +16,14 @@
 #include <tuple>
 #include <vector>
 
-#include <orchestrator/core/Run.hpp>
-#include <orchestrator/core/Sanitize.hpp>
-#include <orchestrator/view/Sections.hpp>
-#include <orchestrator/view/Theme.hpp>
+#include <norca/core/Run.hpp>
+#include <norca/core/Sanitize.hpp>
+#include <norca/view/Sections.hpp>
+#include <norca/view/Theme.hpp>
 
 using namespace std::string_view_literals;
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 namespace
@@ -274,4 +274,4 @@ void StatusBoardPanel::render(core::tui::Canvas& canvas)
         putLinked(inside, line++, 1, shown.text, styleOf(theme, shown.role));
 }
 
-} // namespace orchestrator::view
+} // namespace norca::view

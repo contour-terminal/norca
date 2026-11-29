@@ -5,11 +5,11 @@
 #include <string_view>
 #include <vector>
 
-#include <orchestrator/core/FailureWords.hpp>
+#include <norca/core/FailureWords.hpp>
 
-using namespace orchestrator;
+using namespace norca;
 
-TEST_CASE("a failure in words of its own is shown as it is", "[orchestrator][failure]")
+TEST_CASE("a failure in words of its own is shown as it is", "[norca][failure]")
 {
     CHECK(plainFailure("fatal: couldn't find remote ref") == "fatal: couldn't find remote ref");
     CHECK(plainFailure("no reply came in time") == "no reply came in time");
@@ -24,7 +24,7 @@ TEST_CASE("a failure in words of its own is shown as it is", "[orchestrator][fai
     CHECK(failureWordsOf("fatal: no remote") == nullptr);
 }
 
-TEST_CASE("every failure code has one row of plain words", "[orchestrator][failure]")
+TEST_CASE("every failure code has one row of plain words", "[norca][failure]")
 {
     auto codes = std::vector<std::string_view> {};
     for (auto const& row: failureWords())

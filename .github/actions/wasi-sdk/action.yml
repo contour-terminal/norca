@@ -2,7 +2,7 @@ name: "wasi-sdk"
 description: >-
   Downloads a wasi-sdk release tarball, checks it against the release asset's SHA-256 before it is
   unpacked, and unpacks it into the runner's temporary directory: the toolchain the C++ WebAssembly guests
-  (the agent orchestrator among them) are built with (cmake/ContourWasiCxx.cmake). One copy, so that the
+  (the agent orchestrator among them) are built with (cmake/NorcaWasiGuest.cmake). One copy, so that the
   test build and the package jobs fetch it alike. The version and the digests are the workflow's
   WASI_SDK_* variables, bumped together.
 inputs:

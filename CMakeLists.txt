@@ -3,7 +3,7 @@
 # The agent orchestrator: a project of its own. Its contract with Contour is the daemon extension world
 # (wit/daemon/), the manifest and the `contour agent` verbs; it includes nothing of Contour's sources.
 cmake_minimum_required(VERSION 3.25 FATAL_ERROR)
-project(orchestrator LANGUAGES CXX)
+project(norca LANGUAGES CXX)
 
 if(PROJECT_IS_TOP_LEVEL)
     set(CMAKE_CXX_STANDARD 23)
@@ -15,13 +15,13 @@ if(PROJECT_IS_TOP_LEVEL)
     set(PEDANTIC_COMPILER_WERROR ON CACHE BOOL "Enables -Werror to force warnings to be treated as errors.")
 endif()
 
-option(ORCHESTRATOR_TESTING "Build the unit tests" ${PROJECT_IS_TOP_LEVEL})
+option(NORCA_TESTING "Build the unit tests" ${PROJECT_IS_TOP_LEVEL})
 # The guest is built by default where a WASI toolchain is named; a guest's own sub-build never builds itself.
-set(_orchestrator_guest_default OFF)
+set(_norca_guest_default OFF)
 if(PROJECT_IS_TOP_LEVEL AND NOT CMAKE_SYSTEM_NAME STREQUAL "WASI" AND (WASI_SDK_PREFIX OR NOT "$ENV{WASI_SDK_PREFIX}" STREQUAL ""))
-    set(_orchestrator_guest_default ON)
+    set(_norca_guest_default ON)
 endif()
-option(ORCHESTRATOR_GUEST "Build the WebAssembly module (needs a WASI C++ toolchain, see cmake/NorcaWasiGuest.cmake)" ${_orchestrator_guest_default})
+option(NORCA_GUEST "Build the WebAssembly module (needs a WASI C++ toolchain, see cmake/NorcaWasiGuest.cmake)" ${_norca_guest_default})
 
 include(${CMAKE_CURRENT_LIST_DIR}/cmake/Dependencies.cmake)
 
@@ -30,7 +30,7 @@ include(${CMAKE_CURRENT_LIST_DIR}/cmake/Dependencies.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/cmake/PedanticCompiler.cmake)
 
 # The sans-IO core.
-add_library(orchestrator_core STATIC
+add_library(norca_core STATIC
     src/norca/core/Agents.cpp
     src/norca/core/Agents.hpp
     src/norca/core/AppliesTo.hpp
@@ -127,20 +127,17 @@ add_library(orchestrator_core STATIC
     src/norca/core/WorkGroups.hpp
     src/norca/core/WorkItems.hpp
 )
-target_compile_features(orchestrator_core PUBLIC cxx_std_23)
+target_compile_features(norca_core PUBLIC cxx_std_23)
 # PRIVATE: glaze stays in the .cpp files, and no header of the core may pull it in (scripts/include-budget.txt).
-target_link_libraries(orchestrator_core PRIVATE glaze::glaze)
-# The include root is src/, so that sources spell <orchestrator/core/X.hpp> (<core/...> is core-cpp's). The sources
-# live in src/norca/ already; until the rename the project's name is a link made in the build tree.
-file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/include")
-file(CREATE_LINK "${CMAKE_CURRENT_SOURCE_DIR}/src/norca" "${CMAKE_CURRENT_BINARY_DIR}/include/orchestrator" SYMBOLIC)
-target_include_directories(orchestrator_core PUBLIC
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/include>
+target_link_libraries(norca_core PRIVATE glaze::glaze)
+# The include root is src/, so that sources spell <norca/core/X.hpp> (<core/...> is core-cpp's).
+target_include_directories(norca_core PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>
 )
 
 # The dashboard: the engine's lists drawn with core-cpp's headless terminal UI, laid out by breakpoint. Guest code
 # like the core: the guest serves it in its tab, and the native build tests it against golden screens.
-add_library(orchestrator_view STATIC
+add_library(norca_view STATIC
     src/norca/view/Actions.cpp
     src/norca/view/Actions.hpp
     src/norca/view/Attention.cpp
@@ -186,27 +183,27 @@ add_library(orchestrator_view STATIC
     src/norca/view/WorkBoard.cpp
     src/norca/view/WorkBoard.hpp
 )
-target_link_libraries(orchestrator_view PUBLIC orchestrator_core core::tui_core)
+target_link_libraries(norca_view PUBLIC norca_core core::tui_core)
 
 # The guest's driver: the engine driven through the daemon world's host calls (guest/HostCalls.hpp), and the
 # dashboard served in its tabs. Native too, so that its tests run against a fake host; the WebAssembly module adds
 # the adapter to the generated bindings.
-add_library(orchestrator_guest_driver STATIC
+add_library(norca_guest_driver STATIC
     src/norca/guest/Driver.cpp
     src/norca/guest/Driver.hpp
     src/norca/guest/GuestClock.hpp
     src/norca/guest/HostCalls.hpp
 )
-target_link_libraries(orchestrator_guest_driver PUBLIC orchestrator_core orchestrator_view)
+target_link_libraries(norca_guest_driver PUBLIC norca_core norca_view)
 
 # Prints the manifest the declared tables make: the module's custom section is generated from it, and a test
 # compares it with the corpus. A host tool; never installed.
-add_executable(orchestrator_manifest EXCLUDE_FROM_ALL tools/ManifestMain.cpp)
-target_link_libraries(orchestrator_manifest PRIVATE orchestrator_core)
+add_executable(norca_manifest EXCLUDE_FROM_ALL tools/ManifestMain.cpp)
+target_link_libraries(norca_manifest PRIVATE norca_core)
 
-if(ORCHESTRATOR_TESTING)
+if(NORCA_TESTING)
     enable_testing()
-    add_executable(orchestrator_test
+    add_executable(norca_test
         src/norca/core/test_main.cpp
         src/norca/core/ArgumentKinds_test.cpp
         src/norca/core/Automation_test.cpp
@@ -265,53 +262,53 @@ if(ORCHESTRATOR_TESTING)
         src/norca/view/ViewFixtures.hpp
     )
     # glaze: GitHub_test reads the projected fixtures generically, to check them against the declared filter.
-    target_link_libraries(orchestrator_test PRIVATE orchestrator_guest_driver core::testing Catch2::Catch2 glaze::glaze)
+    target_link_libraries(norca_test PRIVATE norca_guest_driver core::testing Catch2::Catch2 glaze::glaze)
     # Fixtures are read from the source tree: the manifest corpus Contour's host runs too, and the recorded
     # output of the tools the extension runs.
-    target_compile_definitions(orchestrator_test PRIVATE
-        ORCHESTRATOR_CONTRACT_DIR="${CMAKE_CURRENT_SOURCE_DIR}/contract"
-        ORCHESTRATOR_TESTDATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/src/norca/core/testdata"
-        ORCHESTRATOR_VIEW_TESTDATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/src/norca/view/testdata"
+    target_compile_definitions(norca_test PRIVATE
+        NORCA_CONTRACT_DIR="${CMAKE_CURRENT_SOURCE_DIR}/contract"
+        NORCA_TESTDATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/src/norca/core/testdata"
+        NORCA_VIEW_TESTDATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/src/norca/view/testdata"
     )
-    add_test(NAME orchestrator_test COMMAND orchestrator_test)
-    set_tests_properties(orchestrator_test PROPERTIES LABELS daemon)
+    add_test(NAME norca_test COMMAND norca_test)
+    set_tests_properties(norca_test PROPERTIES LABELS daemon)
 
     # The manifest the module carries is the one the corpus holds, byte for byte: the tool's own output, not
     # just manifestText(), so that a line end the tool changes is caught too.
-    add_dependencies(orchestrator_test orchestrator_manifest)
-    add_test(NAME orchestrator_manifest_matches_corpus
+    add_dependencies(norca_test norca_manifest)
+    add_test(NAME norca_manifest_matches_corpus
              COMMAND ${CMAKE_COMMAND}
-                     -DMANIFEST_TOOL=$<TARGET_FILE:orchestrator_manifest>
-                     -DEXPECTED=${CMAKE_CURRENT_SOURCE_DIR}/contract/manifest-v2/valid/orchestrator.manifest
-                     -DACTUAL=${CMAKE_CURRENT_BINARY_DIR}/orchestrator_manifest.out
+                     -DMANIFEST_TOOL=$<TARGET_FILE:norca_manifest>
+                     -DEXPECTED=${CMAKE_CURRENT_SOURCE_DIR}/contract/manifest-v2/valid/norca.manifest
+                     -DACTUAL=${CMAKE_CURRENT_BINARY_DIR}/norca_manifest.out
                      -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/ManifestMatchesCorpus.cmake)
-    set_tests_properties(orchestrator_manifest_matches_corpus PROPERTIES LABELS daemon)
+    set_tests_properties(norca_manifest_matches_corpus PROPERTIES LABELS daemon)
 
     if(NOT WIN32)
         # Catch2's TEST_CASE expands __COUNTER__, which Clang flags as a C2y extension under -Werror.
-        target_compile_options(orchestrator_test PRIVATE -Wno-c2y-extensions)
+        target_compile_options(norca_test PRIVATE -Wno-c2y-extensions)
     endif()
 endif()
 
 # The WebAssembly module: the src/norca/guest project, built with the WASI C++ toolchain
 # (cmake/NorcaWasiGuest.cmake) in a sub-build of its own, carrying the manifest the host tool generates as its
 # custom section.
-if(ORCHESTRATOR_GUEST)
+if(NORCA_GUEST)
     include(${CMAKE_CURRENT_LIST_DIR}/cmake/NorcaWasiGuest.cmake)
-    set(_orchestrator_manifest_section "${CMAKE_CURRENT_BINARY_DIR}/guest/ManifestSection.cpp")
+    set(_norca_manifest_section "${CMAKE_CURRENT_BINARY_DIR}/guest/ManifestSection.cpp")
     add_custom_command(
-        OUTPUT "${_orchestrator_manifest_section}"
+        OUTPUT "${_norca_manifest_section}"
         COMMAND ${CMAKE_COMMAND}
-                -DMANIFEST_TOOL=$<TARGET_FILE:orchestrator_manifest>
-                -DOUTPUT=${_orchestrator_manifest_section}
+                -DMANIFEST_TOOL=$<TARGET_FILE:norca_manifest>
+                -DOUTPUT=${_norca_manifest_section}
                 -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/EmbedManifest.cmake
-        DEPENDS orchestrator_manifest ${CMAKE_CURRENT_SOURCE_DIR}/cmake/EmbedManifest.cmake
-        COMMENT "Generating the orchestrator guest's manifest section"
+        DEPENDS norca_manifest ${CMAKE_CURRENT_SOURCE_DIR}/cmake/EmbedManifest.cmake
+        COMMENT "Generating the norca guest's manifest section"
         VERBATIM)
-    add_custom_target(orchestrator_manifest_section DEPENDS "${_orchestrator_manifest_section}")
-    orchestrator_add_wasm_cxx_guest(NAME orchestrator
+    add_custom_target(norca_manifest_section DEPENDS "${_norca_manifest_section}")
+    norca_add_wasm_cxx_guest(NAME norca
                                     SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src/norca/guest
-                                    OUTPUT_VAR ORCHESTRATOR_WASM_MODULE
-                                    CMAKE_ARGS "-DORCHESTRATOR_MANIFEST_SECTION_SOURCE=${_orchestrator_manifest_section}")
-    add_dependencies(orchestrator_wasm_cxx orchestrator_manifest_section)
+                                    OUTPUT_VAR NORCA_WASM_MODULE
+                                    CMAKE_ARGS "-DNORCA_MANIFEST_SECTION_SOURCE=${_norca_manifest_section}")
+    add_dependencies(norca_wasm_cxx norca_manifest_section)
 endif()

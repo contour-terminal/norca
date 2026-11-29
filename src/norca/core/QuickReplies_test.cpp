@@ -7,9 +7,9 @@
 #include <string_view>
 #include <utility>
 
-#include <orchestrator/core/QuickReplies.hpp>
+#include <norca/core/QuickReplies.hpp>
 
-using namespace orchestrator;
+using namespace norca;
 
 TEST_CASE("every pane key has one spelling, which reads back as it", "[quick-replies]")
 {

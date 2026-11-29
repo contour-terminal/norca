@@ -18,20 +18,20 @@
 #include <variant>
 #include <vector>
 
-#include <orchestrator/core/Board.hpp>
-#include <orchestrator/core/Engine.hpp>
-#include <orchestrator/core/Permissions.hpp>
-#include <orchestrator/view/Dashboard.hpp>
-#include <orchestrator/view/Sections.hpp>
-#include <orchestrator/view/StatusBoard.hpp>
-#include <orchestrator/view/Theme.hpp>
-#include <orchestrator/view/ViewFixtures.hpp>
+#include <norca/core/Board.hpp>
+#include <norca/core/Engine.hpp>
+#include <norca/core/Permissions.hpp>
+#include <norca/view/Dashboard.hpp>
+#include <norca/view/Sections.hpp>
+#include <norca/view/StatusBoard.hpp>
+#include <norca/view/Theme.hpp>
+#include <norca/view/ViewFixtures.hpp>
 
 using namespace std::string_literals;
 using namespace std::string_view_literals;
-using namespace orchestrator;
-using namespace orchestrator::view;
-using namespace orchestrator::view::test;
+using namespace norca;
+using namespace norca::view;
+using namespace norca::view::test;
 using core::tui::Size;
 
 namespace
@@ -273,7 +273,7 @@ constexpr auto RightToLeftOverride =
 
 // {{{ the pure parts
 
-TEST_CASE("a board's age is said in the largest unit that fits", "[orchestrator][view][board]")
+TEST_CASE("a board's age is said in the largest unit that fits", "[norca][view][board]")
 {
     struct Case
     {
@@ -300,7 +300,7 @@ TEST_CASE("a board's age is said in the largest unit that fits", "[orchestrator]
     }
 }
 
-TEST_CASE("a 60 KiB line is cut, not wrapped past MaxBoardLines", "[orchestrator][view][board]")
+TEST_CASE("a 60 KiB line is cut, not wrapped past MaxBoardLines", "[norca][view][board]")
 {
     SECTION("one long line is cut to MaxBoardLineChars first: a handful of lines, the last saying so")
     {
@@ -334,7 +334,7 @@ TEST_CASE("a 60 KiB line is cut, not wrapped past MaxBoardLines", "[orchestrator
     }
 }
 
-TEST_CASE("a board's wrapped lines keep their indentation", "[orchestrator][view][board]")
+TEST_CASE("a board's wrapped lines keep their indentation", "[norca][view][board]")
 {
     // Tabs 16 and 24 cells wide leave the board 12 and 20 cells inside its frame.
     auto const twelve = drawnBoard("  - one two three four", Size { .width = 16, .height = 10 });
@@ -350,7 +350,7 @@ TEST_CASE("a board's wrapped lines keep their indentation", "[orchestrator][view
 // }}}
 // {{{ golden screens
 
-TEST_CASE("board golden screens", "[orchestrator][view][board]")
+TEST_CASE("board golden screens", "[norca][view][board]")
 {
     struct Scene
     {
@@ -386,7 +386,7 @@ TEST_CASE("board golden screens", "[orchestrator][view][board]")
         }
 }
 
-TEST_CASE("b is offered on a finished run only while its worktree is there", "[orchestrator][view][board]")
+TEST_CASE("b is offered on a finished run only while its worktree is there", "[norca][view][board]")
 {
     auto fixture = DashboardFixture { keptBoardWorld(), Medium };
     static_cast<void>(fixture.dashboard.frame());
@@ -408,7 +408,7 @@ TEST_CASE("b is offered on a finished run only while its worktree is there", "[o
 }
 
 TEST_CASE("a kept run's board is read once and says plainly when there is none",
-          "[orchestrator][view][board]")
+          "[norca][view][board]")
 {
     auto fixture = DashboardFixture { keptBoardWorld(), Medium };
     openBoard(fixture, KeptId, std::unexpected { FileReadError::NotRegular });
@@ -422,7 +422,7 @@ TEST_CASE("a kept run's board is read once and says plainly when there is none",
         effects, [](Effect const& effect) { return std::holds_alternative<ReadFile>(effect); }));
 }
 
-TEST_CASE("a board shown for a run whose worktree was removed says so", "[orchestrator][view][board]")
+TEST_CASE("a board shown for a run whose worktree was removed says so", "[norca][view][board]")
 {
     auto fixture = DashboardFixture { keptBoardWorld(), Medium };
     openBoard(fixture, KeptId, "# kept"s);
@@ -434,7 +434,7 @@ TEST_CASE("a board shown for a run whose worktree was removed says so", "[orches
     CHECK_FALSE(fixture.screen().contains("STATUS.md yet"));
 }
 
-TEST_CASE("a board under a refused configuration says so", "[orchestrator][view][board]")
+TEST_CASE("a board under a refused configuration says so", "[norca][view][board]")
 {
     auto world = boardWorld();
     world.configJson = "{}";
@@ -445,7 +445,7 @@ TEST_CASE("a board under a refused configuration says so", "[orchestrator][view]
     checkGolden("board-unconfigured-80x24", fixture.screen());
 }
 
-TEST_CASE("the Focus reads the board of the run it shows, once", "[orchestrator][view][board]")
+TEST_CASE("the Focus reads the board of the run it shows, once", "[norca][view][board]")
 {
     // Started with the default profile, which its details name on a line of their own.
     auto world = boardWorld();
@@ -479,7 +479,7 @@ TEST_CASE("the Focus reads the board of the run it shows, once", "[orchestrator]
     CHECK(std::ranges::contains(after, UiAction { HideBoardAction {} }));
 }
 
-TEST_CASE("b is inert on an orphan row", "[orchestrator][view][board]")
+TEST_CASE("b is inert on an orphan row", "[norca][view][board]")
 {
     auto fixture = DashboardFixture { World {
         .prs = { "github/prs-empty.json" },
@@ -492,7 +492,7 @@ TEST_CASE("b is inert on an orphan row", "[orchestrator][view][board]")
 }
 
 TEST_CASE("the board scrolls by screen, and by line where no message box has the keys",
-          "[orchestrator][view][board]")
+          "[norca][view][board]")
 {
     auto board = std::string {};
     for (auto const index: std::views::iota(1, 101))
@@ -531,7 +531,7 @@ TEST_CASE("the board scrolls by screen, and by line where no message box has the
 // }}}
 // {{{ what is drawn
 
-TEST_CASE("a board's escapes are drawn inert", "[orchestrator][view][board]")
+TEST_CASE("a board's escapes are drawn inert", "[norca][view][board]")
 {
     auto const hostile = std::format("# ok\n\x1b]52;c;aGk=\x07"
                                      "copied\n\x1b[2Jcleared\nabc{}def\n\x9b"
@@ -550,7 +550,7 @@ TEST_CASE("a board's escapes are drawn inert", "[orchestrator][view][board]")
     CHECK(fixture.engine.board(RunningId)->bytes == hostile);
 }
 
-TEST_CASE("a board's URL is a hyperlink", "[orchestrator][view][board]")
+TEST_CASE("a board's URL is a hyperlink", "[norca][view][board]")
 {
     auto fixture = DashboardFixture { boardWorld(), Wide };
     openBoard(fixture, RunningId, "see https://example.com/ci/42 for the log"s);
@@ -561,7 +561,7 @@ TEST_CASE("a board's URL is a hyperlink", "[orchestrator][view][board]")
                               }));
 }
 
-TEST_CASE("a board that names its page links it from its age line", "[orchestrator][view][board]")
+TEST_CASE("a board that names its page links it from its age line", "[norca][view][board]")
 {
     constexpr auto Page = "https://claude.ai/code/artifact/0b3c5d8e-2f41-4a6b-9c7d-1e2f3a4b5c6d"sv;
     auto fixture = DashboardFixture { boardWorld(), Wide };
@@ -576,7 +576,7 @@ TEST_CASE("a board that names its page links it from its age line", "[orchestrat
         }));
 }
 
-TEST_CASE("the board's age follows the clock", "[orchestrator][view][board]")
+TEST_CASE("the board's age follows the clock", "[norca][view][board]")
 {
     auto fixture = DashboardFixture { boardWorld(), Wide };
     auto const readAt = monoOf(fixture);
@@ -598,7 +598,7 @@ TEST_CASE("the board's age follows the clock", "[orchestrator][view][board]")
 
 // }}}
 
-TEST_CASE("a paste into the message box keeps its line feeds", "[orchestrator][view][message]")
+TEST_CASE("a paste into the message box keeps its line feeds", "[norca][view][message]")
 {
     auto fixture = DashboardFixture { boardWorld(), Wide };
     static_cast<void>(fixture.dashboard.frame());
@@ -613,7 +613,7 @@ TEST_CASE("a paste into the message box keeps its line feeds", "[orchestrator][v
     CHECK(fixture.screen().contains("#2366 is not listed any more"));
 }
 
-TEST_CASE("a board names its page on a Page: line, and only a claude.ai one", "[orchestrator][view][board]")
+TEST_CASE("a board names its page on a Page: line, and only a claude.ai one", "[norca][view][board]")
 {
     struct Row
     {

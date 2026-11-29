@@ -9,12 +9,12 @@
 #include <string_view>
 #include <vector>
 
-#include <orchestrator/core/Automation.hpp>
-#include <orchestrator/core/Config.hpp>
-#include <orchestrator/core/WorkItems.hpp>
+#include <norca/core/Automation.hpp>
+#include <norca/core/Config.hpp>
+#include <norca/core/WorkItems.hpp>
 
 using namespace std::string_view_literals;
-using namespace orchestrator;
+using namespace norca;
 
 namespace
 {

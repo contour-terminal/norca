@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/core/Hooks.hpp>
+#include <norca/core/Hooks.hpp>
 
 #include <algorithm>
 #include <format>
@@ -10,12 +10,12 @@
 #include <vector>
 
 #include <glaze/glaze.hpp>
-#include <orchestrator/core/HooksJson.hpp>
-#include <orchestrator/core/Json.hpp>
+#include <norca/core/HooksJson.hpp>
+#include <norca/core/Json.hpp>
 
 using namespace std::string_view_literals;
 
-namespace orchestrator
+namespace norca
 {
 
 namespace
@@ -65,4 +65,4 @@ std::string workersNamed(std::span<std::string const> workers)
     return named;
 }
 
-} // namespace orchestrator
+} // namespace norca

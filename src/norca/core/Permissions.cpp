@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/core/Permissions.hpp>
+#include <norca/core/Permissions.hpp>
 
 #include <algorithm>
 #include <array>
@@ -14,11 +14,11 @@
 #include <vector>
 
 #include <glaze/glaze.hpp>
-#include <orchestrator/core/ArgumentKinds.hpp>
-#include <orchestrator/core/Json.hpp>
-#include <orchestrator/core/PermissionsJson.hpp>
+#include <norca/core/ArgumentKinds.hpp>
+#include <norca/core/Json.hpp>
+#include <norca/core/PermissionsJson.hpp>
 
-namespace orchestrator
+namespace norca
 {
 
 namespace
@@ -257,4 +257,4 @@ std::string permissionsText(std::string_view profile, std::string_view settingsJ
         "{} · {} allowed · {} denied · {}", profile, summary->allowed, summary->denied, summary->mode.effect);
 }
 
-} // namespace orchestrator
+} // namespace norca

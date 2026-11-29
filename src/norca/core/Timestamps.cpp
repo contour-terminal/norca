@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/core/Timestamps.hpp>
+#include <norca/core/Timestamps.hpp>
 
 #include <algorithm>
 #include <chrono>
@@ -11,7 +11,7 @@
 
 using namespace std::string_view_literals;
 
-namespace orchestrator
+namespace norca
 {
 
 namespace
@@ -124,4 +124,4 @@ std::optional<uint64_t> unixMsOf(std::string_view text) noexcept
     return static_cast<uint64_t>(unixSeconds) * 1000 + milliseconds;
 }
 
-} // namespace orchestrator
+} // namespace norca

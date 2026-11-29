@@ -6,13 +6,13 @@
 #include <string>
 #include <vector>
 
-#include <orchestrator/core/Stats.hpp>
+#include <norca/core/Stats.hpp>
 
 /// A run as Run.cpp stores it; nothing else includes this header. Glaze reflects only types with linkage,
 /// so these cannot sit in Run.cpp's anonymous namespace. The keys are the members' names (but for nearTab,
 /// see Run.cpp's glz::meta); a member that only some states have is optional, every other one must be
 /// present.
-namespace orchestrator::run::detail
+namespace norca::run::detail
 {
 
 /// A preparation failure.
@@ -85,4 +85,4 @@ struct JsonRun
     std::optional<std::string> originRule; ///< The rule's key, written for a rule's run only.
 };
 
-} // namespace orchestrator::run::detail
+} // namespace norca::run::detail

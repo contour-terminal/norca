@@ -8,7 +8,7 @@
 
 /// What `contour agent setup --dry-run --json` says about Claude Code's status hooks. The JSON reader stays
 /// in Hooks.cpp: this header must not pull it in (scripts/include-budget.txt).
-namespace orchestrator
+namespace norca
 {
 
 /// Whether Claude Code's status hooks are installed, which every run needs to report its agent's status.
@@ -44,4 +44,4 @@ inline constexpr std::string_view HooksMissingProblem =
 ///         skipped, or its hooks would change or cannot be edited; Unknown when the output is not that JSON.
 [[nodiscard]] HooksState hooksStateOf(std::string_view setupDryRunJson);
 
-} // namespace orchestrator
+} // namespace norca

@@ -20,28 +20,28 @@
 #include <variant>
 #include <vector>
 
-#include <orchestrator/core/Fixtures.hpp>
-#include <orchestrator/core/Reconcile.hpp>
-#include <orchestrator/core/Stats.hpp>
-#include <orchestrator/core/WorkItems.hpp>
-#include <orchestrator/view/Band.hpp>
-#include <orchestrator/view/BoardMarkdown.hpp>
-#include <orchestrator/view/Dashboard.hpp>
-#include <orchestrator/view/Fleet.hpp>
-#include <orchestrator/view/Focus.hpp>
-#include <orchestrator/view/HitMap.hpp>
-#include <orchestrator/view/Keys.hpp>
-#include <orchestrator/view/RowMenu.hpp>
-#include <orchestrator/view/Sections.hpp>
-#include <orchestrator/view/Theme.hpp>
-#include <orchestrator/view/ViewFixtures.hpp>
-#include <orchestrator/view/WorkBoard.hpp>
+#include <norca/core/Fixtures.hpp>
+#include <norca/core/Reconcile.hpp>
+#include <norca/core/Stats.hpp>
+#include <norca/core/WorkItems.hpp>
+#include <norca/view/Band.hpp>
+#include <norca/view/BoardMarkdown.hpp>
+#include <norca/view/Dashboard.hpp>
+#include <norca/view/Fleet.hpp>
+#include <norca/view/Focus.hpp>
+#include <norca/view/HitMap.hpp>
+#include <norca/view/Keys.hpp>
+#include <norca/view/RowMenu.hpp>
+#include <norca/view/Sections.hpp>
+#include <norca/view/Theme.hpp>
+#include <norca/view/ViewFixtures.hpp>
+#include <norca/view/WorkBoard.hpp>
 
 using namespace std::string_literals;
 using namespace std::string_view_literals;
-using namespace orchestrator;
-using namespace orchestrator::view;
-using namespace orchestrator::view::test;
+using namespace norca;
+using namespace norca::view;
+using namespace norca::view::test;
 using core::tui::Size;
 
 // {{{ helpers
@@ -328,7 +328,7 @@ static_assert(bandOf(60) == Band::Medium);
 static_assert(bandOf(99) == Band::Medium);
 static_assert(bandOf(100) == Band::Wide);
 
-TEST_CASE("the breakpoints are ordered as choose() requires", "[orchestrator][view]")
+TEST_CASE("the breakpoints are ordered as choose() requires", "[norca][view]")
 {
     auto breakpoints = std::vector<core::tui::Breakpoint> {};
     for (auto const& row: BandBreakpoints)
@@ -356,7 +356,7 @@ TEST_CASE("the breakpoints are ordered as choose() requires", "[orchestrator][vi
 // }}}
 // {{{ golden screens
 
-TEST_CASE("golden screens", "[orchestrator][view]")
+TEST_CASE("golden screens", "[norca][view]")
 {
     for (auto const& scene: scenes())
         for (auto const size: scene.sizes)
@@ -389,7 +389,7 @@ TEST_CASE("golden screens", "[orchestrator][view]")
         }
 }
 
-TEST_CASE("a resize repaints at the new band", "[orchestrator][view]")
+TEST_CASE("a resize repaints at the new band", "[norca][view]")
 {
     auto fixture = Fixture { fleetWorld(), Wide };
     CHECK(fixture.screen().contains("Board"));
@@ -404,7 +404,7 @@ TEST_CASE("a resize repaints at the new band", "[orchestrator][view]")
     CHECK(fixture.dashboard.rendered().cols() == Narrow.width);
 }
 
-TEST_CASE("the dashboard shows no cursor, and rests it at the top-left", "[orchestrator][view]")
+TEST_CASE("the dashboard shows no cursor, and rests it at the top-left", "[norca][view]")
 {
     constexpr auto ShowCursor = "\033[?25h"sv;
     for (auto const size: { Wide, Medium, Narrow })
@@ -430,7 +430,7 @@ TEST_CASE("the dashboard shows no cursor, and rests it at the top-left", "[orche
 // {{{ the Fleet
 
 TEST_CASE("the Fleet lists the runs by what they need, the longest waiting first",
-          "[orchestrator][view][fleet]")
+          "[norca][view][fleet]")
 {
     auto const engine = bootEngine(fleetWorld());
     auto const rows = buildRows(engine, StartMonoMs);
@@ -460,7 +460,7 @@ TEST_CASE("the Fleet lists the runs by what they need, the longest waiting first
     CHECK(asking->status.starts_with("asking"));
 }
 
-TEST_CASE("a run that never reported is starting, in Working", "[orchestrator][view][fleet]")
+TEST_CASE("a run that never reported is starting, in Working", "[norca][view][fleet]")
 {
     auto const engine =
         bootEngine(World { .prs = { "github/prs-empty.json" }, .stored = { unreportedRun() } });
@@ -473,7 +473,7 @@ TEST_CASE("a run that never reported is starting, in Working", "[orchestrator][v
 }
 
 TEST_CASE("Finished is folded to its newest five; enter on its heading shows all",
-          "[orchestrator][view][fleet]")
+          "[norca][view][fleet]")
 {
     auto world = World { .prs = { "github/prs-empty.json" } };
     for (auto const index: std::views::iota(0, 7))
@@ -506,7 +506,7 @@ TEST_CASE("Finished is folded to its newest five; enter on its heading shows all
     CHECK(fixture.screen().contains("pr-3000 "));
 }
 
-TEST_CASE("the selection stays on its run when the run changes groups", "[orchestrator][view][fleet]")
+TEST_CASE("the selection stays on its run when the run changes groups", "[norca][view][fleet]")
 {
     auto fixture = Fixture { fleetWorld() };
     static_cast<void>(fixture.screen());
@@ -541,7 +541,7 @@ TEST_CASE("the selection stays on its run when the run changes groups", "[orches
 }
 
 TEST_CASE("a board's task boxes are its meter and its first open box its row's second line",
-          "[orchestrator][view][fleet]")
+          "[norca][view][fleet]")
 {
     auto const lines =
         renderBoardMarkdown(std::vector<std::string> { "- [x] a", "  - [ ] b", "- [ ] c", "- [X] d" });
@@ -554,7 +554,7 @@ TEST_CASE("a board's task boxes are its meter and its first open box its row's s
     CHECK(boardProgressOf(renderBoardMarkdown(std::vector<std::string> { "# no boxes" })) == std::nullopt);
 }
 
-TEST_CASE("the furniture gives way in its order", "[orchestrator][view][fleet]")
+TEST_CASE("the furniture gives way in its order", "[norca][view][fleet]")
 {
     // Plenty of rows: nothing gives way.
     CHECK(furnitureGivingWay(
@@ -584,7 +584,7 @@ TEST_CASE("the furniture gives way in its order", "[orchestrator][view][fleet]")
 // {{{ the Focus
 
 TEST_CASE("the transcript of a live run is read on selection and again every five seconds",
-          "[orchestrator][view][transcript]")
+          "[norca][view][transcript]")
 {
     auto fixture = Fixture { fleetWorld() };
     static_cast<void>(fixture.dashboard.frame());
@@ -628,7 +628,7 @@ TEST_CASE("the transcript of a live run is read on selection and again every fiv
     CHECK_FALSE(fixture.screen().contains("↓ live"));
 }
 
-TEST_CASE("a finished run's transcript is read once", "[orchestrator][view][transcript]")
+TEST_CASE("a finished run's transcript is read once", "[norca][view][transcript]")
 {
     auto fixture = Fixture { fleetWorld() };
     static_cast<void>(fixture.dashboard.frame());
@@ -638,7 +638,7 @@ TEST_CASE("a finished run's transcript is read once", "[orchestrator][view][tran
     CHECK(fixture.settle(sceneAnswers()).empty());
 }
 
-TEST_CASE("a transcript that grew a page is read at its last page", "[orchestrator][view][transcript]")
+TEST_CASE("a transcript that grew a page is read at its last page", "[norca][view][transcript]")
 {
     auto fixture = Fixture { fleetWorld() };
     static_cast<void>(fixture.dashboard.frame());
@@ -656,7 +656,7 @@ TEST_CASE("a transcript that grew a page is read at its last page", "[orchestrat
     CHECK(pageOf(last.front()) == "3");
 }
 
-TEST_CASE("latest shows a message sent until the transcript does", "[orchestrator][view][message]")
+TEST_CASE("latest shows a message sent until the transcript does", "[norca][view][message]")
 {
     auto fixture = Fixture { fleetWorld() };
     static_cast<void>(fixture.dashboard.frame());
@@ -673,7 +673,7 @@ TEST_CASE("latest shows a message sent until the transcript does", "[orchestrato
     CHECK(screen.contains("sent to pr-2375"));
 }
 
-TEST_CASE("a refused message comes back to the box, with the keys", "[orchestrator][view][message]")
+TEST_CASE("a refused message comes back to the box, with the keys", "[norca][view][message]")
 {
     auto fixture = Fixture { fleetWorld() };
     static_cast<void>(fixture.dashboard.frame());
@@ -685,7 +685,7 @@ TEST_CASE("a refused message comes back to the box, with the keys", "[orchestrat
     CHECK(fixture.screen().contains("message not sent: the host will not type this text"));
 }
 
-TEST_CASE("drafts are kept per run", "[orchestrator][view][message]")
+TEST_CASE("drafts are kept per run", "[norca][view][message]")
 {
     auto fixture = Fixture { fleetWorld() };
     static_cast<void>(fixture.dashboard.frame());
@@ -701,7 +701,7 @@ TEST_CASE("drafts are kept per run", "[orchestrator][view][message]")
 }
 
 TEST_CASE("the message box passes the page keys on: right turns the transcript's page, End follows it",
-          "[orchestrator][view][message]")
+          "[norca][view][message]")
 {
     auto fixture = Fixture { fleetWorld() };
     static_cast<void>(fixture.dashboard.frame());
@@ -735,7 +735,7 @@ TEST_CASE("the message box passes the page keys on: right turns the transcript's
     CHECK_FALSE(interaction.drafts.contains(std::string { RunningId }));
 }
 
-TEST_CASE("a paste drops a pending g: a g after it does not jump", "[orchestrator][view][keys]")
+TEST_CASE("a paste drops a pending g: a g after it does not jump", "[norca][view][keys]")
 {
     auto fixture = Fixture { fleetWorld() };
     static_cast<void>(fixture.dashboard.frame());
@@ -768,7 +768,7 @@ constexpr auto AskingRun = "pr-2346-20261113-150500"sv;
 }
 } // namespace
 
-TEST_CASE("a digit answers the run that asks: its chip fills and the box dims", "[orchestrator][view][reply]")
+TEST_CASE("a digit answers the run that asks: its chip fills and the box dims", "[norca][view][reply]")
 {
     auto fixture = askingFixture();
     CHECK(fixture->dashboard.input("1")
@@ -787,7 +787,7 @@ TEST_CASE("a digit answers the run that asks: its chip fills and the box dims", 
     CHECK(fixture->screen().contains("pr-2346 is answered · r opens its tab"));
 }
 
-TEST_CASE("3 rejects with Escape and opens the message box for the reason", "[orchestrator][view][reply]")
+TEST_CASE("3 rejects with Escape and opens the message box for the reason", "[norca][view][reply]")
 {
     auto fixture = askingFixture();
     CHECK(fixture->dashboard.input("3")
@@ -800,7 +800,7 @@ TEST_CASE("3 rejects with Escape and opens the message box for the reason", "[or
     CHECK(fixture->screen().contains("answered no, and say why"));
 }
 
-TEST_CASE("a digit answers only while the selected run asks", "[orchestrator][view][reply]")
+TEST_CASE("a digit answers only while the selected run asks", "[norca][view][reply]")
 {
     auto fixture = Fixture { fleetWorld() };
     static_cast<void>(fixture.dashboard.frame());
@@ -818,7 +818,7 @@ TEST_CASE("a digit answers only while the selected run asks", "[orchestrator][vi
     CHECK(asking->screen().contains("no quick reply on 7"));
 }
 
-TEST_CASE("an agent still asking 10 s after its reply is pointed at its tab", "[orchestrator][view][reply]")
+TEST_CASE("an agent still asking 10 s after its reply is pointed at its tab", "[norca][view][reply]")
 {
     auto fixture = askingFixture();
     CHECK_FALSE(fixture->dashboard.input("1").empty());
@@ -832,7 +832,7 @@ TEST_CASE("an agent still asking 10 s after its reply is pointed at its tab", "[
     CHECK_FALSE(fixture->dashboard.interaction().answered.has_value());
 }
 
-TEST_CASE("a reply the guest could not press empties its chip and says why", "[orchestrator][view][reply]")
+TEST_CASE("a reply the guest could not press empties its chip and says why", "[norca][view][reply]")
 {
     auto fixture = askingFixture();
     CHECK_FALSE(fixture->dashboard.input("3").empty());
@@ -846,7 +846,7 @@ TEST_CASE("a reply the guest could not press empties its chip and says why", "[o
     CHECK(fixture->screen().contains("reply not sent: the extension may not press keys in its tabs"));
 }
 
-TEST_CASE("the palette lists an asking run's replies by their labels", "[orchestrator][view][reply]")
+TEST_CASE("the palette lists an asking run's replies by their labels", "[norca][view][reply]")
 {
     auto fixture = askingFixture();
     CHECK(fixture->dashboard.input("\x0b").empty());
@@ -857,7 +857,7 @@ TEST_CASE("the palette lists an asking run's replies by their labels", "[orchest
 
 // }}}
 
-TEST_CASE("o asks to open the link, and the bar says how it went", "[orchestrator][view]")
+TEST_CASE("o asks to open the link, and the bar says how it went", "[norca][view]")
 {
     auto fixture = Fixture { fleetWorld() };
     static_cast<void>(fixture.dashboard.frame());
@@ -904,13 +904,13 @@ namespace
 }
 } // namespace
 
-TEST_CASE("every frame asks for the mouse in SGR encoding", "[orchestrator][view][mouse]")
+TEST_CASE("every frame asks for the mouse in SGR encoding", "[norca][view][mouse]")
 {
     auto fixture = Fixture { fleetWorld() };
     CHECK(fixture.dashboard.frame().contains(MouseReportingOn));
 }
 
-TEST_CASE("the hit map covers the rows, the panes and the Focus's tabs", "[orchestrator][view][mouse]")
+TEST_CASE("the hit map covers the rows, the panes and the Focus's tabs", "[norca][view][mouse]")
 {
     auto fixture = Fixture { fleetWorld() };
     CHECK(fixture.dashboard.select(RunningId).empty());
@@ -929,7 +929,7 @@ TEST_CASE("the hit map covers the rows, the panes and the Focus's tabs", "[orche
         CHECK(row.hit.value == static_cast<std::size_t>(index));
 }
 
-TEST_CASE("a click selects a row and gives the Fleet the keys", "[orchestrator][view][mouse]")
+TEST_CASE("a click selects a row and gives the Fleet the keys", "[norca][view][mouse]")
 {
     auto fixture = Fixture { fleetWorld() };
     static_cast<void>(fixture.dashboard.frame());
@@ -939,7 +939,7 @@ TEST_CASE("a click selects a row and gives the Fleet the keys", "[orchestrator][
     CHECK(fixture.dashboard.interaction().place == Place::Fleet);
 }
 
-TEST_CASE("a double click runs the row's primary action", "[orchestrator][view][mouse]")
+TEST_CASE("a double click runs the row's primary action", "[norca][view][mouse]")
 {
     auto fixture = Fixture { fleetWorld() };
     CHECK(fixture.dashboard.select(RunningId).empty());
@@ -952,7 +952,7 @@ TEST_CASE("a double click runs the row's primary action", "[orchestrator][view][
     CHECK(fixture.dashboard.interaction().place == Place::Focus);
 }
 
-TEST_CASE("a click on a tab shows it", "[orchestrator][view][mouse]")
+TEST_CASE("a click on a tab shows it", "[norca][view][mouse]")
 {
     auto fixture = Fixture { fleetWorld() };
     CHECK(fixture.dashboard.select(RunningId).empty());
@@ -966,7 +966,7 @@ TEST_CASE("a click on a tab shows it", "[orchestrator][view][mouse]")
     CHECK(fixture.dashboard.interaction().chosenTab->tab == FocusTab::Details);
 }
 
-TEST_CASE("the wheel moves the Fleet's selection and scrolls the Focus", "[orchestrator][view][mouse]")
+TEST_CASE("the wheel moves the Fleet's selection and scrolls the Focus", "[norca][view][mouse]")
 {
     auto fixture = Fixture { fleetWorld() };
     static_cast<void>(fixture.dashboard.frame());
@@ -978,7 +978,7 @@ TEST_CASE("the wheel moves the Fleet's selection and scrolls the Focus", "[orche
     CHECK(fixture.dashboard.interaction().selected == before);
 }
 
-TEST_CASE("a click on a link asks to open it", "[orchestrator][view][mouse]")
+TEST_CASE("a click on a link asks to open it", "[norca][view][mouse]")
 {
     auto fixture = Fixture { fleetWorld() };
     CHECK(fixture.dashboard.select(RunningId).empty());
@@ -996,7 +996,7 @@ TEST_CASE("a click on a link asks to open it", "[orchestrator][view][mouse]")
 }
 
 TEST_CASE("a click on a palette entry runs it; one beside the palette closes it",
-          "[orchestrator][view][mouse]")
+          "[norca][view][mouse]")
 {
     auto fixture = Fixture { fleetWorld() };
     CHECK(fixture.dashboard.select(RunningId).empty());
@@ -1018,7 +1018,7 @@ TEST_CASE("a click on a palette entry runs it; one beside the palette closes it"
 }
 
 TEST_CASE("the wheel over the palette moves its highlight; a click beside it closes it, query kept",
-          "[orchestrator][view][mouse][palette]")
+          "[norca][view][mouse][palette]")
 {
     auto fixture = Fixture { fleetWorld() };
     CHECK(fixture.dashboard.input("\x0b").empty());
@@ -1038,7 +1038,7 @@ TEST_CASE("the wheel over the palette moves its highlight; a click beside it clo
     CHECK(fixture.dashboard.interaction().paletteQuery == "re");
 }
 
-TEST_CASE("a double click on a palette entry runs it once", "[orchestrator][view][mouse]")
+TEST_CASE("a double click on a palette entry runs it once", "[norca][view][mouse]")
 {
     auto fixture = Fixture { fleetWorld() };
     CHECK(fixture.dashboard.select(RunningId).empty());
@@ -1149,7 +1149,7 @@ constexpr auto FirstMr = "contour/!2375"sv;
 } // namespace
 
 TEST_CASE("Work mouse: a right-click on a row opens its menu; Open MR opens it",
-          "[orchestrator][view][mouse][work]")
+          "[norca][view][mouse][work]")
 {
     auto const fixture = workFixture();
     auto& dashboard = fixture->dashboard;
@@ -1187,7 +1187,7 @@ TEST_CASE("Work mouse: a right-click on a row opens its menu; Open MR opens it",
 }
 
 TEST_CASE("Work mouse: m opens the menu under the selected row; the keys run it",
-          "[orchestrator][view][mouse][work]")
+          "[norca][view][mouse][work]")
 {
     auto const fixture = workFixture();
     auto& dashboard = fixture->dashboard;
@@ -1208,7 +1208,7 @@ TEST_CASE("Work mouse: m opens the menu under the selected row; the keys run it"
     CHECK_FALSE(dashboard.interaction().startDialog->form.session.empty());
 }
 
-TEST_CASE("Row menu: j, G, gg and q through the dashboard's input", "[orchestrator][view][work][rowmenu]")
+TEST_CASE("Row menu: j, G, gg and q through the dashboard's input", "[norca][view][work][rowmenu]")
 {
     auto const fixture = workFixture();
     auto& dashboard = fixture->dashboard;
@@ -1231,7 +1231,7 @@ TEST_CASE("Row menu: j, G, gg and q through the dashboard's input", "[orchestrat
 }
 
 TEST_CASE("Work mouse: a press on a menu entry the menu closed before does nothing",
-          "[orchestrator][view][mouse][work]")
+          "[norca][view][mouse][work]")
 {
     auto const fixture = workFixture();
     auto& dashboard = fixture->dashboard;
@@ -1250,7 +1250,7 @@ TEST_CASE("Work mouse: a press on a menu entry the menu closed before does nothi
     CHECK_FALSE(dashboard.interaction().startDialog.has_value());
 }
 
-TEST_CASE("Work palette: fold the other groups", "[orchestrator][view][work]")
+TEST_CASE("Work palette: fold the other groups", "[norca][view][work]")
 {
     auto const fixture = workFixture();
     auto& dashboard = fixture->dashboard;
@@ -1273,7 +1273,7 @@ TEST_CASE("Work palette: fold the other groups", "[orchestrator][view][work]")
 }
 
 TEST_CASE("Work mouse: a click on a heading folds; a right-click folds the others",
-          "[orchestrator][view][mouse][work]")
+          "[norca][view][mouse][work]")
 {
     auto const fixture = workFixture();
     auto& dashboard = fixture->dashboard;
@@ -1290,7 +1290,7 @@ TEST_CASE("Work mouse: a click on a heading folds; a right-click folds the other
 }
 
 TEST_CASE("Work mouse: the wheel scrolls the list and keeps the selection until it leaves view",
-          "[orchestrator][view][mouse][work]")
+          "[norca][view][mouse][work]")
 {
     auto world = workWorld();
     world.prs = { .text = manyPrs(60) };
@@ -1316,7 +1316,7 @@ TEST_CASE("Work mouse: the wheel scrolls the list and keeps the selection until 
 }
 
 TEST_CASE("Work mouse: the scrollbar jumps on a click and follows a drag",
-          "[orchestrator][view][mouse][work]")
+          "[norca][view][mouse][work]")
 {
     auto world = workWorld();
     world.prs = { .text = manyPrs(60) };
@@ -1350,7 +1350,7 @@ TEST_CASE("Work mouse: the scrollbar jumps on a click and follows a drag",
 }
 
 TEST_CASE("Work mouse: hover repaints only when the row under the pointer changes",
-          "[orchestrator][view][mouse][work]")
+          "[norca][view][mouse][work]")
 {
     auto const fixture = workFixture();
     auto& dashboard = fixture->dashboard;
@@ -1369,7 +1369,7 @@ TEST_CASE("Work mouse: hover repaints only when the row under the pointer change
     CHECK_FALSE(dashboard.interaction().work.hovered.has_value());
 }
 
-TEST_CASE("Work mouse: double-click on the ticket key opens the ticket", "[orchestrator][view][mouse][work]")
+TEST_CASE("Work mouse: double-click on the ticket key opens the ticket", "[norca][view][mouse][work]")
 {
     auto const fixture = workFixture();
     auto& dashboard = fixture->dashboard;
@@ -1382,7 +1382,7 @@ TEST_CASE("Work mouse: double-click on the ticket key opens the ticket", "[orche
 }
 
 TEST_CASE("Work mouse: a single click on an MR or ticket cell only selects",
-          "[orchestrator][view][mouse][work]")
+          "[norca][view][mouse][work]")
 {
     auto const fixture = workFixture();
     auto& dashboard = fixture->dashboard;
@@ -1404,7 +1404,7 @@ TEST_CASE("Work mouse: a single click on an MR or ticket cell only selects",
     }
 }
 
-TEST_CASE("Work mouse: double-click on a row opens the start dialog", "[orchestrator][view][mouse][start]")
+TEST_CASE("Work mouse: double-click on a row opens the start dialog", "[norca][view][mouse][start]")
 {
     auto const fixture = workFixture();
     auto& dashboard = fixture->dashboard;
@@ -1419,7 +1419,7 @@ TEST_CASE("Work mouse: double-click on a row opens the start dialog", "[orchestr
     CHECK_FALSE(dashboard.interaction().startDialog->form.session.empty());
 }
 
-TEST_CASE("Work mouse: the dialog's settings step under the pointer", "[orchestrator][view][mouse][start]")
+TEST_CASE("Work mouse: the dialog's settings step under the pointer", "[norca][view][mouse][start]")
 {
     auto const fixture = workFixture(twoWorkersWorld());
     auto& dashboard = fixture->dashboard;
@@ -1482,7 +1482,7 @@ TEST_CASE("Work mouse: the dialog's settings step under the pointer", "[orchestr
     CHECK_FALSE(dialog.has_value());
 }
 
-TEST_CASE("Work mouse: the n box's settings step under the pointer", "[orchestrator][view][mouse][start]")
+TEST_CASE("Work mouse: the n box's settings step under the pointer", "[norca][view][mouse][start]")
 {
     auto const fixture = workFixture(twoWorkersWorld());
     auto& dashboard = fixture->dashboard;
@@ -1542,7 +1542,7 @@ void wheelOver(Dashboard& dashboard, std::span<core::tui::Point const> places)
 } // namespace
 
 TEST_CASE("Work mouse: the wheel over the n box being typed in does nothing",
-          "[orchestrator][view][mouse][start]")
+          "[norca][view][mouse][start]")
 {
     auto const fixture = workFixture(twoWorkersWorld());
     auto& dashboard = fixture->dashboard;
@@ -1579,7 +1579,7 @@ TEST_CASE("Work mouse: the wheel over the n box being typed in does nothing",
 }
 
 TEST_CASE("Work mouse: the wheel over the start dialog's note being typed does nothing",
-          "[orchestrator][view][mouse][start]")
+          "[norca][view][mouse][start]")
 {
     auto const fixture = workFixture(twoWorkersWorld());
     auto& dashboard = fixture->dashboard;
@@ -1613,7 +1613,7 @@ TEST_CASE("Work mouse: the wheel over the start dialog's note being typed does n
     CHECK(dialog->form.model != modelBefore);
 }
 
-TEST_CASE("Row menu: a key with Alt closes it, as esc does", "[orchestrator][view][work][rowmenu]")
+TEST_CASE("Row menu: a key with Alt closes it, as esc does", "[norca][view][work][rowmenu]")
 {
     auto const fixture = workFixture();
     auto& dashboard = fixture->dashboard;
@@ -1626,7 +1626,7 @@ TEST_CASE("Row menu: a key with Alt closes it, as esc does", "[orchestrator][vie
 }
 
 TEST_CASE("Work mouse: a click on Agents/Work in the top bar switches views",
-          "[orchestrator][view][mouse][work]")
+          "[norca][view][mouse][work]")
 {
     auto fixture = Fixture { workWorld() };
     auto& dashboard = fixture.dashboard;
@@ -1645,7 +1645,7 @@ TEST_CASE("Work mouse: a click on Agents/Work in the top bar switches views",
     CHECK(dashboard.interaction().view == View::Agents);
 }
 
-TEST_CASE("Work mouse: every hint in the bar runs its action", "[orchestrator][view][mouse][work]")
+TEST_CASE("Work mouse: every hint in the bar runs its action", "[norca][view][mouse][work]")
 {
     auto const fixture = workFixture();
     auto& dashboard = fixture->dashboard;
@@ -1682,7 +1682,7 @@ TEST_CASE("Work mouse: every hint in the bar runs its action", "[orchestrator][v
     CHECK(dashboard.interaction().palette.has_value());
 }
 
-TEST_CASE("Row menu: a poll that drops its item closes it", "[orchestrator][view][work]")
+TEST_CASE("Row menu: a poll that drops its item closes it", "[norca][view][work]")
 {
     auto fixture = workFixture();
     auto& dashboard = fixture->dashboard;
@@ -1702,7 +1702,7 @@ TEST_CASE("Row menu: a poll that drops its item closes it", "[orchestrator][view
 
 // }}}
 
-TEST_CASE("a URL drawn is a hyperlink", "[orchestrator][view]")
+TEST_CASE("a URL drawn is a hyperlink", "[norca][view]")
 {
     auto fixture = Fixture { fleetWorld() };
     static_cast<void>(fixture.dashboard.frame());
@@ -1718,7 +1718,7 @@ TEST_CASE("a URL drawn is a hyperlink", "[orchestrator][view]")
 // }}}
 // {{{ input
 
-TEST_CASE("key input", "[orchestrator][view]")
+TEST_CASE("key input", "[norca][view]")
 {
     auto const withRun = World { .prs = { "github/prs-empty.json" },
                                  .stored = { storedRun(Running {}, RunningId, ChangeRequestRef { 2375 }) } };
@@ -1883,7 +1883,7 @@ TEST_CASE("key input", "[orchestrator][view]")
     }
 }
 
-TEST_CASE("n opens the box; enter on + new task too", "[orchestrator][view]")
+TEST_CASE("n opens the box; enter on + new task too", "[norca][view]")
 {
     auto fixture = Fixture { World {} };
     CHECK(fixture.dashboard.input("n").empty());
@@ -1906,7 +1906,7 @@ TEST_CASE("n opens the box; enter on + new task too", "[orchestrator][view]")
     CHECK(unconfigured.screen().contains("not configured"));
 }
 
-TEST_CASE("a key in an open popup sends what changed and not the whole tab", "[orchestrator][view]")
+TEST_CASE("a key in an open popup sends what changed and not the whole tab", "[norca][view]")
 {
     auto fixture = Fixture { World {} };
     std::ignore = fixture.dashboard.frame();
@@ -1923,7 +1923,7 @@ TEST_CASE("a key in an open popup sends what changed and not the whole tab", "[o
     CHECK(typed.size() * 2 < opened.size());
 }
 
-TEST_CASE("enter on a finished run runs it again through the start dialog", "[orchestrator][view]")
+TEST_CASE("enter on a finished run runs it again through the start dialog", "[norca][view]")
 {
     auto fixture = Fixture { fleetWorld() };
     static_cast<void>(fixture.dashboard.frame());
@@ -1934,7 +1934,7 @@ TEST_CASE("enter on a finished run runs it again through the start dialog", "[or
     CHECK(fixture.screen().contains("#2366 is not listed any more"));
 }
 
-TEST_CASE("an ESC that ends an input waits for the rest of its sequence", "[orchestrator][view]")
+TEST_CASE("an ESC that ends an input waits for the rest of its sequence", "[norca][view]")
 {
     SECTION("ESC, then [B: one Down")
     {
@@ -1982,7 +1982,7 @@ TEST_CASE("an ESC that ends an input waits for the rest of its sequence", "[orch
     }
 }
 
-TEST_CASE("an escape sequence split across two input calls", "[orchestrator][view]")
+TEST_CASE("an escape sequence split across two input calls", "[norca][view]")
 {
     auto fixture = Fixture { fleetWorld() };
     static_cast<void>(fixture.dashboard.frame());
@@ -1992,7 +1992,7 @@ TEST_CASE("an escape sequence split across two input calls", "[orchestrator][vie
     CHECK(fixture.dashboard.interaction() == Interaction { .selected = 1 });
 }
 
-TEST_CASE("a hint line is cut between hints, never inside one", "[orchestrator][view]")
+TEST_CASE("a hint line is cut between hints, never inside one", "[norca][view]")
 {
     static constexpr auto Hints = std::array { "enter open"sv, "d dispatch"sv, "esc back"sv };
     CHECK(joinHints(Hints, 100) == "enter open · d dispatch · esc back");
@@ -2001,7 +2001,7 @@ TEST_CASE("a hint line is cut between hints, never inside one", "[orchestrator][
     CHECK(joinHints(Hints, 5).empty());
 }
 
-TEST_CASE("the action bar offers a run's keys only where they apply", "[orchestrator][view]")
+TEST_CASE("the action bar offers a run's keys only where they apply", "[norca][view]")
 {
     auto fixture = Fixture { fleetWorld() };
     static_cast<void>(fixture.dashboard.frame());
@@ -2018,7 +2018,7 @@ TEST_CASE("the action bar offers a run's keys only where they apply", "[orchestr
 // }}}
 // {{{ frames
 
-TEST_CASE("the rows are built once per input, not once per key", "[orchestrator][view]")
+TEST_CASE("the rows are built once per input, not once per key", "[norca][view]")
 {
     auto fixture = Fixture { fleetWorld() };
     static_cast<void>(fixture.dashboard.frame());
@@ -2039,7 +2039,7 @@ TEST_CASE("the rows are built once per input, not once per key", "[orchestrator]
     CHECK(fixture.dashboard.rowBuilds() == before + 2);
 }
 
-TEST_CASE("the selected row is drawn in the selection's style", "[orchestrator][view]")
+TEST_CASE("the selected row is drawn in the selection's style", "[norca][view]")
 {
     auto fixture = Fixture { fleetWorld() };
     // Row 0 is the top bar, row 1 the Fleet's frame, row 2 the first heading; the first run is on rows 3
@@ -2059,7 +2059,7 @@ TEST_CASE("the selected row is drawn in the selection's style", "[orchestrator][
     CHECK(isSelected(5));
 }
 
-TEST_CASE("a second frame with nothing changed emits nothing", "[orchestrator][view]")
+TEST_CASE("a second frame with nothing changed emits nothing", "[norca][view]")
 {
     auto fixture = Fixture { fleetWorld() };
     CHECK(!fixture.dashboard.frame().empty());
@@ -2079,7 +2079,7 @@ TEST_CASE("a second frame with nothing changed emits nothing", "[orchestrator][v
 
 // }}}
 
-TEST_CASE("select picks a run's row, dropping a filter that hides it", "[orchestrator][view]")
+TEST_CASE("select picks a run's row, dropping a filter that hides it", "[norca][view]")
 {
     constexpr auto BlockedId = "pr-2379-20261113-151500"sv;
     auto fixture =
@@ -2109,7 +2109,7 @@ TEST_CASE("select picks a run's row, dropping a filter that hides it", "[orchest
     CHECK(fixture.dashboard.interaction().pendingEnd.empty());
 }
 
-TEST_CASE("an agent's age is drawn again when it moves on", "[orchestrator][view]")
+TEST_CASE("an agent's age is drawn again when it moves on", "[norca][view]")
 {
     auto const at = [](uint64_t sinceStartMs) {
         return core::SteadyTimePoint { std::chrono::milliseconds { StartMonoMs + sinceStartMs } };
@@ -2135,7 +2135,7 @@ TEST_CASE("an agent's age is drawn again when it moves on", "[orchestrator][view
     CHECK(dashboard.frame().empty());
 }
 
-TEST_CASE("x is inert on a run outside the configuration", "[orchestrator][view]")
+TEST_CASE("x is inert on a run outside the configuration", "[norca][view]")
 {
     auto fixture = Fixture { World { .prs = { "github/prs-empty.json" },
                                      .stored = { outsideConfiguration(finishedRun(
@@ -2147,7 +2147,7 @@ TEST_CASE("x is inert on a run outside the configuration", "[orchestrator][view]
     CHECK_FALSE(fixture.screen().contains("tries the removal again"));
 }
 
-TEST_CASE("the e prompt answered no does nothing", "[orchestrator][view]")
+TEST_CASE("the e prompt answered no does nothing", "[norca][view]")
 {
     auto fixture =
         Fixture { World { .prs = { "github/prs-empty.json" },
@@ -2164,7 +2164,7 @@ TEST_CASE("the e prompt answered no does nothing", "[orchestrator][view]")
     CHECK(fixture.dashboard.interaction().pendingEnd == RunningId);
 }
 
-TEST_CASE("a running agent with no status after 30 s hints at a trust prompt", "[orchestrator][view]")
+TEST_CASE("a running agent with no status after 30 s hints at a trust prompt", "[norca][view]")
 {
     auto const at = [](uint64_t sinceStartMs) {
         return core::SteadyTimePoint { std::chrono::milliseconds { StartMonoMs + sinceStartMs } };
@@ -2214,7 +2214,7 @@ TEST_CASE("a running agent with no status after 30 s hints at a trust prompt", "
     CHECK(!std::ranges::contains(statusAt(31'000).details, hint));
 }
 
-TEST_CASE("an orphan's row is read-only: its Focus shows its details", "[orchestrator][view]")
+TEST_CASE("an orphan's row is read-only: its Focus shows its details", "[norca][view]")
 {
     constexpr auto Command =
         R"(git -C /home/u/projects/contour worktree remove '/home/u/worktrees/contour/it'\''s a test')"sv;
@@ -2290,7 +2290,7 @@ void report(Fixture& fixture, AgentStatus status)
 
 } // namespace
 
-TEST_CASE("working rows turn a spinner on the redraws that happen anyway", "[orchestrator][view][attention]")
+TEST_CASE("working rows turn a spinner on the redraws that happen anyway", "[norca][view][attention]")
 {
     auto fixture = Fixture { twoWorking() };
     auto const first = fixture.screen();
@@ -2311,7 +2311,7 @@ TEST_CASE("working rows turn a spinner on the redraws that happen anyway", "[orc
 }
 
 TEST_CASE("a run that enters Needs you is named on the action bar until selected",
-          "[orchestrator][view][attention]")
+          "[norca][view][attention]")
 {
     auto fixture = Fixture { twoWorking() };
     CHECK(fixture.dashboard.select(OtherId).empty());
@@ -2341,7 +2341,7 @@ TEST_CASE("a run that enters Needs you is named on the action bar until selected
 }
 
 TEST_CASE("a run with news since the user looked carries a dot until selected",
-          "[orchestrator][view][attention]")
+          "[norca][view][attention]")
 {
     auto fixture = Fixture { twoWorking() };
     CHECK(fixture.dashboard.select(OtherId).empty());
@@ -2356,7 +2356,7 @@ TEST_CASE("a run with news since the user looked carries a dot until selected",
 }
 
 TEST_CASE("a Focus tab whose content grew while another was shown carries a dot",
-          "[orchestrator][view][attention]")
+          "[norca][view][attention]")
 {
     auto fixture = Fixture { twoWorking() };
     CHECK(fixture.dashboard.select(RunningId).empty());

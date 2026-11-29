@@ -10,15 +10,15 @@
 #include <utility>
 #include <vector>
 
-#include <orchestrator/core/Commands.hpp>
-#include <orchestrator/core/Reconcile.hpp>
-#include <orchestrator/view/Sections.hpp>
-#include <orchestrator/view/ViewFixtures.hpp>
+#include <norca/core/Commands.hpp>
+#include <norca/core/Reconcile.hpp>
+#include <norca/view/Sections.hpp>
+#include <norca/view/ViewFixtures.hpp>
 
 using namespace std::string_view_literals;
-using namespace orchestrator;
-using namespace orchestrator::view;
-using namespace orchestrator::view::test;
+using namespace norca;
+using namespace norca::view;
+using namespace norca::view::test;
 
 namespace
 {
@@ -45,7 +45,7 @@ constexpr auto SixMinutes = uint64_t { 360'000 };
 
 } // namespace
 
-TEST_CASE("the Fleet lists runs only, then + new task", "[orchestrator][view]")
+TEST_CASE("the Fleet lists runs only, then + new task", "[norca][view]")
 {
     auto const engine = bootEngine({});
     auto const rows = buildRows(engine, StartMonoMs);
@@ -55,7 +55,7 @@ TEST_CASE("the Fleet lists runs only, then + new task", "[orchestrator][view]")
     CHECK(rows.front().isSelectable());
 }
 
-TEST_CASE("a folded group lists its heading, and its runs only under a filter", "[orchestrator][view]")
+TEST_CASE("a folded group lists its heading, and its runs only under a filter", "[norca][view]")
 {
     auto const heading = [](Fold fold) {
         return Row { .kind = RowKind::Heading, .text = "FINISHED", .group = "fleet/finished", .fold = fold };
@@ -84,7 +84,7 @@ TEST_CASE("a folded group lists its heading, and its runs only under a filter", 
     CHECK(visibleRows(folded, "nothing").empty());
 }
 
-TEST_CASE("an unconfigured engine says what to configure", "[orchestrator][view]")
+TEST_CASE("an unconfigured engine says what to configure", "[norca][view]")
 {
     auto const engine = bootEngine({ .configJson = "{}" });
     auto const rows = buildRows(engine, StartMonoMs);
@@ -93,7 +93,7 @@ TEST_CASE("an unconfigured engine says what to configure", "[orchestrator][view]
     CHECK(std::ranges::any_of(rows, [](Row const& row) { return row.text.contains("worktree_root"); }));
 }
 
-TEST_CASE("an agent waiting on its own work says what for, in Needs you", "[orchestrator][view]")
+TEST_CASE("an agent waiting on its own work says what for, in Needs you", "[norca][view]")
 {
     auto waiting = storedRun(Running {}, RunningId, ChangeRequestRef { 2375 });
     waiting.lastStatus = AgentStatus::Idle;
@@ -118,7 +118,7 @@ TEST_CASE("an agent waiting on its own work says what for, in Needs you", "[orch
     CHECK(quiet->context == "waiting for your answer");
 }
 
-TEST_CASE("agent and finished rows", "[orchestrator][view]")
+TEST_CASE("agent and finished rows", "[norca][view]")
 {
     auto kept = storedRun(Finished { .ended = Ended::EndedByYou,
                                      .fate = Fate::Kept,
@@ -174,7 +174,7 @@ TEST_CASE("agent and finished rows", "[orchestrator][view]")
     CHECK(std::ranges::contains(textsOf(rows, RowKind::Heading), "FINISHED"));
 }
 
-TEST_CASE("a run outside the configuration is marked and still endable", "[orchestrator][view]")
+TEST_CASE("a run outside the configuration is marked and still endable", "[norca][view]")
 {
     constexpr auto RemovedId = "pr-2366-20261113-140211"sv;
     auto const finishedAs = [](Fate fate, std::string_view id, ItemRef item) {
@@ -221,7 +221,7 @@ TEST_CASE("a run outside the configuration is marked and still endable", "[orche
     CHECK(std::ranges::contains(rowOfRun(rows, KeptId)->details, "?? notes.txt", &DetailLine::value));
 }
 
-TEST_CASE("a run outside the configuration the user ended shows its progress", "[orchestrator][view]")
+TEST_CASE("a run outside the configuration the user ended shows its progress", "[norca][view]")
 {
     auto ending = outsideConfiguration(storedRun(Ending { .step = EndStep::Status,
                                                           .cause = Ended::EndedByYou,
@@ -239,7 +239,7 @@ TEST_CASE("a run outside the configuration the user ended shows its progress", "
 }
 
 TEST_CASE("a refused configuration labels no run outside, and the trust hint still shows",
-          "[orchestrator][view]")
+          "[norca][view]")
 {
     auto unreported = storedRun(Running {}, RunningId, ChangeRequestRef { 2375 });
     unreported.lastStatus = std::nullopt;
@@ -260,7 +260,7 @@ TEST_CASE("a refused configuration labels no run outside, and the trust hint sti
     CHECK(nextRowChange(engine, StartMonoMs + 29'000) == StartMonoMs + 30'000);
 }
 
-TEST_CASE("with more than one repository each run names its own", "[orchestrator][view]")
+TEST_CASE("with more than one repository each run names its own", "[norca][view]")
 {
     auto other = storedRun(Running {}, DoneId, ChangeRequestRef { 2379 });
     other.repo = "other";
@@ -303,7 +303,7 @@ namespace
 } // namespace
 
 TEST_CASE("a run names its worker beside its model when more than one worker is configured",
-          "[orchestrator][view]")
+          "[norca][view]")
 {
     auto withWork = storedRun(Running {}, RunningId, ChangeRequestRef { 2375 });
     withWork.worker = "work";
@@ -327,7 +327,7 @@ TEST_CASE("a run names its worker beside its model when more than one worker is 
     CHECK(unnamed->details[implicitAt + 1] == DetailLine { .label = "worker", .value = "claude" });
 }
 
-TEST_CASE("a single or no configured worker shows no worker line", "[orchestrator][view]")
+TEST_CASE("a single or no configured worker shows no worker line", "[norca][view]")
 {
     auto named = storedRun(Running {}, RunningId, ChangeRequestRef { 2375 });
     named.worker = "work";
@@ -344,7 +344,7 @@ TEST_CASE("a single or no configured worker shows no worker line", "[orchestrato
     }
 }
 
-TEST_CASE("a filter keeps the runs that hold it, and their groups' headings", "[orchestrator][view]")
+TEST_CASE("a filter keeps the runs that hold it, and their groups' headings", "[norca][view]")
 {
     auto const engine = bootEngine({ .stored = { storedRun(Running {}, RunningId, ChangeRequestRef { 2375 }),
                                                  storedRun(Done {}, DoneId, ChangeRequestRef { 2379 }) } });
@@ -359,7 +359,7 @@ TEST_CASE("a filter keeps the runs that hold it, and their groups' headings", "[
     CHECK(positionOfSelectable(rows, filtered, 2) == filtered.size());
 }
 
-TEST_CASE("cut: text fits, or ends in an ellipsis within its cells", "[orchestrator][view]")
+TEST_CASE("cut: text fits, or ends in an ellipsis within its cells", "[norca][view]")
 {
     CHECK(cut("short", 10) == "short");
     CHECK(cut("exactly10!", 10) == "exactly10!");
@@ -368,7 +368,7 @@ TEST_CASE("cut: text fits, or ends in an ellipsis within its cells", "[orchestra
     CHECK(cut("a\x1b]52;c;ZXZpbA==\x07pwn", 40) == "a]52;c;ZXZpbA==pwn");
 }
 
-TEST_CASE("wide characters at the column edge", "[orchestrator][view]")
+TEST_CASE("wide characters at the column edge", "[norca][view]")
 {
     auto const title = std::string { "語語語語語語語語語語" }; // 20 cells
     for (auto const columns: std::views::iota(1, 20))
@@ -385,7 +385,7 @@ TEST_CASE("wide characters at the column edge", "[orchestrator][view]")
     }
 }
 
-TEST_CASE("wrap: words fill each line; a word wider than a line is broken", "[orchestrator][view]")
+TEST_CASE("wrap: words fill each line; a word wider than a line is broken", "[norca][view]")
 {
     CHECK(wrap("git uses another directory", 10, 8)
           == std::vector<std::string> { "git uses", "another", "director", "y" });
@@ -483,7 +483,7 @@ constexpr auto ControlOrphan = "/home/u/worktrees/contour/pr-3\x1b[31m"sv;
 
 } // namespace
 
-TEST_CASE("orphans have their own section", "[orchestrator][view]")
+TEST_CASE("orphans have their own section", "[norca][view]")
 {
     auto const engine = bootEngine(orphansWorld());
     REQUIRE(engine.orphans("contour").size() == 3);
@@ -527,7 +527,7 @@ TEST_CASE("orphans have their own section", "[orchestrator][view]")
     }));
 }
 
-TEST_CASE("an orphan whose path cannot be shown as it is offers no command", "[orchestrator][view]")
+TEST_CASE("an orphan whose path cannot be shown as it is offers no command", "[norca][view]")
 {
     // Sanitised, the path reads as another one; a command built from it could name another worktree.
     auto const engine = bootEngine(orphansWorld());
@@ -545,7 +545,7 @@ TEST_CASE("an orphan whose path cannot be shown as it is offers no command", "[o
         CHECK(!line.value.contains('\x1b'));
 }
 
-TEST_CASE("no orphan, no section", "[orchestrator][view]")
+TEST_CASE("no orphan, no section", "[norca][view]")
 {
     auto const engine = bootEngine({});
     REQUIRE(engine.orphans("contour").empty());
@@ -555,7 +555,7 @@ TEST_CASE("no orphan, no section", "[orchestrator][view]")
 }
 
 TEST_CASE("an orphan whose path holds a character that draws as nothing offers no command",
-          "[orchestrator][view]")
+          "[norca][view]")
 {
     // `pr-4` and `pr-4` with a zero-width space look the same; the command would name the other one.
     auto const path = std::string { "/home/u/worktrees/contour/pr-4\u200B" };
@@ -567,7 +567,7 @@ TEST_CASE("an orphan whose path holds a character that draws as nothing offers n
     CHECK(removeCommandOf(*row) == nullptr);
 }
 
-TEST_CASE("a long orphan path keeps its whole command", "[orchestrator][view]")
+TEST_CASE("a long orphan path keeps its whole command", "[norca][view]")
 {
     // The panel cuts it when drawn; the row itself holds every byte, so a wider panel shows more.
     auto const path = std::format("/home/u/worktrees/contour/{}", std::string(600, 'x'));
@@ -581,7 +581,7 @@ TEST_CASE("a long orphan path keeps its whole command", "[orchestrator][view]")
     CHECK(command->value == std::format("git -C {} worktree remove {}", ContourPath, path));
 }
 
-TEST_CASE("a failed run says why in plain words and keeps the code in its state", "[orchestrator][view]")
+TEST_CASE("a failed run says why in plain words and keeps the code in its state", "[norca][view]")
 {
     auto failed = storedRun(Finished { .ended = Ended::PreparationFailed,
                                        .fate = Fate::Removed,
@@ -608,7 +608,7 @@ TEST_CASE("a failed run says why in plain words and keeps the code in its state"
     CHECK(detail("state").ends_with(": pane: not-supported-yet"));
 }
 
-TEST_CASE("a 2 KiB unbroken word wraps to the same lines as cluster by cluster", "[orchestrator][view]")
+TEST_CASE("a 2 KiB unbroken word wraps to the same lines as cluster by cluster", "[norca][view]")
 {
     auto word = std::string {};
     while (word.size() < 2048)
@@ -628,7 +628,7 @@ TEST_CASE("a 2 KiB unbroken word wraps to the same lines as cluster by cluster",
     CHECK(wrap("日本語日本語", 4, 4) == std::vector<std::string> { "日本", "語日", "本語" });
 }
 
-TEST_CASE("a run a rule began is marked, and its details say which rule", "[orchestrator][view][automation]")
+TEST_CASE("a run a rule began is marked, and its details say which rule", "[norca][view][automation]")
 {
     auto byRule = storedRun(Running {}, RunningId, ChangeRequestRef { 2375 });
     byRule.origin = RunOrigin::Rule;
@@ -653,7 +653,7 @@ TEST_CASE("a run a rule began is marked, and its details say which rule", "[orch
     CHECK(group->details[groupAt].value == "a group start");
 }
 
-TEST_CASE("a run the user began has no mark and no started-by line", "[orchestrator][view][automation]")
+TEST_CASE("a run the user began has no mark and no started-by line", "[norca][view][automation]")
 {
     auto const engine =
         bootEngine({ .stored = { storedRun(Running {}, RunningId, ChangeRequestRef { 2375 }) } });

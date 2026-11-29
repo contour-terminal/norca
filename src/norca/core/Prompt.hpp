@@ -7,7 +7,7 @@
 #include <string>
 #include <string_view>
 
-namespace orchestrator
+namespace norca
 {
 
 /// What a task's prompt template writes where the item's URL goes.
@@ -55,4 +55,4 @@ enum class PromptError : uint8_t
 [[nodiscard]] std::expected<std::string, PromptError> buildTopicPrompt(std::string_view promptTemplate,
                                                                        std::string_view topic);
 
-} // namespace orchestrator
+} // namespace norca

@@ -5,12 +5,12 @@
 #include <cstdint>
 #include <string_view>
 
-#include <orchestrator/core/Uuid.hpp>
+#include <norca/core/Uuid.hpp>
 
 using namespace std::string_view_literals;
-using namespace orchestrator;
+using namespace norca;
 
-TEST_CASE("formatUuidV4 sets version and variant", "[orchestrator][uuid]")
+TEST_CASE("formatUuidV4 sets version and variant", "[norca][uuid]")
 {
     struct Row
     {

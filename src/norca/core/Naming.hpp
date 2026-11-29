@@ -10,10 +10,10 @@
 #include <string_view>
 #include <utility>
 
-#include <orchestrator/core/HostPaths.hpp>
-#include <orchestrator/core/Model.hpp>
+#include <norca/core/HostPaths.hpp>
+#include <norca/core/Model.hpp>
 
-namespace orchestrator
+namespace norca
 {
 
 /// A wall-clock time to the second, in the host's local time: what a run's names are stamped with.
@@ -187,4 +187,4 @@ inline constexpr std::string_view BranchPrefix = "agent/";
                                        std::string_view runId,
                                        PathStyle style);
 
-} // namespace orchestrator
+} // namespace norca

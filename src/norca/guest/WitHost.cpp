@@ -4,7 +4,7 @@
 // guest passes is borrowed for the call; what the host returns is allocated in the guest's memory through
 // `cabi_realloc` and belongs to the guest, which copies it and frees it with the bindings' `*_free`
 // functions. WebAssembly only.
-#include <orchestrator/guest/WitHost.hpp>
+#include <norca/guest/WitHost.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -18,7 +18,7 @@
 
 #include <bindings/daemon.h>
 
-namespace orchestrator::guest
+namespace norca::guest
 {
 
 namespace
@@ -502,4 +502,4 @@ IGuestHost& witHost()
     return host;
 }
 
-} // namespace orchestrator::guest
+} // namespace norca::guest

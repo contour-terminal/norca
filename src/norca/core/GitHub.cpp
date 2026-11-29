@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/core/GitHub.hpp>
+#include <norca/core/GitHub.hpp>
 
 #include <algorithm>
 #include <array>
@@ -14,13 +14,13 @@
 #include <vector>
 
 #include <glaze/glaze.hpp>
-#include <orchestrator/core/ArgumentKinds.hpp>
-#include <orchestrator/core/GitHubJson.hpp>
-#include <orchestrator/core/Json.hpp>
-#include <orchestrator/core/Model.hpp>
-#include <orchestrator/core/Sanitize.hpp>
-#include <orchestrator/core/Spelling.hpp>
-#include <orchestrator/core/Timestamps.hpp>
+#include <norca/core/ArgumentKinds.hpp>
+#include <norca/core/GitHubJson.hpp>
+#include <norca/core/Json.hpp>
+#include <norca/core/Model.hpp>
+#include <norca/core/Sanitize.hpp>
+#include <norca/core/Spelling.hpp>
+#include <norca/core/Timestamps.hpp>
 
 using namespace std::string_view_literals;
 
@@ -30,9 +30,9 @@ using namespace std::string_view_literals;
 
 /// A `statusCheckRollup` entry: `[__typename, name, context, status, conclusion, state]`.
 template <>
-struct glz::meta<orchestrator::github::detail::JsonCheck>
+struct glz::meta<norca::github::detail::JsonCheck>
 {
-    using T = orchestrator::github::detail::JsonCheck;
+    using T = norca::github::detail::JsonCheck;
     // NOLINTNEXTLINE(readability-identifier-naming)
     static constexpr auto value =
         glz::array(&T::typeName, &T::name, &T::context, &T::status, &T::conclusion, &T::state);
@@ -40,18 +40,18 @@ struct glz::meta<orchestrator::github::detail::JsonCheck>
 
 /// A `closingIssuesReferences` entry: `[number, url]`.
 template <>
-struct glz::meta<orchestrator::github::detail::JsonIssueReference>
+struct glz::meta<norca::github::detail::JsonIssueReference>
 {
-    using T = orchestrator::github::detail::JsonIssueReference;
+    using T = norca::github::detail::JsonIssueReference;
     // NOLINTNEXTLINE(readability-identifier-naming)
     static constexpr auto value = glz::array(&T::number, &T::url);
 };
 
 /// A pull request.
 template <>
-struct glz::meta<orchestrator::github::detail::JsonPullRequest>
+struct glz::meta<norca::github::detail::JsonPullRequest>
 {
-    using T = orchestrator::github::detail::JsonPullRequest;
+    using T = norca::github::detail::JsonPullRequest;
     // NOLINTNEXTLINE(readability-identifier-naming)
     static constexpr auto value = glz::array(&T::number,
                                              &T::title,
@@ -67,7 +67,7 @@ struct glz::meta<orchestrator::github::detail::JsonPullRequest>
                                              &T::updatedAt);
 };
 
-namespace orchestrator::github
+namespace norca::github
 {
 
 namespace
@@ -276,4 +276,4 @@ std::expected<std::string, ParseError> defaultBranch(std::string_view stdoutText
         });
 }
 
-} // namespace orchestrator::github
+} // namespace norca::github

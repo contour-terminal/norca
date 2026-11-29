@@ -9,16 +9,16 @@
 
 include(FetchContent)
 
-set(ORCHESTRATOR_CATCH2_VERSION "3.4.0")
-set(ORCHESTRATOR_GLAZE_VERSION "9.0.0")
-set(ORCHESTRATOR_GLAZE_SHA256 "dd7b033c5bf6e4308615bb7834c541291d5b20f64121d9a68222a39414635517")
-set(ORCHESTRATOR_CORE_CPP_COMMIT "cd1ea902a44be89194bcbba4894336d64332ff02") # core-cpp v0.24.0
-set(ORCHESTRATOR_LIBUNICODE_VERSION "0.9.5")
+set(NORCA_CATCH2_VERSION "3.4.0")
+set(NORCA_GLAZE_VERSION "9.0.0")
+set(NORCA_GLAZE_SHA256 "dd7b033c5bf6e4308615bb7834c541291d5b20f64121d9a68222a39414635517")
+set(NORCA_CORE_CPP_COMMIT "cd1ea902a44be89194bcbba4894336d64332ff02") # core-cpp v0.24.0
+set(NORCA_LIBUNICODE_VERSION "0.9.5")
 
 # Fetches a dependency unless the including project defines its target already.
-macro(orchestrator_require target name)
+macro(norca_require target name)
     if(NOT TARGET ${target})
-        message(STATUS "orchestrator: fetching ${name}")
+        message(STATUS "norca: fetching ${name}")
         FetchContent_Declare(${name} ${ARGN})
         FetchContent_MakeAvailable(${name})
     endif()
@@ -26,7 +26,7 @@ endmacro()
 
 # Defines glaze::glaze, header-only, over the include directories given -- as Contour defines it, which this
 # mirrors.
-function(orchestrator_define_glaze)
+function(norca_define_glaze)
     add_library(glaze_glaze INTERFACE)
     add_library(glaze::glaze ALIAS glaze_glaze)
     target_compile_features(glaze_glaze INTERFACE cxx_std_23)
@@ -41,37 +41,37 @@ endfunction()
 # glaze, the core's JSON reader. Its sources are fetched, or taken from FETCHCONTENT_SOURCE_DIR_GLAZE; its own
 # CMakeLists is never run (glaze 9 requires CMake 3.31, newer than this project does): SOURCE_SUBDIR names a
 # directory without one, so MakeAvailable only populates the sources.
-orchestrator_require(glaze::glaze glaze
-    URL "https://github.com/stephenberry/glaze/archive/refs/tags/v${ORCHESTRATOR_GLAZE_VERSION}.tar.gz"
-    URL_HASH SHA256=${ORCHESTRATOR_GLAZE_SHA256}
+norca_require(glaze::glaze glaze
+    URL "https://github.com/stephenberry/glaze/archive/refs/tags/v${NORCA_GLAZE_VERSION}.tar.gz"
+    URL_HASH SHA256=${NORCA_GLAZE_SHA256}
     DOWNLOAD_EXTRACT_TIMESTAMP ON
-    SOURCE_SUBDIR "orchestrator-header-only"
+    SOURCE_SUBDIR "norca-header-only"
 )
 if(NOT TARGET glaze::glaze)
-    orchestrator_define_glaze("$<BUILD_INTERFACE:${glaze_SOURCE_DIR}/include>")
+    norca_define_glaze("$<BUILD_INTERFACE:${glaze_SOURCE_DIR}/include>")
 endif()
 
-if(ORCHESTRATOR_TESTING)
-    orchestrator_require(Catch2::Catch2 Catch2
+if(NORCA_TESTING)
+    norca_require(Catch2::Catch2 Catch2
         GIT_REPOSITORY https://github.com/catchorg/Catch2.git
-        GIT_TAG v${ORCHESTRATOR_CATCH2_VERSION}
+        GIT_TAG v${NORCA_CATCH2_VERSION}
     )
 endif()
 
 # core-cpp: the headless terminal UI the dashboard is drawn with (core::tui_core), and core::testing for the
 # tests. Both come from one core-cpp; it is fetched once when either is missing.
-set(_orchestrator_core_cpp_targets core::tui_core)
-if(ORCHESTRATOR_TESTING)
-    list(APPEND _orchestrator_core_cpp_targets core::testing)
+set(_norca_core_cpp_targets core::tui_core)
+if(NORCA_TESTING)
+    list(APPEND _norca_core_cpp_targets core::testing)
 endif()
-set(_orchestrator_core_cpp_missing "")
-foreach(_target IN LISTS _orchestrator_core_cpp_targets)
-    if(NOT TARGET ${_target} AND NOT _orchestrator_core_cpp_missing)
-        set(_orchestrator_core_cpp_missing ${_target})
+set(_norca_core_cpp_missing "")
+foreach(_target IN LISTS _norca_core_cpp_targets)
+    if(NOT TARGET ${_target} AND NOT _norca_core_cpp_missing)
+        set(_norca_core_cpp_missing ${_target})
     endif()
 endforeach()
 
-if(_orchestrator_core_cpp_missing)
+if(_norca_core_cpp_missing)
     # libunicode, which core::tui_core links, comes first, so that core-cpp takes it from here and fetches
     # nothing itself. Just the library: no tests, tools or examples. A WebAssembly guest's sub-build is handed
     # its source tree (FETCHCONTENT_SOURCE_DIR_LIBUNICODE) with the tables a native build generated, since the
@@ -84,9 +84,9 @@ if(_orchestrator_core_cpp_missing)
     if(CMAKE_SYSTEM_NAME STREQUAL "WASI")
         set(LIBUNICODE_SIMD_IMPLEMENTATION "none" CACHE STRING "libunicode: SIMD implementation to use" FORCE)
     endif()
-    orchestrator_require(unicode::unicode libunicode
+    norca_require(unicode::unicode libunicode
         GIT_REPOSITORY https://github.com/contour-terminal/libunicode.git
-        GIT_TAG v${ORCHESTRATOR_LIBUNICODE_VERSION}
+        GIT_TAG v${NORCA_LIBUNICODE_VERSION}
         SYSTEM
     )
     # Without SIMD, libunicode's scan.cpp leaves a template unused; the fix belongs in libunicode, and core-cpp
@@ -108,10 +108,10 @@ if(_orchestrator_core_cpp_missing)
     set(CORE_CPP_WITH_TLS OFF)
     set(CORE_CPP_WITH_SYSTEMD OFF)
 endif()
-if(_orchestrator_core_cpp_missing)
-    orchestrator_require(${_orchestrator_core_cpp_missing} core-cpp
+if(_norca_core_cpp_missing)
+    norca_require(${_norca_core_cpp_missing} core-cpp
         GIT_REPOSITORY https://github.com/contour-terminal/core-cpp.git
-        GIT_TAG ${ORCHESTRATOR_CORE_CPP_COMMIT}
+        GIT_TAG ${NORCA_CORE_CPP_COMMIT}
         SYSTEM
     )
 endif()

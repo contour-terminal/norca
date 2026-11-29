@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/core/Reconcile.hpp>
+#include <norca/core/Reconcile.hpp>
 
 #include <algorithm>
 #include <array>
 #include <ranges>
 #include <utility>
 
-#include <orchestrator/core/Agents.hpp>
-#include <orchestrator/core/Naming.hpp>
-#include <orchestrator/core/Overloaded.hpp>
+#include <norca/core/Agents.hpp>
+#include <norca/core/Naming.hpp>
+#include <norca/core/Overloaded.hpp>
 
-namespace orchestrator
+namespace norca
 {
 
 namespace
@@ -390,4 +390,4 @@ std::optional<std::string_view> mainCheckout(std::span<WorktreeEntry const> entr
     return std::string_view { entries.front().path };
 }
 
-} // namespace orchestrator
+} // namespace norca

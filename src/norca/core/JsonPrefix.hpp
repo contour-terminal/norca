@@ -5,7 +5,7 @@
 #include <string>
 #include <string_view>
 
-namespace orchestrator::json
+namespace norca::json
 {
 
 /// The entries of a JSON array that was cut off midway, as an array of its own.
@@ -17,4 +17,4 @@ namespace orchestrator::json
 ///         if it closes after all; std::nullopt if @p text is no array or no entry of it is closed.
 [[nodiscard]] std::optional<std::string> closedArrayPrefix(std::string_view text);
 
-} // namespace orchestrator::json
+} // namespace norca::json

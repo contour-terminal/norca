@@ -4,9 +4,9 @@
 #include <cstdint>
 #include <variant>
 
-#include <orchestrator/core/Model.hpp>
+#include <norca/core/Model.hpp>
 
-namespace orchestrator
+namespace norca
 {
 
 /// The kind of item a task works on.
@@ -26,4 +26,4 @@ enum class AppliesTo : uint8_t
     return std::holds_alternative<TopicRef>(item) ? AppliesTo::Topic : AppliesTo::Issue;
 }
 
-} // namespace orchestrator
+} // namespace norca

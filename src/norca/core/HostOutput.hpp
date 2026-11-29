@@ -14,11 +14,11 @@
 #include <string_view>
 #include <system_error>
 
-#include <orchestrator/core/Commands.hpp>
-#include <orchestrator/core/Fixtures.hpp>
-#include <orchestrator/core/Model.hpp>
+#include <norca/core/Commands.hpp>
+#include <norca/core/Fixtures.hpp>
+#include <norca/core/Model.hpp>
 
-namespace orchestrator
+namespace norca
 {
 
 /// @return The most bytes the host keeps of one stream of a declared command, as the contract names it
@@ -92,4 +92,4 @@ struct HostOutput
     return listing;
 }
 
-} // namespace orchestrator
+} // namespace norca

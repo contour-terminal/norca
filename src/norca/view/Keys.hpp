@@ -15,17 +15,17 @@
 #include <variant>
 #include <vector>
 
-#include <orchestrator/core/Engine.hpp>
-#include <orchestrator/core/NavKeys.hpp>
-#include <orchestrator/core/QuickReplies.hpp>
-#include <orchestrator/view/BulkDialog.hpp>
-#include <orchestrator/view/DispatchForm.hpp>
-#include <orchestrator/view/Fleet.hpp>
-#include <orchestrator/view/RowMenu.hpp>
-#include <orchestrator/view/StartDialog.hpp>
-#include <orchestrator/view/TaskBox.hpp>
+#include <norca/core/Engine.hpp>
+#include <norca/core/NavKeys.hpp>
+#include <norca/core/QuickReplies.hpp>
+#include <norca/view/BulkDialog.hpp>
+#include <norca/view/DispatchForm.hpp>
+#include <norca/view/Fleet.hpp>
+#include <norca/view/RowMenu.hpp>
+#include <norca/view/StartDialog.hpp>
+#include <norca/view/TaskBox.hpp>
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 struct Row;
@@ -608,4 +608,4 @@ enum class FilterInput : uint8_t
 
 // }}}
 
-} // namespace orchestrator::view
+} // namespace norca::view

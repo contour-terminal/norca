@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/view/Transcript.hpp>
+#include <norca/view/Transcript.hpp>
 
 #include <algorithm>
 #include <array>
@@ -13,15 +13,15 @@
 #include <utility>
 #include <vector>
 
-#include <orchestrator/core/Commands.hpp>
-#include <orchestrator/core/Naming.hpp>
-#include <orchestrator/core/Sanitize.hpp>
-#include <orchestrator/view/LazyLines.hpp>
-#include <orchestrator/view/Sections.hpp>
+#include <norca/core/Commands.hpp>
+#include <norca/core/Naming.hpp>
+#include <norca/core/Sanitize.hpp>
+#include <norca/view/LazyLines.hpp>
+#include <norca/view/Sections.hpp>
 
 using namespace std::string_view_literals;
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 namespace
@@ -379,4 +379,4 @@ void TranscriptPanel::render(core::tui::Canvas& canvas)
         putLinked(inside, line++, 1, text, styleOf(theme, role));
 }
 
-} // namespace orchestrator::view
+} // namespace norca::view

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/core/Config.hpp>
+#include <norca/core/Config.hpp>
 
 #include <algorithm>
 #include <array>
@@ -21,28 +21,28 @@
 #include <vector>
 
 #include <glaze/glaze.hpp>
-#include <orchestrator/core/ArgumentKinds.hpp>
-#include <orchestrator/core/ConfigJson.hpp>
-#include <orchestrator/core/DashboardKeys.hpp>
-#include <orchestrator/core/HostPaths.hpp>
-#include <orchestrator/core/IssueSources.hpp>
-#include <orchestrator/core/Jira.hpp>
-#include <orchestrator/core/Json.hpp>
-#include <orchestrator/core/Model.hpp>
-#include <orchestrator/core/NavKeys.hpp>
-#include <orchestrator/core/Overloaded.hpp>
-#include <orchestrator/core/Prompt.hpp>
-#include <orchestrator/core/Provider.hpp>
-#include <orchestrator/core/QuickReplies.hpp>
-#include <orchestrator/core/WorkGroups.hpp>
+#include <norca/core/ArgumentKinds.hpp>
+#include <norca/core/ConfigJson.hpp>
+#include <norca/core/DashboardKeys.hpp>
+#include <norca/core/HostPaths.hpp>
+#include <norca/core/IssueSources.hpp>
+#include <norca/core/Jira.hpp>
+#include <norca/core/Json.hpp>
+#include <norca/core/Model.hpp>
+#include <norca/core/NavKeys.hpp>
+#include <norca/core/Overloaded.hpp>
+#include <norca/core/Prompt.hpp>
+#include <norca/core/Provider.hpp>
+#include <norca/core/QuickReplies.hpp>
+#include <norca/core/WorkGroups.hpp>
 
 using namespace std::string_view_literals;
 
 /// The configuration's snake_case keys.
 template <>
-struct glz::meta<orchestrator::config::detail::JsonConfig>
+struct glz::meta<norca::config::detail::JsonConfig>
 {
-    using T = orchestrator::config::detail::JsonConfig;
+    using T = norca::config::detail::JsonConfig;
     // Glaze finds the table by this spelling, as the standard library finds `value_type`.
     // NOLINTNEXTLINE(readability-identifier-naming)
     static constexpr auto value = glz::object("worktree_root",
@@ -87,9 +87,9 @@ struct glz::meta<orchestrator::config::detail::JsonConfig>
 
 /// The `automation` map's snake_case names.
 template <>
-struct glz::meta<orchestrator::config::detail::JsonAutomation>
+struct glz::meta<norca::config::detail::JsonAutomation>
 {
-    using T = orchestrator::config::detail::JsonAutomation;
+    using T = norca::config::detail::JsonAutomation;
     // Glaze finds the table by this spelling, as the standard library finds `value_type`.
     // NOLINTNEXTLINE(readability-identifier-naming)
     static constexpr auto value =
@@ -98,9 +98,9 @@ struct glz::meta<orchestrator::config::detail::JsonAutomation>
 
 /// The `work` map's snake_case names.
 template <>
-struct glz::meta<orchestrator::config::detail::JsonWork>
+struct glz::meta<norca::config::detail::JsonWork>
 {
-    using T = orchestrator::config::detail::JsonWork;
+    using T = norca::config::detail::JsonWork;
     // Glaze finds the table by this spelling, as the standard library finds `value_type`.
     // NOLINTNEXTLINE(readability-identifier-naming)
     static constexpr auto value = glz::object("folded", &T::folded, "fold_empty", &T::foldEmpty);
@@ -108,9 +108,9 @@ struct glz::meta<orchestrator::config::detail::JsonWork>
 
 /// The `keys` map's snake_case names.
 template <>
-struct glz::meta<orchestrator::config::detail::JsonKeys>
+struct glz::meta<norca::config::detail::JsonKeys>
 {
-    using T = orchestrator::config::detail::JsonKeys;
+    using T = norca::config::detail::JsonKeys;
     // Glaze finds the table by this spelling, as the standard library finds `value_type`.
     // NOLINTNEXTLINE(readability-identifier-naming)
     static constexpr auto value = glz::object("vim",
@@ -141,9 +141,9 @@ struct glz::meta<orchestrator::config::detail::JsonKeys>
 
 /// A task's keys: `applies_to` is no member name.
 template <>
-struct glz::meta<orchestrator::config::detail::JsonTask>
+struct glz::meta<norca::config::detail::JsonTask>
 {
-    using T = orchestrator::config::detail::JsonTask;
+    using T = norca::config::detail::JsonTask;
     // Glaze finds the table by this spelling, as the standard library finds `value_type`.
     // NOLINTNEXTLINE(readability-identifier-naming)
     static constexpr auto value = glz::object("id",
@@ -170,9 +170,9 @@ struct glz::meta<orchestrator::config::detail::JsonTask>
 
 /// A worker's keys: `env_set` is no member name.
 template <>
-struct glz::meta<orchestrator::config::detail::JsonWorker>
+struct glz::meta<norca::config::detail::JsonWorker>
 {
-    using T = orchestrator::config::detail::JsonWorker;
+    using T = norca::config::detail::JsonWorker;
     // Glaze finds the table by this spelling, as the standard library finds `value_type`.
     // NOLINTNEXTLINE(readability-identifier-naming)
     static constexpr auto value = glz::object("id", &T::id, "agent", &T::agent, "env_set", &T::envSet);
@@ -180,9 +180,9 @@ struct glz::meta<orchestrator::config::detail::JsonWorker>
 
 /// An issue source's keys: `in_progress_jql` is no member name.
 template <>
-struct glz::meta<orchestrator::config::detail::JsonIssueSource>
+struct glz::meta<norca::config::detail::JsonIssueSource>
 {
-    using T = orchestrator::config::detail::JsonIssueSource;
+    using T = norca::config::detail::JsonIssueSource;
     // Glaze finds the table by this spelling, as the standard library finds `value_type`.
     // NOLINTNEXTLINE(readability-identifier-naming)
     static constexpr auto value = glz::object("source",
@@ -197,7 +197,7 @@ struct glz::meta<orchestrator::config::detail::JsonIssueSource>
                                               &T::site);
 };
 
-namespace orchestrator
+namespace norca
 {
 
 namespace
@@ -1722,7 +1722,7 @@ std::expected<Config, ConfigError> Config::parse(std::string_view json,
                                                  HostInfo const& host,
                                                  SourceTables const& sources)
 {
-    auto const generic = orchestrator::json::readDocument<orchestrator::json::ValidateOptions, Generic>(json);
+    auto const generic = norca::json::readDocument<norca::json::ValidateOptions, Generic>(json);
     if (!generic)
         return fail({}, ConfigProblem::NotJson);
     if (auto problem = checkObject(*generic, ObjectKind::Config, {}))
@@ -1863,7 +1863,7 @@ Config::Config(Values values) noexcept:
 
 PermissionProfile const* Config::findProfile(std::string_view name) const noexcept
 {
-    return orchestrator::findProfile(_profiles, name);
+    return norca::findProfile(_profiles, name);
 }
 
 PermissionProfile const& Config::defaultProfile() const noexcept
@@ -1923,4 +1923,4 @@ bool takesNoProfileFor(TaskDef const& task, WorkerDef const& worker) noexcept
     return agentRowOf(worker.agent).settings == SettingsProfile::NotTaken && !task.permissions.empty();
 }
 
-} // namespace orchestrator
+} // namespace norca

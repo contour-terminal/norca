@@ -14,31 +14,31 @@
 #include <utility>
 #include <vector>
 
-#include <orchestrator/core/Finished.hpp>
-#include <orchestrator/core/Model.hpp>
-#include <orchestrator/core/Run.hpp>
-#include <orchestrator/core/Utf8.hpp>
+#include <norca/core/Finished.hpp>
+#include <norca/core/Model.hpp>
+#include <norca/core/Run.hpp>
+#include <norca/core/Utf8.hpp>
 
 using namespace std::string_view_literals;
 
 namespace
 {
 
-using orchestrator::Blocked;
-using orchestrator::Counts;
-using orchestrator::Done;
-using orchestrator::Ended;
-using orchestrator::Ending;
-using orchestrator::EndStep;
-using orchestrator::Fate;
-using orchestrator::Finished;
-using orchestrator::PrepareStep;
-using orchestrator::Preparing;
-using orchestrator::Run;
-using orchestrator::RunFailure;
-using orchestrator::Running;
-using orchestrator::RunState;
-using orchestrator::Seen;
+using norca::Blocked;
+using norca::Counts;
+using norca::Done;
+using norca::Ended;
+using norca::Ending;
+using norca::EndStep;
+using norca::Fate;
+using norca::Finished;
+using norca::PrepareStep;
+using norca::Preparing;
+using norca::Run;
+using norca::RunFailure;
+using norca::Running;
+using norca::RunState;
+using norca::Seen;
 
 /// U+202E RIGHT-TO-LEFT OVERRIDE, spelled byte by byte.
 constexpr auto RightToLeftOverrideBytes = std::array { '\xe2', '\x80', '\xae' };
@@ -89,17 +89,17 @@ enum class Kind : uint8_t
             return Ending { .step = EndStep::Status,
                             .cause = Ended::EndedByYou,
                             .resumedFrom = std::nullopt,
-                            .removal = orchestrator::Removal::NotIssued };
+                            .removal = norca::Removal::NotIssued };
         case Kind::EndingResumedNew:
             return Ending { .step = EndStep::Verify,
                             .cause = Ended::Completed,
                             .resumedFrom = finished(Fate::Kept, Seen::New, endedWallMs),
-                            .removal = orchestrator::Removal::NotIssued };
+                            .removal = norca::Removal::NotIssued };
         case Kind::EndingResumedOpened:
             return Ending { .step = EndStep::Verify,
                             .cause = Ended::Completed,
                             .resumedFrom = finished(Fate::Kept, Seen::Opened, endedWallMs),
-                            .removal = orchestrator::Removal::NotIssued };
+                            .removal = norca::Removal::NotIssued };
         case Kind::RemovedNew: return finished(Fate::Removed, Seen::New, endedWallMs);
         case Kind::RemovedOpened: return finished(Fate::Removed, Seen::Opened, endedWallMs);
         case Kind::KeptNew: return finished(Fate::Kept, Seen::New, endedWallMs);
@@ -114,10 +114,10 @@ enum class Kind : uint8_t
         .id = std::move(id),
         .repo = "contour",
         .repoPath = "/home/u/projects/contour",
-        .forge = orchestrator::Forge::GitHub,
+        .forge = norca::Forge::GitHub,
         .remote = "origin",
         .base = "master",
-        .item = orchestrator::ChangeRequestRef { .number = 2334 },
+        .item = norca::ChangeRequestRef { .number = 2334 },
         .url = "https://github.com/contour-terminal/contour/pull/2334",
         .task = "review",
         .model = "opus",
@@ -142,9 +142,9 @@ enum class Kind : uint8_t
 /// Whether @p text is well-formed UTF-8.
 [[nodiscard]] bool isWellFormed(std::string_view text)
 {
-    for (auto const decoded: orchestrator::Codepoints { text })
+    for (auto const decoded: norca::Codepoints { text })
     {
-        if (decoded.codepoint == orchestrator::ReplacementCharacter)
+        if (decoded.codepoint == norca::ReplacementCharacter)
             return false;
     }
     return true;
@@ -267,7 +267,7 @@ constexpr auto LineRows = std::array {
 
 } // namespace
 
-TEST_CASE("Finished list and summary", "[orchestrator][finished]")
+TEST_CASE("Finished list and summary", "[norca][finished]")
 {
     SECTION("short text")
     {
@@ -278,7 +278,7 @@ TEST_CASE("Finished list and summary", "[orchestrator][finished]")
                     row.counts.failingCi,
                     row.counts.needYou,
                     row.counts.newFinished);
-            CHECK(orchestrator::summarize(row.counts, {}).shortText == row.expected);
+            CHECK(norca::summarize(row.counts, {}).shortText == row.expected);
         }
     }
 
@@ -289,7 +289,7 @@ TEST_CASE("Finished list and summary", "[orchestrator][finished]")
             CAPTURE(row.kind, row.endedWallMs, row.nowWallMs, row.retention.count(), row.expected);
             auto const run = makeRun(row.kind, row.endedWallMs);
             auto const purge =
-                orchestrator::isPurgeable(run, row.nowWallMs, row.retention) ? Purge::Purge : Purge::Keep;
+                norca::isPurgeable(run, row.nowWallMs, row.retention) ? Purge::Purge : Purge::Keep;
             CHECK(purge == row.expected);
         }
     }
@@ -300,8 +300,8 @@ TEST_CASE("Finished list and summary", "[orchestrator][finished]")
         {
             CAPTURE(row.kind, row.newFinished, row.active, row.needYou);
             auto const runs = std::array { makeRun(row.kind) };
-            CHECK(orchestrator::newFinishedCount(runs) == row.newFinished);
-            auto const counts = orchestrator::countRuns(runs, 4, 1);
+            CHECK(norca::newFinishedCount(runs) == row.newFinished);
+            auto const counts = norca::countRuns(runs, 4, 1);
             CHECK(counts.active == row.active);
             CHECK(counts.needYou == row.needYou);
             CHECK(counts.newFinished == row.newFinished);
@@ -313,10 +313,10 @@ TEST_CASE("Finished list and summary", "[orchestrator][finished]")
     SECTION("a running agent whose turn ended without reporting done needs the user")
     {
         auto run = makeRun(Kind::Running);
-        CHECK_FALSE(orchestrator::needsUser(run));
-        run.lastStatus = orchestrator::AgentStatus::Idle;
-        CHECK(orchestrator::needsUser(run));
-        CHECK(orchestrator::countRuns(std::array { run }, 4, 0).needYou == 1);
+        CHECK_FALSE(norca::needsUser(run));
+        run.lastStatus = norca::AgentStatus::Idle;
+        CHECK(norca::needsUser(run));
+        CHECK(norca::countRuns(std::array { run }, 4, 0).needYou == 1);
     }
 
     SECTION("newFinishedCount and countRuns, every state at once")
@@ -324,8 +324,8 @@ TEST_CASE("Finished list and summary", "[orchestrator][finished]")
         auto runs = std::vector<Run> {};
         for (auto const& row: KindRows)
             runs.push_back(makeRun(row.kind));
-        CHECK(orchestrator::newFinishedCount(runs) == 3);
-        auto const counts = orchestrator::countRuns(runs, 4, 0);
+        CHECK(norca::newFinishedCount(runs) == 3);
+        auto const counts = norca::countRuns(runs, 4, 0);
         CHECK(counts.active == 4);
         CHECK(counts.needYou == 1);
         CHECK(counts.newFinished == 3);
@@ -337,7 +337,7 @@ TEST_CASE("Finished list and summary", "[orchestrator][finished]")
         {
             CAPTURE(row.kind, row.expected);
             auto const runs = std::array { makeRun(row.kind) };
-            auto const summary = orchestrator::summarize(Counts { 0, 4, 0, 0, 0 }, runs);
+            auto const summary = norca::summarize(Counts { 0, 4, 0, 0, 0 }, runs);
             CHECK(summary.detail == std::format("⬢ agents 0/4\n{}", row.expected));
         }
     }
@@ -353,7 +353,7 @@ TEST_CASE("Finished list and summary", "[orchestrator][finished]")
         run.failure = RunFailure { .step = PrepareStep::Fetch, .why = "fatal: no remote" };
         auto const runs = std::array { std::move(run) };
         CHECK(
-            orchestrator::summarize(Counts { 0, 4, 0, 0, 1 }, runs).detail
+            norca::summarize(Counts { 0, 4, 0, 0, 1 }, runs).detail
             == "⬢ agents 0/4 · ✓1 new\npr-1-20261113-150847 · contour · opus · preparation failed, worktree "
                "removed, new: fetch: fatal: no remote");
     }
@@ -367,9 +367,9 @@ TEST_CASE("Finished list and summary", "[orchestrator][finished]")
                                       .seen = Seen::New,
                                       .endedWallMs = NowMs });
         run.failure = RunFailure { .step = PrepareStep::OpenPane, .why = "not-supported-yet" };
-        CHECK(orchestrator::runStateText(run).ends_with(": pane: not-supported-yet"));
+        CHECK(norca::runStateText(run).ends_with(": pane: not-supported-yet"));
         auto const runs = std::array { std::move(run) };
-        CHECK(orchestrator::summarize(Counts { 0, 4, 0, 0, 1 }, runs)
+        CHECK(norca::summarize(Counts { 0, 4, 0, 0, 1 }, runs)
                   .detail.ends_with(
                       "preparation failed, worktree removed, new: pane: agents can't start here yet"));
     }
@@ -379,7 +379,7 @@ TEST_CASE("Finished list and summary", "[orchestrator][finished]")
         auto finishedState = finished(Fate::Kept, Seen::New, NowMs);
         finishedState.entries = { std::format("\x1b]8;;evil\x1b\\M src/{}ü.cpp\nnext", RightToLeftOverride) };
         auto const runs = std::array { makeRun("pr-1-20261113-150847", std::move(finishedState)) };
-        auto const detail = orchestrator::summarize(Counts { 0, 4, 0, 0, 1 }, runs).detail;
+        auto const detail = norca::summarize(Counts { 0, 4, 0, 0, 1 }, runs).detail;
         CAPTURE(detail);
         CHECK_FALSE(detail.contains('\x1b'));
         CHECK_FALSE(detail.contains(RightToLeftOverride));
@@ -399,8 +399,8 @@ TEST_CASE("Finished list and summary", "[orchestrator][finished]")
                                          std::string(static_cast<std::size_t>(index % 7), '\xc3'));
             runs.push_back(makeRun(std::format("pr-{}-20261113-150847", index), std::move(state)));
         }
-        auto const detail = orchestrator::summarize(Counts { 0, 4, 0, 0, 1000 }, runs).detail;
-        CHECK(detail.size() <= orchestrator::MaxSummaryDetailBytes);
+        auto const detail = norca::summarize(Counts { 0, 4, 0, 0, 1000 }, runs).detail;
+        CHECK(detail.size() <= norca::MaxSummaryDetailBytes);
         CHECK_FALSE(detail.contains('\x1b'));
         CHECK(isWellFormed(detail));
         auto const lastLine = std::string_view { detail }.substr(detail.rfind('\n') + 1);
@@ -412,18 +412,18 @@ TEST_CASE("Finished list and summary", "[orchestrator][finished]")
     }
 }
 
-TEST_CASE("a closed run's line reads closed", "[orchestrator][finished][workers]")
+TEST_CASE("a closed run's line reads closed", "[norca][finished][workers]")
 {
-    CHECK(orchestrator::endedText(Ended::Closed) == "closed");
+    CHECK(norca::endedText(Ended::Closed) == "closed");
     auto const runs = std::array { makeRun("pr-1-20261113-150847",
                                            Finished { .ended = Ended::Closed,
                                                       .fate = Fate::Removed,
                                                       .entries = {},
                                                       .seen = Seen::New,
                                                       .endedWallMs = NowMs }) };
-    CHECK(orchestrator::runStateText(runs.front()) == "closed, worktree removed, new");
+    CHECK(norca::runStateText(runs.front()) == "closed, worktree removed, new");
     // A normal finish: counted as new, as a completed run is.
-    CHECK(orchestrator::newFinishedCount(runs) == 1);
-    CHECK(orchestrator::summarize(Counts { 0, 4, 0, 0, 1 }, runs).detail
+    CHECK(norca::newFinishedCount(runs) == 1);
+    CHECK(norca::summarize(Counts { 0, 4, 0, 0, 1 }, runs).detail
           == "⬢ agents 0/4 · ✓1 new\npr-1-20261113-150847 · contour · opus · closed, worktree removed, new");
 }

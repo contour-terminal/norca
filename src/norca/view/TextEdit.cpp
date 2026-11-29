@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/view/TextEdit.hpp>
+#include <norca/view/TextEdit.hpp>
 
 #include <algorithm>
 #include <array>
 #include <ranges>
 
-#include <orchestrator/view/Keys.hpp>
+#include <norca/view/Keys.hpp>
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 namespace
@@ -87,4 +87,4 @@ void applyTextEdit(std::string& text, TextEdit edit)
     }
 }
 
-} // namespace orchestrator::view
+} // namespace norca::view

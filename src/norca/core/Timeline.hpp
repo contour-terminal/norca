@@ -6,11 +6,11 @@
 #include <cstdint>
 #include <span>
 
-#include <orchestrator/core/Run.hpp>
+#include <norca/core/Run.hpp>
 
 /// What the agents did over the last day, hour by hour, as the dashboard charts it: read from the runs'
 /// histories and statistics, so it needs nothing the runs do not already keep.
-namespace orchestrator
+namespace norca
 {
 
 /// How many buckets a timeline has.
@@ -37,4 +37,4 @@ struct Timeline
 /// @return What they did over the last TimelineBuckets hours.
 [[nodiscard]] Timeline timelineOf(std::span<Run const> runs, uint64_t nowWallMs);
 
-} // namespace orchestrator
+} // namespace norca

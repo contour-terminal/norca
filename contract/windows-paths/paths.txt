@@ -1,6 +1,6 @@
 # The Windows grammar of a normalised absolute path a guest hands the host (a `cwd`, a `path:<root>`
 # argument): the host's vtextension::isNormalisedAbsolutePath(…, PathStyle::Windows) and the guest's
-# orchestrator::detail::isNormalisedAbsolute both apply it. Both test suites read this file, so the two copies
+# norca::detail::isNormalisedAbsolute both apply it. Both test suites read this file, so the two copies
 # cannot drift apart. The guest also accepts a POSIX host's paths, so no row starts with `/`.
 #
 # One row per line: the value, a TAB, and `accept` or `refuse`. A line starting with `#` is a comment, and an

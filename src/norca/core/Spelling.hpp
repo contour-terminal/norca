@@ -6,7 +6,7 @@
 #include <cstddef>
 #include <string_view>
 
-namespace orchestrator
+namespace norca
 {
 
 /// One row of a table that names what a string a tool prints means.
@@ -30,4 +30,4 @@ template <typename Meaning, std::size_t N>
     return row != table.end() ? row->meaning : fallback;
 }
 
-} // namespace orchestrator
+} // namespace norca

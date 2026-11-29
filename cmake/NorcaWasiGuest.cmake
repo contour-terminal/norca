@@ -1,14 +1,14 @@
 # Builds C++ WebAssembly guests (wasm32-wasip1 reactors) in sub-builds of their own, with a WASI C++ toolchain.
 #
-# Included only with ORCHESTRATOR_GUEST, which then needs such a toolchain: clang with the
+# Included only with NORCA_GUEST, which then needs such a toolchain: clang with the
 # wasm32-wasip1 target, wasm-ld, llvm-ar and a sysroot holding wasi-libc and libc++. They are looked for in
 #
 #   1. WASI_SDK_PREFIX, the cache variable, else the environment variable: a wasi-sdk (>= 34) install;
 #   2. else the system: clang, wasm-ld and llvm-ar on PATH, the sysroot at /usr/share/wasi-sysroot.
 #
 # What is found is proven by building a C++23 reactor with it, and a missing piece fails the configuration
-# here, naming it, rather than mid-build. The guests' toolchain file is ORCHESTRATOR_WASI_CXX_TOOLCHAIN_FILE;
-# orchestrator_add_wasm_cxx_guest() hands it what was found.
+# here, naming it, rather than mid-build. The guests' toolchain file is NORCA_WASI_CXX_TOOLCHAIN_FILE;
+# norca_add_wasm_cxx_guest() hands it what was found.
 
 include(ExternalProject)
 
@@ -19,33 +19,33 @@ endif()
 
 set(WASI_SDK_PREFIX "" CACHE PATH
     "A wasi-sdk (>= 34) for the C++ WebAssembly guests; empty: the environment's WASI_SDK_PREFIX, else the system")
-set(ORCHESTRATOR_WASI_CXX_TOOLCHAIN_FILE "${CMAKE_CURRENT_LIST_DIR}/toolchains/wasm32-wasip1.cmake")
+set(NORCA_WASI_CXX_TOOLCHAIN_FILE "${CMAKE_CURRENT_LIST_DIR}/toolchains/wasm32-wasip1.cmake")
 
 # The toolchain's programs, as `<variable the toolchain file reads>:<program name>`.
-set(_orchestrator_wasi_tools
-    ORCHESTRATOR_WASI_C_COMPILER:clang
-    ORCHESTRATOR_WASI_CXX_COMPILER:clang++
-    ORCHESTRATOR_WASI_LINKER:wasm-ld
-    ORCHESTRATOR_WASI_AR:llvm-ar
-    ORCHESTRATOR_WASI_RANLIB:llvm-ranlib
+set(_norca_wasi_tools
+    NORCA_WASI_C_COMPILER:clang
+    NORCA_WASI_CXX_COMPILER:clang++
+    NORCA_WASI_LINKER:wasm-ld
+    NORCA_WASI_AR:llvm-ar
+    NORCA_WASI_RANLIB:llvm-ranlib
 )
 # Every variable the toolchain file reads.
-set(_orchestrator_wasi_variables ORCHESTRATOR_WASI_SYSROOT ORCHESTRATOR_WASI_CMAKE_DIR)
-foreach(_row IN LISTS _orchestrator_wasi_tools)
+set(_norca_wasi_variables NORCA_WASI_SYSROOT NORCA_WASI_CMAKE_DIR)
+foreach(_row IN LISTS _norca_wasi_tools)
     string(REGEX REPLACE ":.*" "" _variable "${_row}")
-    list(APPEND _orchestrator_wasi_variables ${_variable})
+    list(APPEND _norca_wasi_variables ${_variable})
 endforeach()
 
 # Fails the configuration with the one message a missing toolchain gets.
 # Its arguments are concatenated into what is missing.
-function(_orchestrator_wasi_cxx_missing)
+function(_norca_wasi_cxx_missing)
     string(CONCAT _what ${ARGN})
-    message(FATAL_ERROR "ORCHESTRATOR_GUEST needs a WASI C++ toolchain: ${_what}. "
+    message(FATAL_ERROR "NORCA_GUEST needs a WASI C++ toolchain: ${_what}. "
                         "Set WASI_SDK_PREFIX to a wasi-sdk >= 34.")
 endfunction()
 
-# Sets every variable of _orchestrator_wasi_variables in the caller's scope, from a wasi-sdk or the system.
-function(_orchestrator_wasi_cxx_locate)
+# Sets every variable of _norca_wasi_variables in the caller's scope, from a wasi-sdk or the system.
+function(_norca_wasi_cxx_locate)
     set(_prefix "${WASI_SDK_PREFIX}")
     if(NOT _prefix AND NOT "$ENV{WASI_SDK_PREFIX}" STREQUAL "")
         set(_prefix "$ENV{WASI_SDK_PREFIX}")
@@ -55,65 +55,65 @@ function(_orchestrator_wasi_cxx_locate)
         # Absolute, a relative one taken against the source tree: the tools' paths are handed to sub-builds
         # running elsewhere, and -fuse-ld takes the linker's path as it is.
         cmake_path(ABSOLUTE_PATH _prefix BASE_DIRECTORY "${CMAKE_SOURCE_DIR}" NORMALIZE)
-        foreach(_row IN LISTS _orchestrator_wasi_tools)
+        foreach(_row IN LISTS _norca_wasi_tools)
             string(REGEX REPLACE ":.*" "" _variable "${_row}")
             string(REGEX REPLACE "^[^:]*:" "" _tool "${_row}")
             set(_path "${_prefix}/bin/${_tool}${CMAKE_EXECUTABLE_SUFFIX}")
             if(NOT EXISTS "${_path}")
-                _orchestrator_wasi_cxx_missing("no ${_tool} at ${_path}")
+                _norca_wasi_cxx_missing("no ${_tool} at ${_path}")
             endif()
             set(${_variable} "${_path}" PARENT_SCOPE)
         endforeach()
         set(_sysroot "${_prefix}/share/wasi-sysroot")
         if(EXISTS "${_prefix}/share/cmake/Platform/WASI.cmake")
-            set(ORCHESTRATOR_WASI_CMAKE_DIR "${_prefix}/share/cmake" PARENT_SCOPE)
+            set(NORCA_WASI_CMAKE_DIR "${_prefix}/share/cmake" PARENT_SCOPE)
         else()
-            set(ORCHESTRATOR_WASI_CMAKE_DIR "" PARENT_SCOPE)
+            set(NORCA_WASI_CMAKE_DIR "" PARENT_SCOPE)
         endif()
     else()
-        foreach(_row IN LISTS _orchestrator_wasi_tools)
+        foreach(_row IN LISTS _norca_wasi_tools)
             string(REGEX REPLACE ":.*" "" _variable "${_row}")
             string(REGEX REPLACE "^[^:]*:" "" _tool "${_row}")
             find_program(_path NAMES ${_tool} NO_CACHE)
             if(NOT _path)
-                _orchestrator_wasi_cxx_missing("no ${_tool} on PATH, and WASI_SDK_PREFIX is not set")
+                _norca_wasi_cxx_missing("no ${_tool} on PATH, and WASI_SDK_PREFIX is not set")
             endif()
             set(${_variable} "${_path}" PARENT_SCOPE)
             unset(_path)
         endforeach()
         set(_sysroot "/usr/share/wasi-sysroot")
-        set(ORCHESTRATOR_WASI_CMAKE_DIR "" PARENT_SCOPE)
+        set(NORCA_WASI_CMAKE_DIR "" PARENT_SCOPE)
     endif()
 
     if(NOT IS_DIRECTORY "${_sysroot}")
-        _orchestrator_wasi_cxx_missing("no WASI sysroot at ${_sysroot}")
+        _norca_wasi_cxx_missing("no WASI sysroot at ${_sysroot}")
     endif()
     if(NOT IS_DIRECTORY "${_sysroot}/include/c++/v1" AND NOT IS_DIRECTORY "${_sysroot}/include/wasm32-wasip1/c++/v1")
-        _orchestrator_wasi_cxx_missing("the WASI sysroot ${_sysroot} holds no libc++")
+        _norca_wasi_cxx_missing("the WASI sysroot ${_sysroot} holds no libc++")
     endif()
-    set(ORCHESTRATOR_WASI_SYSROOT "${_sysroot}" PARENT_SCOPE)
+    set(NORCA_WASI_SYSROOT "${_sysroot}" PARENT_SCOPE)
 endfunction()
 
 # Proves the toolchain by configuring and building a C++23 reactor with it, once per toolchain: the result is
 # cached under what was found and the compiler's own version, so that an SDK replaced at the same prefix, or
 # one that no longer runs, is proven again.
-function(_orchestrator_wasi_cxx_prove)
-    set(_flags ${_orchestrator_wasi_toolchain_args})
+function(_norca_wasi_cxx_prove)
+    set(_flags ${_norca_wasi_toolchain_args})
     execute_process(
-        COMMAND "${ORCHESTRATOR_WASI_CXX_COMPILER}" --version
+        COMMAND "${NORCA_WASI_CXX_COMPILER}" --version
         RESULT_VARIABLE _version_result
         OUTPUT_VARIABLE _version
         ERROR_VARIABLE _version
         OUTPUT_STRIP_TRAILING_WHITESPACE)
     if(NOT _version_result EQUAL 0)
         string(REGEX MATCH "[^\n]+" _cause "${_version}")
-        _orchestrator_wasi_cxx_missing("${ORCHESTRATOR_WASI_CXX_COMPILER} does not run (${_cause})")
+        _norca_wasi_cxx_missing("${NORCA_WASI_CXX_COMPILER} does not run (${_cause})")
     endif()
     # One line: a cache entry is truncated at its first newline, and a key that differs from what was cached is
     # proven again on every configuration.
     string(REPLACE "\n" " " _version "${_version}")
     set(_key ${_flags} "${_version}")
-    if("${_key}" STREQUAL "${_ORCHESTRATOR_WASI_CXX_PROVEN}")
+    if("${_key}" STREQUAL "${_NORCA_WASI_CXX_PROVEN}")
         return()
     endif()
 
@@ -164,27 +164,27 @@ add_executable(reactor Reactor.cpp)
             string(REGEX REPLACE ".*\n" "" _cause "${_cause}")
         endif()
         string(STRIP "${_cause}" _cause)
-        _orchestrator_wasi_cxx_missing(
-            "${ORCHESTRATOR_WASI_CXX_COMPILER} with the sysroot ${ORCHESTRATOR_WASI_SYSROOT} cannot build a C++23 reactor "
+        _norca_wasi_cxx_missing(
+            "${NORCA_WASI_CXX_COMPILER} with the sysroot ${NORCA_WASI_SYSROOT} cannot build a C++23 reactor "
             "for wasm32-wasip1 (${_cause})")
     endif()
-    set(_ORCHESTRATOR_WASI_CXX_PROVEN "${_key}" CACHE INTERNAL "The WASI C++ toolchain a C++23 reactor was built with")
+    set(_NORCA_WASI_CXX_PROVEN "${_key}" CACHE INTERNAL "The WASI C++ toolchain a C++23 reactor was built with")
 endfunction()
 
-_orchestrator_wasi_cxx_locate()
+_norca_wasi_cxx_locate()
 # What every configuration built with the toolchain is handed: the toolchain file, and what it reads.
-set(_orchestrator_wasi_toolchain_args "-DCMAKE_TOOLCHAIN_FILE=${ORCHESTRATOR_WASI_CXX_TOOLCHAIN_FILE}")
-foreach(_variable IN LISTS _orchestrator_wasi_variables)
-    list(APPEND _orchestrator_wasi_toolchain_args "-D${_variable}=${${_variable}}")
+set(_norca_wasi_toolchain_args "-DCMAKE_TOOLCHAIN_FILE=${NORCA_WASI_CXX_TOOLCHAIN_FILE}")
+foreach(_variable IN LISTS _norca_wasi_variables)
+    list(APPEND _norca_wasi_toolchain_args "-D${_variable}=${${_variable}}")
 endforeach()
-_orchestrator_wasi_cxx_prove()
-message(STATUS "WASI C++ toolchain: ${ORCHESTRATOR_WASI_CXX_COMPILER}, sysroot ${ORCHESTRATOR_WASI_SYSROOT}")
+_norca_wasi_cxx_prove()
+message(STATUS "WASI C++ toolchain: ${NORCA_WASI_CXX_COMPILER}, sysroot ${NORCA_WASI_SYSROOT}")
 
 # The separator a list value is written with in a guest's CMAKE_ARGS: ExternalProject would split a `;`.
-set(ORCHESTRATOR_WASM_CXX_LIST_SEPARATOR "|")
+set(NORCA_WASM_CXX_LIST_SEPARATOR "|")
 
 # glaze, as cmake/Dependencies.cmake fetched it: its source tree is handed to the guest's FetchContent.
-set(_orchestrator_wasi_glaze_args "-DFETCHCONTENT_SOURCE_DIR_GLAZE=${glaze_SOURCE_DIR}")
+set(_norca_wasi_glaze_args "-DFETCHCONTENT_SOURCE_DIR_GLAZE=${glaze_SOURCE_DIR}")
 
 # core-cpp and libunicode, for a guest's terminal UI (core::tui_core): the fetched core-cpp and libunicode's
 # source tree are handed to the guest's FetchContent, so a sub-build fetches neither. libunicode's tables are
@@ -192,29 +192,29 @@ set(_orchestrator_wasi_glaze_args "-DFETCHCONTENT_SOURCE_DIR_GLAZE=${glaze_SOURC
 # cannot run; it takes the tables the native build generated, and every guest's sub-build waits for that
 # build. An installed libunicode has no source tree to hand over.
 if(NOT libunicode_SOURCE_DIR OR NOT TARGET unicode::unicode)
-    message(FATAL_ERROR "ORCHESTRATOR_GUEST needs libunicode built from source (a fetched one): an installed one has no source tree to build a WebAssembly guest's from.")
+    message(FATAL_ERROR "NORCA_GUEST needs libunicode built from source (a fetched one): an installed one has no source tree to build a WebAssembly guest's from.")
 endif()
-get_target_property(_orchestrator_wasi_unicode_target unicode::unicode ALIASED_TARGET)
-if(NOT _orchestrator_wasi_unicode_target)
-    set(_orchestrator_wasi_unicode_target unicode::unicode)
+get_target_property(_norca_wasi_unicode_target unicode::unicode ALIASED_TARGET)
+if(NOT _norca_wasi_unicode_target)
+    set(_norca_wasi_unicode_target unicode::unicode)
 endif()
-set(_orchestrator_wasi_tui_args
+set(_norca_wasi_tui_args
     "-DFETCHCONTENT_SOURCE_DIR_CORE-CPP=${core-cpp_SOURCE_DIR}"
     "-DFETCHCONTENT_SOURCE_DIR_LIBUNICODE=${libunicode_SOURCE_DIR}")
 
-# orchestrator_add_wasm_cxx_guest(NAME <name> SOURCE_DIR <dir> OUTPUT_VAR <var> [CMAKE_ARGS <args>...])
+# norca_add_wasm_cxx_guest(NAME <name> SOURCE_DIR <dir> OUTPUT_VAR <var> [CMAKE_ARGS <args>...])
 #
 # Builds the CMake project at <dir> with the WASI C++ toolchain, offline (FETCHCONTENT_FULLY_DISCONNECTED),
 # with glaze, core-cpp and libunicode's sources handed over as above, in a sub-build of its own: ExternalProject <name>_wasm_cxx, run on every build so that it sees its own
 # sources change, behind the target <name>_wasm. The project builds an executable target named <name>, which
 # lands at ${CMAKE_BINARY_DIR}/wasm/<name>.wasm; that path is set in <var> in the caller's scope. Extra
 # CMAKE_ARGS go to the project's configuration last; a list value in them is joined with
-# ORCHESTRATOR_WASM_CXX_LIST_SEPARATOR, and arrives as a list.
-function(orchestrator_add_wasm_cxx_guest)
+# NORCA_WASM_CXX_LIST_SEPARATOR, and arrives as a list.
+function(norca_add_wasm_cxx_guest)
     cmake_parse_arguments(_ARG "" "NAME;SOURCE_DIR;OUTPUT_VAR" "CMAKE_ARGS" ${ARGN})
     foreach(_required IN ITEMS NAME SOURCE_DIR OUTPUT_VAR)
         if(NOT _ARG_${_required})
-            message(FATAL_ERROR "orchestrator_add_wasm_cxx_guest: ${_required} is required")
+            message(FATAL_ERROR "norca_add_wasm_cxx_guest: ${_required} is required")
         endif()
     endforeach()
 
@@ -227,16 +227,16 @@ function(orchestrator_add_wasm_cxx_guest)
         # Not every guest uses glaze, the terminal UI or FetchContent; the arguments that hand them over are
         # no warning.
         CMAKE_ARGS --no-warn-unused-cli
-                   ${_orchestrator_wasi_toolchain_args}
+                   ${_norca_wasi_toolchain_args}
                    -DCMAKE_BUILD_TYPE=Release
                    -DFETCHCONTENT_FULLY_DISCONNECTED=ON
-                   ${_orchestrator_wasi_glaze_args}
-                   ${_orchestrator_wasi_tui_args}
+                   ${_norca_wasi_glaze_args}
+                   ${_norca_wasi_tui_args}
                    "-DCMAKE_RUNTIME_OUTPUT_DIRECTORY=${_output_dir}"
                    ${_ARG_CMAKE_ARGS}
-        LIST_SEPARATOR "${ORCHESTRATOR_WASM_CXX_LIST_SEPARATOR}"
+        LIST_SEPARATOR "${NORCA_WASM_CXX_LIST_SEPARATOR}"
         # libunicode's generated tables, which the guest's libunicode is built from.
-        DEPENDS ${_orchestrator_wasi_unicode_target}
+        DEPENDS ${_norca_wasi_unicode_target}
         BUILD_ALWAYS ON
         BUILD_BYPRODUCTS "${_output}"
         INSTALL_COMMAND ""

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/view/WorkBoard.hpp>
+#include <norca/view/WorkBoard.hpp>
 
 #include <core/tui/Canvas.hpp>
 
@@ -20,15 +20,15 @@
 #include <variant>
 #include <vector>
 
-#include <orchestrator/view/Band.hpp>
-#include <orchestrator/view/NavInput.hpp>
-#include <orchestrator/view/Sections.hpp>
-#include <orchestrator/view/StartDialog.hpp>
-#include <orchestrator/view/Theme.hpp>
+#include <norca/view/Band.hpp>
+#include <norca/view/NavInput.hpp>
+#include <norca/view/Sections.hpp>
+#include <norca/view/StartDialog.hpp>
+#include <norca/view/Theme.hpp>
 
 using namespace std::string_view_literals;
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 namespace
@@ -593,7 +593,7 @@ bool isGroupFolded(Engine const& engine, WorkGroup group) noexcept
     auto const& row = WorkGroupRows[std::to_underlying(group)];
     if (auto const choice = engine.foldChoiceOf(row.foldKey))
         return *choice == FoldChoice::Folded;
-    auto const builtIn = row.fold == orchestrator::FoldDefault::Folded;
+    auto const builtIn = row.fold == norca::FoldDefault::Folded;
     // A fold key stored before choices toggled the row's built-in default, whatever `work.folded` says now.
     if (engine.isFolded(row.foldKey))
         return !builtIn;
@@ -1162,4 +1162,4 @@ void WorkBoardView::render(Canvas& canvas)
 
 // }}}
 
-} // namespace orchestrator::view
+} // namespace norca::view

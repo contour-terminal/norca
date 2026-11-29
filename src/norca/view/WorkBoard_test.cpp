@@ -15,18 +15,18 @@
 #include <variant>
 #include <vector>
 
-#include <orchestrator/core/WorkItems.hpp>
-#include <orchestrator/view/Actions.hpp>
-#include <orchestrator/view/Dashboard.hpp>
-#include <orchestrator/view/Keys.hpp>
-#include <orchestrator/view/ViewFixtures.hpp>
-#include <orchestrator/view/WorkBoard.hpp>
+#include <norca/core/WorkItems.hpp>
+#include <norca/view/Actions.hpp>
+#include <norca/view/Dashboard.hpp>
+#include <norca/view/Keys.hpp>
+#include <norca/view/ViewFixtures.hpp>
+#include <norca/view/WorkBoard.hpp>
 
 using namespace std::string_literals;
 using namespace std::string_view_literals;
-using namespace orchestrator;
-using namespace orchestrator::view;
-using namespace orchestrator::view::test;
+using namespace norca;
+using namespace norca::view;
+using namespace norca::view::test;
 using core::tui::Size;
 
 namespace
@@ -98,7 +98,7 @@ struct BoardLines
 
 } // namespace
 
-TEST_CASE("Work view: w switches views and back", "[orchestrator][view][work]")
+TEST_CASE("Work view: w switches views and back", "[norca][view][work]")
 {
     auto fixture = DashboardFixture { workWorld(), Wide };
     static_cast<void>(fixture.screen());
@@ -127,7 +127,7 @@ TEST_CASE("Work view: w switches views and back", "[orchestrator][view][work]")
           == std::vector { WorkFocus::Filter, WorkFocus::RepoChip, WorkFocus::SortChip, WorkFocus::List });
 }
 
-TEST_CASE("Work view: groups in order, Everything else folded", "[orchestrator][view][work]")
+TEST_CASE("Work view: groups in order, Everything else folded", "[norca][view][work]")
 {
     auto const engine = bootEngine(workWorld());
     auto const board = BoardLines { engine };
@@ -159,7 +159,7 @@ TEST_CASE("Work view: groups in order, Everything else folded", "[orchestrator][
     CHECK(row->contains("◆ In Review"));
 }
 
-TEST_CASE("Work view: z folds the selected row's group and the fold persists", "[orchestrator][view][work]")
+TEST_CASE("Work view: z folds the selected row's group and the fold persists", "[norca][view][work]")
 {
     auto fixture = DashboardFixture { workWorld(), Wide };
     CHECK(fixture.dashboard.input("w").empty());
@@ -187,7 +187,7 @@ TEST_CASE("Work view: z folds the selected row's group and the fold persists", "
     CHECK(std::ranges::contains(groupOf(BoardLines { fixture.engine }, "Everything else"), "#2380"s));
 }
 
-TEST_CASE("Work view: s switches to one flat list by last update, persisted", "[orchestrator][view][work]")
+TEST_CASE("Work view: s switches to one flat list by last update, persisted", "[norca][view][work]")
 {
     auto fixture = DashboardFixture { workWorld(), Wide };
     CHECK(fixture.dashboard.input("w").empty());
@@ -205,7 +205,7 @@ TEST_CASE("Work view: s switches to one flat list by last update, persisted", "[
     CHECK(fixture.screen().contains("sort: last update"));
 }
 
-TEST_CASE("Work view: the filter, the repository chip and Esc", "[orchestrator][view][work]")
+TEST_CASE("Work view: the filter, the repository chip and Esc", "[norca][view][work]")
 {
     auto fixture = DashboardFixture { workWorld(), Wide };
     CHECK(fixture.dashboard.input("w/2375").empty());
@@ -250,7 +250,7 @@ TEST_CASE("Work view: the filter, the repository chip and Esc", "[orchestrator][
 }
 
 TEST_CASE("Work view: the selection stays in view while it moves and the list scrolls",
-          "[orchestrator][view][work]")
+          "[norca][view][work]")
 {
     auto world = workWorld();
     world.prs = { .text = manyPrs(60) };
@@ -287,7 +287,7 @@ TEST_CASE("Work view: the selection stays in view while it moves and the list sc
     CHECK(work.scroll == 1);
 }
 
-TEST_CASE("Work view: a long list draws only its visible lines", "[orchestrator][view][work]")
+TEST_CASE("Work view: a long list draws only its visible lines", "[norca][view][work]")
 {
     auto world = workWorld();
     world.prs = { "github/prs-100.json" };
@@ -310,7 +310,7 @@ TEST_CASE("Work view: a long list draws only its visible lines", "[orchestrator]
     CHECK(fixture.dashboard.rowBuilds() == builds + 1);
 }
 
-TEST_CASE("Work view: o opens the selected MR or ticket", "[orchestrator][view][work]")
+TEST_CASE("Work view: o opens the selected MR or ticket", "[norca][view][work]")
 {
     auto fixture = DashboardFixture { workWorld(), Wide };
     CHECK(fixture.dashboard.input("w").empty());
@@ -327,7 +327,7 @@ TEST_CASE("Work view: o opens the selected MR or ticket", "[orchestrator][view][
 }
 
 TEST_CASE("Work view: the frame asks for any-motion reporting while it is shown",
-          "[orchestrator][view][work]")
+          "[norca][view][work]")
 {
     auto fixture = DashboardFixture { workWorld(), Wide };
     CHECK_FALSE(fixture.dashboard.frame().contains(AnyMotionOn));
@@ -341,7 +341,7 @@ TEST_CASE("Work view: the frame asks for any-motion reporting while it is shown"
     CHECK_FALSE(fixture.dashboard.frame().contains(AnyMotionOff));
 }
 
-TEST_CASE("Work view: an update's age", "[orchestrator][view][work]")
+TEST_CASE("Work view: an update's age", "[norca][view][work]")
 {
     CHECK(updateAgeText(45'000) == "45s");
     CHECK(updateAgeText((12 * 60'000) + 59'000) == "12m");
@@ -349,7 +349,7 @@ TEST_CASE("Work view: an update's age", "[orchestrator][view][work]")
     CHECK(updateAgeText((uint64_t { 2 } * 86'400'000) + 3'600'000) == "2d");
 }
 
-TEST_CASE("Work view: an age changes once the rest of its unit passed", "[orchestrator][view][work]")
+TEST_CASE("Work view: an age changes once the rest of its unit passed", "[norca][view][work]")
 {
     CHECK(untilAgeChanges(45'400) == 600);
     CHECK(untilAgeChanges(uint64_t { 12 } * 60'000) == 60'000);
@@ -358,7 +358,7 @@ TEST_CASE("Work view: an age changes once the rest of its unit passed", "[orches
 }
 
 TEST_CASE("Work view: the hidden Fleet and Focus ask for no wake and read nothing",
-          "[orchestrator][view][work]")
+          "[norca][view][work]")
 {
     auto fixture = DashboardFixture { workWorld(), Wide };
     static_cast<void>(fixture.screen());
@@ -394,7 +394,7 @@ TEST_CASE("Work view: the hidden Fleet and Focus ask for no wake and read nothin
 }
 
 TEST_CASE("Work view: the configured folds, the user's choice, a fold stored before",
-          "[orchestrator][view][work]")
+          "[norca][view][work]")
 {
     auto const configured = [](std::string_view work) {
         auto world = workWorld();
@@ -436,7 +436,7 @@ TEST_CASE("Work view: the configured folds, the user's choice, a fold stored bef
           == UiAction { SetFoldAction { .group = "work/needs-you", .choice = FoldChoice::Folded } });
 }
 
-TEST_CASE("Work view: fold_empty false shows every group's heading", "[orchestrator][view][work]")
+TEST_CASE("Work view: fold_empty false shows every group's heading", "[norca][view][work]")
 {
     // One pull request whose pipeline fails, and nothing else: every item is Needs you's.
     auto const needsYouOnly = [](std::string_view work) {
@@ -462,7 +462,7 @@ TEST_CASE("Work view: fold_empty false shows every group's heading", "[orchestra
     CHECK(headings(bootEngine(needsYouOnly(R"({ "fold_empty": false })"))) == 5);
 }
 
-TEST_CASE("Work view: h and l step the repository chip", "[orchestrator][view][work]")
+TEST_CASE("Work view: h and l step the repository chip", "[norca][view][work]")
 {
     auto world = workWorld();
     world.repos = R"([ { "name": "contour", "path": "~/projects/contour", "forge": "github" },
@@ -477,7 +477,7 @@ TEST_CASE("Work view: h and l step the repository chip", "[orchestrator][view][w
 }
 
 TEST_CASE("Work view: on the sort chip, left, right, h and l toggle the sort (Decision 16)",
-          "[orchestrator][view][work]")
+          "[norca][view][work]")
 {
     auto fixture = DashboardFixture { workWorld(), Wide };
     CHECK(fixture.dashboard.input("w\t\t\t").empty());
@@ -493,7 +493,7 @@ TEST_CASE("Work view: on the sort chip, left, right, h and l toggle the sort (De
 }
 
 TEST_CASE("Work view: Ctrl+D and Ctrl+U move by half the lines shown; G and gg to the ends",
-          "[orchestrator][view][work]")
+          "[norca][view][work]")
 {
     auto world = workWorld();
     world.prs = { .text = manyPrs(60) };
@@ -520,7 +520,7 @@ TEST_CASE("Work view: Ctrl+D and Ctrl+U move by half the lines shown; G and gg t
     CHECK(work.selected == 0);
 }
 
-TEST_CASE("Work view: the bar names next_value's first key", "[orchestrator][view][work]")
+TEST_CASE("Work view: the bar names next_value's first key", "[norca][view][work]")
 {
     CHECK(workBarText(std::nullopt, 200, NavKeys::defaults(VimKeys::On)).contains("→ repository"));
     auto world = workWorld();
@@ -531,7 +531,7 @@ TEST_CASE("Work view: the bar names next_value's first key", "[orchestrator][vie
 }
 
 TEST_CASE("Work view: while the filter is typed, Ctrl+D moves nothing and the arrows still move",
-          "[orchestrator][view][work]")
+          "[norca][view][work]")
 {
     auto fixture = DashboardFixture { workWorld(), Wide };
     CHECK(fixture.dashboard.input("w/").empty());
@@ -547,7 +547,7 @@ TEST_CASE("Work view: while the filter is typed, Ctrl+D moves nothing and the ar
 }
 
 TEST_CASE("Work view: the filter's esc keeps it and a second esc clears it; / types it again",
-          "[orchestrator][view][work][workboard]")
+          "[norca][view][work][workboard]")
 {
     auto fixture = DashboardFixture { workWorld(), Wide };
     CHECK(fixture.dashboard.input("w/jkq").empty());
@@ -573,7 +573,7 @@ TEST_CASE("Work view: the filter's esc keeps it and a second esc clears it; / ty
 }
 
 TEST_CASE("Work view: the automation chip shows the switch, and only with rules",
-          "[orchestrator][view][work][automation]")
+          "[norca][view][work][automation]")
 {
     auto without = DashboardFixture { workWorld(), Wide };
     CHECK(without.dashboard.input("w").empty());
@@ -594,7 +594,7 @@ TEST_CASE("Work view: the automation chip shows the switch, and only with rules"
 }
 
 TEST_CASE("Work view: an item waiting for a free slot shows it is queued",
-          "[orchestrator][view][work][automation]")
+          "[norca][view][work][automation]")
 {
     auto world = workWorld();
     world.automation = R"({ "enabled": true, "max_agents": 1,

@@ -15,11 +15,11 @@
 #include <string_view>
 #include <vector>
 
-#include <orchestrator/core/AutomationRules.hpp>
-#include <orchestrator/core/Config.hpp>
-#include <orchestrator/core/WorkItems.hpp>
+#include <norca/core/AutomationRules.hpp>
+#include <norca/core/Config.hpp>
+#include <norca/core/WorkItems.hpp>
 
-namespace orchestrator
+namespace norca
 {
 
 /// @param item A Work-view item.
@@ -95,4 +95,4 @@ struct PlanInput
 /// @return What starts now, and what waits.
 [[nodiscard]] AutomationPlan planAutomation(PlanInput const& input);
 
-} // namespace orchestrator
+} // namespace norca

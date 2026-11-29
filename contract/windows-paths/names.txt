@@ -1,5 +1,5 @@
 # The Windows name grammar the host (vtpty::isPlainWindowsName) and the guest
-# (orchestrator::detail::isPlainWindowsName) both apply to one path component. Both test suites read this file,
+# (norca::detail::isPlainWindowsName) both apply to one path component. Both test suites read this file,
 # so the two copies cannot drift apart.
 #
 # One row per line: the value, a TAB, and `accept` or `refuse`. A line starting with `#` is a comment, and an

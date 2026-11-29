@@ -12,21 +12,21 @@
 #include <variant>
 #include <vector>
 
-#include <orchestrator/core/Agents.hpp>
-#include <orchestrator/core/AppliesTo.hpp>
-#include <orchestrator/core/AutomationRules.hpp>
-#include <orchestrator/core/HostPaths.hpp>
-#include <orchestrator/core/IssueSources.hpp>
-#include <orchestrator/core/Model.hpp>
-#include <orchestrator/core/NavKeys.hpp>
-#include <orchestrator/core/Permissions.hpp>
-#include <orchestrator/core/Plugins.hpp>
-#include <orchestrator/core/Provider.hpp>
-#include <orchestrator/core/QuickReplies.hpp>
-#include <orchestrator/core/TaskRoles.hpp>
-#include <orchestrator/core/WorkGroups.hpp>
+#include <norca/core/Agents.hpp>
+#include <norca/core/AppliesTo.hpp>
+#include <norca/core/AutomationRules.hpp>
+#include <norca/core/HostPaths.hpp>
+#include <norca/core/IssueSources.hpp>
+#include <norca/core/Model.hpp>
+#include <norca/core/NavKeys.hpp>
+#include <norca/core/Permissions.hpp>
+#include <norca/core/Plugins.hpp>
+#include <norca/core/Provider.hpp>
+#include <norca/core/QuickReplies.hpp>
+#include <norca/core/TaskRoles.hpp>
+#include <norca/core/WorkGroups.hpp>
 
-namespace orchestrator
+namespace norca
 {
 
 /// The id of the task that stands in for topics when no configured task applies to them, and the one it
@@ -390,4 +390,4 @@ class Config
 /// @return The duration, or nothing if @p text is not one.
 [[nodiscard]] std::optional<std::chrono::milliseconds> parseDuration(std::string_view text) noexcept;
 
-} // namespace orchestrator
+} // namespace norca

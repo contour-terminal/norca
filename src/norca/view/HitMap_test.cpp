@@ -6,18 +6,18 @@
 #include <iterator>
 #include <vector>
 
-#include <orchestrator/core/WorkItems.hpp>
-#include <orchestrator/view/Dashboard.hpp>
-#include <orchestrator/view/HitMap.hpp>
-#include <orchestrator/view/ViewFixtures.hpp>
-#include <orchestrator/view/WorkBoard.hpp>
+#include <norca/core/WorkItems.hpp>
+#include <norca/view/Dashboard.hpp>
+#include <norca/view/HitMap.hpp>
+#include <norca/view/ViewFixtures.hpp>
+#include <norca/view/WorkBoard.hpp>
 
-using orchestrator::view::Hit;
-using orchestrator::view::HitKind;
-using orchestrator::view::HitMap;
-using orchestrator::view::HitRecorder;
+using norca::view::Hit;
+using norca::view::HitKind;
+using norca::view::HitMap;
+using norca::view::HitRecorder;
 
-TEST_CASE("the hit map answers what was drawn last first", "[orchestrator][view][mouse]")
+TEST_CASE("the hit map answers what was drawn last first", "[norca][view][mouse]")
 {
     auto map = HitMap {};
     map.add({ .x = 0, .y = 0, .width = 40, .height = 20 }, Hit { .kind = HitKind::FleetPane });
@@ -34,7 +34,7 @@ TEST_CASE("the hit map answers what was drawn last first", "[orchestrator][view]
     CHECK(map.hitsAt(2, 4).empty());
 }
 
-TEST_CASE("a hit recorder records in its canvas's coordinates", "[orchestrator][view][mouse]")
+TEST_CASE("a hit recorder records in its canvas's coordinates", "[norca][view][mouse]")
 {
     auto map = HitMap {};
     auto const focus = HitRecorder { map, { .x = 50, .y = 2 } };
@@ -45,10 +45,10 @@ TEST_CASE("a hit recorder records in its canvas's coordinates", "[orchestrator][
 }
 
 TEST_CASE("the Work board records one WorkRow per drawn item line and one WorkScrollbar region",
-          "[orchestrator][view][mouse][work]")
+          "[norca][view][mouse][work]")
 {
-    using namespace orchestrator;
-    using namespace orchestrator::view;
+    using namespace norca;
+    using namespace norca::view;
     auto fixture = test::DashboardFixture { test::workWorld() };
     static_cast<void>(fixture.dashboard.frame());
     CHECK(fixture.dashboard.input("w").empty());

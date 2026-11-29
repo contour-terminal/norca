@@ -14,10 +14,10 @@
 #include <variant>
 #include <vector>
 
-#include <orchestrator/core/Fixtures.hpp>
-#include <orchestrator/core/Overloaded.hpp>
-#include <orchestrator/core/Reconcile.hpp>
-#include <orchestrator/core/Run.hpp>
+#include <norca/core/Fixtures.hpp>
+#include <norca/core/Overloaded.hpp>
+#include <norca/core/Reconcile.hpp>
+#include <norca/core/Run.hpp>
 
 using namespace std::string_literals;
 using namespace std::string_view_literals;
@@ -25,28 +25,28 @@ using namespace std::string_view_literals;
 namespace
 {
 
-using orchestrator::Adopt;
-using orchestrator::AgentStatus;
-using orchestrator::ClosePane;
-using orchestrator::Decision;
-using orchestrator::Ended;
-using orchestrator::Ending;
-using orchestrator::EndStep;
-using orchestrator::Fate;
-using orchestrator::Finished;
-using orchestrator::FixtureRoot;
-using orchestrator::PaneFact;
-using orchestrator::PaneListing;
-using orchestrator::PaneWentAway;
-using orchestrator::PathStyle;
-using orchestrator::PrepareStep;
-using orchestrator::Preparing;
-using orchestrator::ProgramLiveness;
-using orchestrator::Run;
-using orchestrator::RunState;
-using orchestrator::StatusChanged;
-using orchestrator::WorktreeEntry;
-using orchestrator::WorktreeKind;
+using norca::Adopt;
+using norca::AgentStatus;
+using norca::ClosePane;
+using norca::Decision;
+using norca::Ended;
+using norca::Ending;
+using norca::EndStep;
+using norca::Fate;
+using norca::Finished;
+using norca::FixtureRoot;
+using norca::PaneFact;
+using norca::PaneListing;
+using norca::PaneWentAway;
+using norca::PathStyle;
+using norca::PrepareStep;
+using norca::Preparing;
+using norca::ProgramLiveness;
+using norca::Run;
+using norca::RunState;
+using norca::StatusChanged;
+using norca::WorktreeEntry;
+using norca::WorktreeKind;
 
 constexpr auto RunIdText = "pr-2334-20261113-150847"sv;
 constexpr auto MainCheckout = "/home/u/projects/contour"sv;
@@ -135,7 +135,7 @@ constexpr auto StrayPane = "p-stray"sv;
     return Finished { .ended = Ended::Completed,
                       .fate = fate,
                       .entries = std::move(entries),
-                      .seen = orchestrator::Seen::New,
+                      .seen = norca::Seen::New,
                       .endedWallMs = 1 };
 }
 
@@ -144,7 +144,7 @@ constexpr auto StrayPane = "p-stray"sv;
     return Ending { .step = step,
                     .cause = Ended::EndedByYou,
                     .resumedFrom = std::nullopt,
-                    .removal = orchestrator::Removal::NotIssued };
+                    .removal = norca::Removal::NotIssued };
 }
 
 [[nodiscard]] RunState stateOf(State state)
@@ -155,31 +155,31 @@ constexpr auto StrayPane = "p-stray"sv;
         case State::PreparingWorktreeAdd: return Preparing { .step = PrepareStep::WorktreeAdd };
         case State::PreparingCheckout: return Preparing { .step = PrepareStep::Checkout };
         case State::PreparingOpenPane: return Preparing { .step = PrepareStep::OpenPane };
-        case State::Running: return orchestrator::Running {};
-        case State::Blocked: return orchestrator::Blocked {};
-        case State::Done: return orchestrator::Done {};
+        case State::Running: return norca::Running {};
+        case State::Blocked: return norca::Blocked {};
+        case State::Done: return norca::Done {};
         case State::EndingClosePane: return ending(EndStep::ClosePane);
         case State::EndingVerify: return ending(EndStep::Verify);
         case State::EndingStatus: return ending(EndStep::Status);
         case State::FinishedKept: return finished(Fate::Kept);
         case State::FinishedRemoved: return finished(Fate::Removed);
     }
-    return orchestrator::Running {};
+    return norca::Running {};
 }
 
 [[nodiscard]] Run makeRun(std::string const& id, RunState state, std::optional<AgentStatus> lastStatus)
 {
-    auto const usesPane = std::holds_alternative<orchestrator::Running>(state)
-                          || std::holds_alternative<orchestrator::Blocked>(state)
-                          || std::holds_alternative<orchestrator::Done>(state);
+    auto const usesPane = std::holds_alternative<norca::Running>(state)
+                          || std::holds_alternative<norca::Blocked>(state)
+                          || std::holds_alternative<norca::Done>(state);
     auto run = Run {
         .id = id,
         .repo = "contour",
         .repoPath = std::string(MainCheckout),
-        .forge = orchestrator::Forge::GitHub,
+        .forge = norca::Forge::GitHub,
         .remote = "origin",
         .base = "master",
-        .item = orchestrator::ChangeRequestRef { .number = 2334 },
+        .item = norca::ChangeRequestRef { .number = 2334 },
         .url = "https://github.com/contour-terminal/contour/pull/2334",
         .task = "review",
         .model = "opus",
@@ -311,9 +311,9 @@ constexpr auto ReconcileRows = std::array {
     return makeRun(std::string(RunIdText), stateOf(row.state), toOptional(row.lastStatus));
 }
 
-[[nodiscard]] orchestrator::StepContext context(uint64_t monoMs)
+[[nodiscard]] norca::StepContext context(uint64_t monoMs)
 {
-    return orchestrator::StepContext { .mainCheckout = MainCheckout, .wallMs = 2, .monoMs = monoMs };
+    return norca::StepContext { .mainCheckout = MainCheckout, .wallMs = 2, .monoMs = monoMs };
 }
 
 /// Carries decisions out the way a driver does: runs are fed through advance(), closed panes stop being
@@ -323,27 +323,27 @@ void apply(std::vector<Decision> const& decisions,
            std::vector<PaneFact>& panes,
            uint64_t monoMs)
 {
-    auto const feed = [&](std::string_view id, orchestrator::RunInput const& input) {
+    auto const feed = [&](std::string_view id, norca::RunInput const& input) {
         for (auto& run: runs)
         {
             if (run.id == id)
-                std::ignore = orchestrator::advance(run, input, context(monoMs));
+                std::ignore = norca::advance(run, input, context(monoMs));
         }
     };
     for (auto const& decision: decisions)
     {
-        std::visit(orchestrator::Overloaded {
+        std::visit(norca::Overloaded {
                        [&](Adopt const& adopt) {
-                           feed(adopt.run, orchestrator::PaneOpened { .pane = adopt.pane, .monoMs = monoMs });
+                           feed(adopt.run, norca::PaneOpened { .pane = adopt.pane, .monoMs = monoMs });
                        },
                        [&](StatusChanged const& changed) {
-                           feed(changed.run, orchestrator::StatusReported { .status = changed.status });
+                           feed(changed.run, norca::StatusReported { .status = changed.status });
                        },
                        [&](ClosePane const& close) {
                            std::erase_if(panes,
                                          [&](PaneFact const& pane) { return pane.pane == close.pane; });
                        },
-                       [&](PaneWentAway const& away) { feed(away.run, orchestrator::PaneGone {}); },
+                       [&](PaneWentAway const& away) { feed(away.run, norca::PaneGone {}); },
                    },
                    decision);
     }
@@ -381,22 +381,22 @@ void apply(std::vector<Decision> const& decisions,
 
 } // namespace
 
-TEST_CASE("Reconcile.rules", "[orchestrator][reconcile]")
+TEST_CASE("Reconcile.rules", "[norca][reconcile]")
 {
     for (auto const& row: ReconcileRows)
     {
         CAPTURE(row.name);
         auto const runs = std::vector { rowRun(row) };
         auto const panes = panesFor(row.listed, row.paneStatus);
-        auto const decisions = orchestrator::reconcile(runs, panes, ListedMs, Tagged);
+        auto const decisions = norca::reconcile(runs, panes, ListedMs, Tagged);
         CHECK(decisions == expected(row));
         CHECK_FALSE(reportsGoneWhileListed(decisions, panes));
         // The same facts give the same decisions: reconcile keeps no state of its own.
-        CHECK(orchestrator::reconcile(runs, panes, ListedMs, Tagged) == decisions);
+        CHECK(norca::reconcile(runs, panes, ListedMs, Tagged) == decisions);
     }
 }
 
-TEST_CASE("Reconcile.silentAgent", "[orchestrator][reconcile]")
+TEST_CASE("Reconcile.silentAgent", "[norca][reconcile]")
 {
     // A Copilot run reports no status: whatever its tab lists is not its own. Its tab going away still ends
     // it.
@@ -406,10 +406,10 @@ TEST_CASE("Reconcile.silentAgent", "[orchestrator][reconcile]")
             continue;
         CAPTURE(row.name);
         auto run = rowRun(row);
-        run.agent = orchestrator::AgentKind::Copilot;
+        run.agent = norca::AgentKind::Copilot;
         auto const runs = std::vector { std::move(run) };
         auto const panes = panesFor(row.listed, row.paneStatus);
-        auto const decisions = orchestrator::reconcile(runs, panes, ListedMs, Tagged);
+        auto const decisions = norca::reconcile(runs, panes, ListedMs, Tagged);
         CHECK(std::ranges::none_of(decisions, [](Decision const& decision) {
             return std::holds_alternative<StatusChanged>(decision);
         }));
@@ -418,7 +418,7 @@ TEST_CASE("Reconcile.silentAgent", "[orchestrator][reconcile]")
     }
 }
 
-TEST_CASE("Reconcile.idempotence", "[orchestrator][reconcile]")
+TEST_CASE("Reconcile.idempotence", "[norca][reconcile]")
 {
     // Applying the decisions and reconciling again ends in no decision. A tab that must go takes two rounds:
     // it is closed, and only once it is no longer listed is the run told its pane went away. Each round's
@@ -432,7 +432,7 @@ TEST_CASE("Reconcile.idempotence", "[orchestrator][reconcile]")
         auto listedMs = ListedMs;
         for ([[maybe_unused]] auto const round: std::views::iota(0, 4))
         {
-            auto decisions = orchestrator::reconcile(runs, panes, listedMs, Tagged);
+            auto decisions = norca::reconcile(runs, panes, listedMs, Tagged);
             CHECK_FALSE(reportsGoneWhileListed(decisions, panes));
             if (decisions.empty())
                 break;
@@ -440,7 +440,7 @@ TEST_CASE("Reconcile.idempotence", "[orchestrator][reconcile]")
             rounds.push_back(std::move(decisions));
             listedMs += 100;
         }
-        CHECK(orchestrator::reconcile(runs, panes, listedMs, Tagged).empty());
+        CHECK(norca::reconcile(runs, panes, listedMs, Tagged).empty());
         auto const expectedRounds = roundsFor(row);
         CHECK(rounds.size() == expectedRounds);
         if (rounds.size() == 2)
@@ -450,12 +450,12 @@ TEST_CASE("Reconcile.idempotence", "[orchestrator][reconcile]")
     }
 }
 
-TEST_CASE("Reconcile.manyRuns", "[orchestrator][reconcile]")
+TEST_CASE("Reconcile.manyRuns", "[norca][reconcile]")
 {
     auto const runs = std::vector {
-        makeRun("a-1", orchestrator::Running {}, AgentStatus::Working),
+        makeRun("a-1", norca::Running {}, AgentStatus::Working),
         makeRun("b-2", Preparing { .step = PrepareStep::OpenPane }, std::nullopt),
-        makeRun("c-3", orchestrator::Done {}, AgentStatus::Done),
+        makeRun("c-3", norca::Done {}, AgentStatus::Done),
         makeRun("d-4", finished(Fate::Removed), AgentStatus::Done),
     };
     auto const panes = std::vector {
@@ -480,7 +480,7 @@ TEST_CASE("Reconcile.manyRuns", "[orchestrator][reconcile]")
                    .message = {},
                    .program = ProgramLiveness::Alive },
     };
-    auto const decisions = orchestrator::reconcile(runs, panes, ListedMs, Tagged);
+    auto const decisions = norca::reconcile(runs, panes, ListedMs, Tagged);
     // In run order; the pane tagged with no run and the finished run's pane are left alone.
     CHECK(decisions
           == std::vector<Decision> {
@@ -488,7 +488,7 @@ TEST_CASE("Reconcile.manyRuns", "[orchestrator][reconcile]")
               Adopt { .run = "b-2", .pane = "p-b" },
               PaneWentAway { .run = "c-3" },
           });
-    CHECK(orchestrator::reconcile({}, panes, ListedMs, Tagged).empty());
+    CHECK(norca::reconcile({}, panes, ListedMs, Tagged).empty());
 }
 
 namespace
@@ -520,7 +520,7 @@ constexpr auto StaleRows = std::array {
 
 } // namespace
 
-TEST_CASE("Reconcile.staleListing", "[orchestrator][reconcile]")
+TEST_CASE("Reconcile.staleListing", "[norca][reconcile]")
 {
     for (auto const& row: StaleRows)
     {
@@ -535,21 +535,21 @@ TEST_CASE("Reconcile.staleListing", "[orchestrator][reconcile]")
                                                   .listed = row.listed,
                                                   .paneStatus = Status::Working,
                                                   .expect = row.expect });
-        CHECK(orchestrator::reconcile(runs, panes, ListedMs, Tagged) == want);
+        CHECK(norca::reconcile(runs, panes, ListedMs, Tagged) == want);
     }
 }
 
-TEST_CASE("Reconcile.tabOpenedDuringListing", "[orchestrator][reconcile]")
+TEST_CASE("Reconcile.tabOpenedDuringListing", "[norca][reconcile]")
 {
     // The listing is asked for at 100; the tab opens and the run starts at 120; the listing, answered at 130,
     // cannot show the tab. Only the next listing may end the run.
     auto run = makeRun(std::string(RunIdText), Preparing { .step = PrepareStep::OpenPane }, std::nullopt);
-    std::ignore = orchestrator::advance(
-        run, orchestrator::PaneOpened { .pane = AlivePane, .monoMs = 120 }, context(120));
-    REQUIRE(std::holds_alternative<orchestrator::Running>(run.state));
+    std::ignore = norca::advance(
+        run, norca::PaneOpened { .pane = AlivePane, .monoMs = 120 }, context(120));
+    REQUIRE(std::holds_alternative<norca::Running>(run.state));
     auto const runs = std::vector { run };
-    CHECK(orchestrator::reconcile(runs, {}, 100, Tagged).empty());
-    CHECK(orchestrator::reconcile(runs, panesFor(Listed::Alive, Status::Working), 140, Tagged)
+    CHECK(norca::reconcile(runs, {}, 100, Tagged).empty());
+    CHECK(norca::reconcile(runs, panesFor(Listed::Alive, Status::Working), 140, Tagged)
           == std::vector<Decision> {
               StatusChanged { .run = std::string(RunIdText), .status = AgentStatus::Working } });
 }
@@ -591,7 +591,7 @@ constexpr auto SourceRows = std::array {
 
 } // namespace
 
-TEST_CASE("Reconcile.listingSource", "[orchestrator][reconcile]")
+TEST_CASE("Reconcile.listingSource", "[norca][reconcile]")
 {
     for (auto const& row: SourceRows)
     {
@@ -608,7 +608,7 @@ TEST_CASE("Reconcile.listingSource", "[orchestrator][reconcile]")
                                                   .listed = row.listed,
                                                   .paneStatus = Status::None,
                                                   .expect = row.expect });
-        CHECK(orchestrator::reconcile(runs, panes, ListedMs, row.listing) == want);
+        CHECK(norca::reconcile(runs, panes, ListedMs, row.listing) == want);
     }
 }
 
@@ -651,36 +651,36 @@ constexpr auto PrPath = "/home/u/worktrees/contour/pr-2334-20261113-150847"sv;
 
 } // namespace
 
-TEST_CASE("Reconcile.worktreeEntries.recorded", "[orchestrator][reconcile]")
+TEST_CASE("Reconcile.worktreeEntries.recorded", "[norca][reconcile]")
 {
     // Recorded by harness/r11.sh: line ends in two paths, one forging a `locked` line, and in a lock reason.
     auto const text = readFixture(FixtureRoot::Testdata, Recorded);
     CHECK(text.contains("locked busy now\nreally"sv));
-    auto const entries = orchestrator::worktreeEntries(text);
+    auto const entries = norca::worktreeEntries(text);
     CHECK(entries == recordedEntries());
-    CHECK(orchestrator::mainCheckout(entries) == MainCheckout);
+    CHECK(norca::mainCheckout(entries) == MainCheckout);
 
-    auto const bare = orchestrator::worktreeEntries(readFixture(FixtureRoot::Testdata, RecordedBare));
+    auto const bare = norca::worktreeEntries(readFixture(FixtureRoot::Testdata, RecordedBare));
     REQUIRE(bare.size() == 2);
     CHECK(bare.front()
           == WorktreeEntry {
               .path = "/home/u/projects/contour.git", .branch = std::nullopt, .kind = WorktreeKind::Bare });
     CHECK(bare.back().branch == "agent/pr-7-20261113-150847");
-    CHECK_FALSE(orchestrator::mainCheckout(bare).has_value());
-    CHECK_FALSE(orchestrator::mainCheckout({}).has_value());
+    CHECK_FALSE(norca::mainCheckout(bare).has_value());
+    CHECK_FALSE(norca::mainCheckout({}).has_value());
 }
 
-TEST_CASE("Reconcile.worktreeEntries.cutListing", "[orchestrator][reconcile]")
+TEST_CASE("Reconcile.worktreeEntries.cutListing", "[norca][reconcile]")
 {
     // However the listing is cut, every entry read is one the whole listing has, in the same place: a cut
     // path never becomes an entry of its own.
     auto const text = readFixture(FixtureRoot::Testdata, Recorded);
-    auto const whole = orchestrator::worktreeEntries(text);
+    auto const whole = norca::worktreeEntries(text);
     REQUIRE(whole.size() == 8);
     for (auto const length: std::views::iota(std::size_t { 0 }, text.size()))
     {
         CAPTURE(length);
-        auto const entries = orchestrator::worktreeEntries(std::string_view(text).substr(0, length));
+        auto const entries = norca::worktreeEntries(std::string_view(text).substr(0, length));
         REQUIRE(entries.size() < whole.size());
         CHECK(std::ranges::equal(entries, whole | std::views::take(entries.size())));
     }
@@ -749,12 +749,12 @@ constexpr auto ListingRows = std::array {
 
 } // namespace
 
-TEST_CASE("Reconcile.worktreeEntries.listings", "[orchestrator][reconcile]")
+TEST_CASE("Reconcile.worktreeEntries.listings", "[norca][reconcile]")
 {
     for (auto const& row: ListingRows)
     {
         CAPTURE(row.name, row.text);
-        auto const entries = orchestrator::worktreeEntries(row.text);
+        auto const entries = norca::worktreeEntries(row.text);
         CHECK(entries.size() == row.count);
         if (!entries.empty())
         {
@@ -763,20 +763,20 @@ TEST_CASE("Reconcile.worktreeEntries.listings", "[orchestrator][reconcile]")
         }
     }
 
-    auto const outsideHeads = orchestrator::worktreeEntries(
+    auto const outsideHeads = norca::worktreeEntries(
         "worktree /r\0HEAD f99237fba641a36fb707af0936fb186b456d6a58\0branch refs/remotes/origin/x\0\0"sv);
     REQUIRE(outsideHeads.size() == 1);
     CHECK(outsideHeads.front().branch == "refs/remotes/origin/x");
 }
 
-TEST_CASE("Reconcile.worktreeEntries.hostileEntryKeepsMainCheckout", "[orchestrator][reconcile]")
+TEST_CASE("Reconcile.worktreeEntries.hostileEntryKeepsMainCheckout", "[norca][reconcile]")
 {
     // An agent can shape its own worktree's entry, never the main worktree's, which git lists first.
     auto const text = std::string(readFixture(FixtureRoot::Testdata, Recorded))
                       + "worktree /home/u/worktrees/contour/evil\0HEAD nothex\0\0"s;
-    auto const entries = orchestrator::worktreeEntries(text);
+    auto const entries = norca::worktreeEntries(text);
     CHECK(entries == recordedEntries());
-    CHECK(orchestrator::mainCheckout(entries) == MainCheckout);
+    CHECK(norca::mainCheckout(entries) == MainCheckout);
 }
 
 // }}}
@@ -877,14 +877,14 @@ constexpr auto OrphanRows = std::array {
 
 } // namespace
 
-TEST_CASE("Reconcile.orphans", "[orchestrator][reconcile]")
+TEST_CASE("Reconcile.orphans", "[norca][reconcile]")
 {
     auto const entries = recordedEntries();
     for (auto const& row: OrphanRows)
     {
         CAPTURE(row.name, row.root);
         auto const runs = orphanRuns(row);
-        auto const found = orchestrator::orphans(runs, row.root, entries, 0, PathStyle::Posix);
+        auto const found = norca::orphans(runs, row.root, entries, 0, PathStyle::Posix);
         auto paths = std::vector<std::string_view> {};
         for (auto const& orphan: found)
             paths.emplace_back(orphan.path);
@@ -892,7 +892,7 @@ TEST_CASE("Reconcile.orphans", "[orchestrator][reconcile]")
     }
 }
 
-TEST_CASE("Reconcile.orphans.edges", "[orchestrator][reconcile]")
+TEST_CASE("Reconcile.orphans.edges", "[norca][reconcile]")
 {
     // The main worktree is never an orphan, even on an agent branch under the root; nothing listed, nothing
     // found.
@@ -903,13 +903,13 @@ TEST_CASE("Reconcile.orphans.edges", "[orchestrator][reconcile]")
         checkout("/elsewhere/c", "agent/"),
         checkout("/home/u/worktrees", "feature"),
     };
-    auto const found = orchestrator::orphans({}, WorktreeRoot, entries, 0, PathStyle::Posix);
+    auto const found = norca::orphans({}, WorktreeRoot, entries, 0, PathStyle::Posix);
     REQUIRE(found.size() == 1);
     CHECK(found.front().path == "/elsewhere/a");
-    CHECK(orchestrator::orphans({}, WorktreeRoot, {}, 0, PathStyle::Posix).empty());
+    CHECK(norca::orphans({}, WorktreeRoot, {}, 0, PathStyle::Posix).empty());
 }
 
-TEST_CASE("Reconcile.orphans.listedBeforeTheRunFinished", "[orchestrator][reconcile]")
+TEST_CASE("Reconcile.orphans.listedBeforeTheRunFinished", "[norca][reconcile]")
 {
     // A listing asked for before a run removed its worktree still names it: the run accounts for it until a
     // listing asked for in its finishing step or after.
@@ -919,7 +919,7 @@ TEST_CASE("Reconcile.orphans.listedBeforeTheRunFinished", "[orchestrator][reconc
     runs.front().changedMonoMs = 500;
     auto const isOrphan = [&](uint64_t listedMonoMs) {
         return std::ranges::contains(
-            orchestrator::orphans(runs, WorktreeRoot, entries, listedMonoMs, PathStyle::Posix),
+            norca::orphans(runs, WorktreeRoot, entries, listedMonoMs, PathStyle::Posix),
             PrPath,
             &WorktreeEntry::path);
     };
@@ -927,18 +927,18 @@ TEST_CASE("Reconcile.orphans.listedBeforeTheRunFinished", "[orchestrator][reconc
     CHECK_FALSE(isOrphan(400));
     CHECK(isOrphan(500));
     CHECK(isOrphan(600));
-    CHECK(orchestrator::finishedSince(runs.front(), 400));
-    CHECK_FALSE(orchestrator::finishedSince(runs.front(), 500));
+    CHECK(norca::finishedSince(runs.front(), 400));
+    CHECK_FALSE(norca::finishedSince(runs.front(), 500));
 }
 
-TEST_CASE("reconcile: a Windows listing matches its runs", "[orchestrator][reconcile]")
+TEST_CASE("reconcile: a Windows listing matches its runs", "[norca][reconcile]")
 {
     // Recorded with git 2.55.0.windows.3, the user directory scrubbed to C:/Users/u: git spells every path
     // with forward slashes after the drive, the host with backslashes.
     constexpr auto Root = R"(C:\Users\u\wt)"sv;
     constexpr auto Pr = "C:/Users/u/wt/contour/pr-1-20261113-150847"sv;
     constexpr auto Issue = "C:/Users/u/wt/contour/issue-2-20261113-150847"sv;
-    auto const entries = orchestrator::worktreeEntries(
+    auto const entries = norca::worktreeEntries(
         readFixture(FixtureRoot::Testdata, "git/worktree-list-windows.porcelain-z"));
     REQUIRE(entries
             == std::vector {
@@ -947,11 +947,11 @@ TEST_CASE("reconcile: a Windows listing matches its runs", "[orchestrator][recon
                 checkout(Issue, "agent/issue-2-20261113-150847"),
                 checkout(Pr, "agent/pr-1-20261113-150847"),
             });
-    CHECK(orchestrator::mainCheckout(entries) == "C:/Users/u/src/contour"sv);
+    CHECK(norca::mainCheckout(entries) == "C:/Users/u/src/contour"sv);
 
     auto const orphanPaths = [&](std::span<Run const> runs, std::span<WorktreeEntry const> listed) {
         auto paths = std::vector<std::string> {};
-        for (auto const& orphan: orchestrator::orphans(runs, Root, listed, 0, PathStyle::Windows))
+        for (auto const& orphan: norca::orphans(runs, Root, listed, 0, PathStyle::Windows))
             paths.push_back(orphan.path);
         return paths;
     };
@@ -965,7 +965,7 @@ TEST_CASE("reconcile: a Windows listing matches its runs", "[orchestrator][recon
                                 R"(c:\users\U\WT\contour\pr-1-20261113-150847)"sv })
     {
         CAPTURE(worktree);
-        auto run = makeRun("pr-1-20261113-150847", orchestrator::Running {}, AgentStatus::Working);
+        auto run = makeRun("pr-1-20261113-150847", norca::Running {}, AgentStatus::Working);
         run.worktree = std::string(worktree);
         run.branch = "agent/renamed";
         CHECK(orphanPaths(std::array { run }, entries) == std::vector<std::string> { std::string(Issue) });

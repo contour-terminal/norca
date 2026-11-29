@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/guest/Driver.hpp>
+#include <norca/guest/Driver.hpp>
 
 #include <algorithm>
 #include <array>
@@ -16,13 +16,13 @@
 #include <variant>
 #include <vector>
 
-#include <orchestrator/core/Commands.hpp>
-#include <orchestrator/core/FailureWords.hpp>
-#include <orchestrator/core/HostPaths.hpp>
-#include <orchestrator/core/Overloaded.hpp>
-#include <orchestrator/view/Theme.hpp>
+#include <norca/core/Commands.hpp>
+#include <norca/core/FailureWords.hpp>
+#include <norca/core/HostPaths.hpp>
+#include <norca/core/Overloaded.hpp>
+#include <norca/view/Theme.hpp>
 
-namespace orchestrator::guest
+namespace norca::guest
 {
 
 namespace
@@ -981,4 +981,4 @@ void Driver::carryOut(std::span<Effect const> effects)
 
 // }}}
 
-} // namespace orchestrator::guest
+} // namespace norca::guest

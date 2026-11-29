@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <string>
 
-namespace orchestrator
+namespace norca
 {
 
 /// Where fresh random bytes for a UUID come from: the guest's WASI entropy, a counting fake in tests. The
@@ -29,4 +29,4 @@ class IUuidSource
 /// @return Such as `123e4567-e89b-42d3-a456-426614174000`, in lower case.
 [[nodiscard]] std::string formatUuidV4(std::array<uint8_t, 16> bytes);
 
-} // namespace orchestrator
+} // namespace norca

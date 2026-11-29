@@ -20,19 +20,19 @@
 #include <variant>
 #include <vector>
 
-#include <orchestrator/core/Engine.hpp>
-#include <orchestrator/core/Fixtures.hpp>
-#include <orchestrator/view/Dashboard.hpp>
-#include <orchestrator/view/LazyLines.hpp>
-#include <orchestrator/view/Theme.hpp>
-#include <orchestrator/view/Transcript.hpp>
-#include <orchestrator/view/ViewFixtures.hpp>
+#include <norca/core/Engine.hpp>
+#include <norca/core/Fixtures.hpp>
+#include <norca/view/Dashboard.hpp>
+#include <norca/view/LazyLines.hpp>
+#include <norca/view/Theme.hpp>
+#include <norca/view/Transcript.hpp>
+#include <norca/view/ViewFixtures.hpp>
 
 using namespace std::string_literals;
 using namespace std::string_view_literals;
-using namespace orchestrator;
-using namespace orchestrator::view;
-using namespace orchestrator::view::test;
+using namespace norca;
+using namespace norca::view;
+using namespace norca::view::test;
 using core::tui::Size;
 
 namespace
@@ -248,7 +248,7 @@ std::string drawnAlone(TranscriptPanel& panel, Size size)
 
 // {{{ the pure parts
 
-TEST_CASE("an entry's time is shown in local time", "[orchestrator][view][transcript]")
+TEST_CASE("an entry's time is shown in local time", "[norca][view][transcript]")
 {
     CHECK(localClockOf("2026-11-19T18:36:55.086Z", 0) == "18:36");
     CHECK(localClockOf("2026-11-19T18:36:55.086Z", 60) == "19:36");
@@ -259,7 +259,7 @@ TEST_CASE("an entry's time is shown in local time", "[orchestrator][view][transc
     CHECK(localClockOf("2026-11-19T25:00", 0) == "--:--");
 }
 
-TEST_CASE("an entry's header names its kind", "[orchestrator][view][transcript]")
+TEST_CASE("an entry's header names its kind", "[norca][view][transcript]")
 {
     auto fixture = DashboardFixture { transcriptWorld(), Medium };
     openTranscript(
@@ -284,7 +284,7 @@ TEST_CASE("an entry's header names its kind", "[orchestrator][view][transcript]"
     CHECK(isDrawnIn(fixture, "note · --:--", Role::Note));
 }
 
-TEST_CASE("each entry's time is shown in the local time its instant had", "[orchestrator][view][transcript]")
+TEST_CASE("each entry's time is shown in the local time its instant had", "[norca][view][transcript]")
 {
     // Daylight saving ends in Berlin at 01:00 UTC on 2026-10-25: the host printed each entry's own offset.
     auto fixture = DashboardFixture { transcriptWorld(), Medium };
@@ -303,7 +303,7 @@ TEST_CASE("each entry's time is shown in the local time its instant had", "[orch
     CHECK(rows[6] == "you · 01:45 UTC");
 }
 
-TEST_CASE("the footer names the writer and what was not understood", "[orchestrator][view][transcript]")
+TEST_CASE("the footer names the writer and what was not understood", "[norca][view][transcript]")
 {
     auto page =
         TranscriptPage { .page = 1, .pages = 1, .writtenBy = "2.1.328", .notUnderstood = 0, .entries = {} };
@@ -317,7 +317,7 @@ TEST_CASE("the footer names the writer and what was not understood", "[orchestra
     CHECK(transcriptFooterOf(page).empty());
 }
 
-TEST_CASE("the command to read a page by hand is quoted", "[orchestrator][view][transcript]")
+TEST_CASE("the command to read a page by hand is quoted", "[norca][view][transcript]")
 {
     auto run = storedRun(Running {}, RunningId, ChangeRequestRef { 2375 });
     run.worktree = "/home/u/work trees/x";
@@ -331,7 +331,7 @@ TEST_CASE("the command to read a page by hand is quoted", "[orchestrator][view][
 }
 
 TEST_CASE("the command to read a page by hand names the contour the host runs",
-          "[orchestrator][view][transcript]")
+          "[norca][view][transcript]")
 {
     // A .dmg's contour is on no shell's PATH: the command names the one the host ran.
     constexpr auto Bundled = "/Applications/Contour Beta.app/Contents/MacOS/contour"sv;
@@ -354,7 +354,7 @@ TEST_CASE("the command to read a page by hand names the contour the host runs",
 }
 
 TEST_CASE("the command to read a page by hand is refused when a value is drawn differently",
-          "[orchestrator][view][transcript]")
+          "[norca][view][transcript]")
 {
     auto run = storedRun(Running {}, RunningId, ChangeRequestRef { 2375 });
     // A zero-width space draws as nothing; a bidirectional mark is dropped when drawn.
@@ -370,7 +370,7 @@ TEST_CASE("the command to read a page by hand is refused when a value is drawn d
     }
 }
 
-TEST_CASE("a command line too long for the panel is never broken or cut", "[orchestrator][view][transcript]")
+TEST_CASE("a command line too long for the panel is never broken or cut", "[norca][view][transcript]")
 {
     // No other text on the screen holds a Q: each is a character of the path.
     auto const path = std::format("/home/u/worktrees/contour/{}-end", std::string(200, 'Q'));
@@ -394,7 +394,7 @@ TEST_CASE("a command line too long for the panel is never broken or cut", "[orch
 // }}}
 // {{{ golden screens
 
-TEST_CASE("transcript golden screens", "[orchestrator][view][transcript]")
+TEST_CASE("transcript golden screens", "[norca][view][transcript]")
 {
     struct Scene
     {
@@ -436,7 +436,7 @@ TEST_CASE("transcript golden screens", "[orchestrator][view][transcript]")
 }
 
 TEST_CASE("a transcript's escapes are drawn inert, and its URLs are hyperlinks",
-          "[orchestrator][view][transcript]")
+          "[norca][view][transcript]")
 {
     auto fixture = DashboardFixture { transcriptWorld(), Wide };
     openTranscript(
@@ -459,7 +459,7 @@ TEST_CASE("a transcript's escapes are drawn inert, and its URLs are hyperlinks",
 // {{{ keys
 
 TEST_CASE("t shows the selected run's transcript, read for its session in its worktree",
-          "[orchestrator][view][transcript]")
+          "[norca][view][transcript]")
 {
     auto fixture = DashboardFixture { transcriptWorld(), Medium };
     static_cast<void>(fixture.dashboard.frame());
@@ -483,7 +483,7 @@ TEST_CASE("t shows the selected run's transcript, read for its session in its wo
 }
 
 TEST_CASE("right and left turn the transcript's pages, read as they are turned to",
-          "[orchestrator][view][transcript]")
+          "[norca][view][transcript]")
 {
     auto fixture = DashboardFixture { transcriptWorld(), Medium };
     openTranscript(fixture, RunningId, printed(pageJson({ { .kind = "user", .text = "one" } }, 1, 3)));
@@ -512,7 +512,7 @@ TEST_CASE("right and left turn the transcript's pages, read as they are turned t
     CHECK(screen.contains("↓ live"));
 }
 
-TEST_CASE("the transcript scrolls by screen, from its end", "[orchestrator][view][transcript]")
+TEST_CASE("the transcript scrolls by screen, from its end", "[norca][view][transcript]")
 {
     auto fixture = DashboardFixture { transcriptWorld(), Wide };
     auto entries = std::vector<PageEntry> {};
@@ -531,7 +531,7 @@ TEST_CASE("the transcript scrolls by screen, from its end", "[orchestrator][view
     CHECK(fixture.screen().contains("entry 1 "));
 }
 
-TEST_CASE("a page of 1000 entries wraps only what is in view", "[orchestrator][view][transcript]")
+TEST_CASE("a page of 1000 entries wraps only what is in view", "[norca][view][transcript]")
 {
     auto fixture = DashboardFixture { transcriptWorld(), Wide };
     auto entries = std::vector<PageEntry> {};
@@ -570,7 +570,7 @@ TEST_CASE("a page of 1000 entries wraps only what is in view", "[orchestrator][v
     CHECK(state.lines == (1000 * 3) - 1);
 }
 
-TEST_CASE("the transcript is wrapped anew for a new width", "[orchestrator][view][transcript]")
+TEST_CASE("the transcript is wrapped anew for a new width", "[norca][view][transcript]")
 {
     auto fixture = DashboardFixture { transcriptWorld(), Wide };
     auto entries = std::vector<PageEntry> {};
@@ -595,7 +595,7 @@ TEST_CASE("the transcript is wrapped anew for a new width", "[orchestrator][view
     CHECK(state.lines == wideLines);
 }
 
-TEST_CASE("the transcript is wrapped anew for a new page", "[orchestrator][view][transcript]")
+TEST_CASE("the transcript is wrapped anew for a new page", "[norca][view][transcript]")
 {
     auto fixture = DashboardFixture { transcriptWorld(), Wide };
     openTranscript(fixture,
@@ -621,7 +621,7 @@ TEST_CASE("the transcript is wrapped anew for a new page", "[orchestrator][view]
 }
 
 TEST_CASE("the transcript's end is reached by scrolling, and the scroll is kept within it",
-          "[orchestrator][view][transcript]")
+          "[norca][view][transcript]")
 {
     auto fixture = DashboardFixture { transcriptWorld(), Medium };
     auto entries = std::vector<PageEntry> {};
@@ -646,7 +646,7 @@ TEST_CASE("the transcript's end is reached by scrolling, and the scroll is kept 
     CHECK(interaction.scroll < UnknownLineCount);
 }
 
-TEST_CASE("two tabs page one run, each on its own page", "[orchestrator][view][transcript]")
+TEST_CASE("two tabs page one run, each on its own page", "[norca][view][transcript]")
 {
     auto fixture = DashboardFixture { transcriptWorld(), Medium };
     openTranscript(fixture, RunningId, printed(pageJson({ { .kind = "user", .text = "one" } }, 1, 1)));
@@ -668,7 +668,7 @@ TEST_CASE("two tabs page one run, each on its own page", "[orchestrator][view][t
 }
 
 TEST_CASE("a transcript the engine no longer keeps for the tab is asked for again",
-          "[orchestrator][view][transcript]")
+          "[norca][view][transcript]")
 {
     auto fixture = DashboardFixture { transcriptWorld(), Medium };
     openTranscript(fixture, RunningId, printed(pageJson({ { .kind = "user", .text = "one" } }, 1, 1)));
@@ -690,7 +690,7 @@ TEST_CASE("a transcript the engine no longer keeps for the tab is asked for agai
     CHECK_FALSE(screen.contains("reading the transcript"));
 }
 
-TEST_CASE("t is inert on an orphan row", "[orchestrator][view][transcript]")
+TEST_CASE("t is inert on an orphan row", "[norca][view][transcript]")
 {
     auto fixture = DashboardFixture { World {
         .prs = { "github/prs-empty.json" },
@@ -703,7 +703,7 @@ TEST_CASE("t is inert on an orphan row", "[orchestrator][view][transcript]")
     CHECK(fixture.settle().empty());
 }
 
-TEST_CASE("selecting another run reads its transcript", "[orchestrator][view][transcript]")
+TEST_CASE("selecting another run reads its transcript", "[norca][view][transcript]")
 {
     auto fixture = DashboardFixture { transcriptWorld(), Medium };
     openTranscript(fixture, RunningId, printed(basicPage()));
@@ -719,7 +719,7 @@ TEST_CASE("selecting another run reads its transcript", "[orchestrator][view][tr
 // {{{ running a finished run again
 
 TEST_CASE("enter on a Finished row opens the start dialog on its item and task",
-          "[orchestrator][view][transcript]")
+          "[norca][view][transcript]")
 {
     auto fixture = DashboardFixture { transcriptWorld(), Medium };
     static_cast<void>(fixture.dashboard.frame());
@@ -736,7 +736,7 @@ TEST_CASE("enter on a Finished row opens the start dialog on its item and task",
 }
 
 TEST_CASE("running again offers the item's default task when the run's task is gone",
-          "[orchestrator][view][transcript]")
+          "[norca][view][transcript]")
 {
     constexpr auto RetiredId = "pr-2346-20261113-140211"sv;
     auto world = transcriptWorld();
@@ -751,7 +751,7 @@ TEST_CASE("running again offers the item's default task when the run's task is g
           == 0); // fix_ci, the only task for a pull request
 }
 
-TEST_CASE("running again an item with an active run shows the refusal", "[orchestrator][view][transcript]")
+TEST_CASE("running again an item with an active run shows the refusal", "[norca][view][transcript]")
 {
     constexpr auto EarlierId = "pr-2375-20261112-100000"sv;
     auto world = transcriptWorld();
@@ -766,7 +766,7 @@ TEST_CASE("running again an item with an active run shows the refusal", "[orches
     CHECK(fixture.dashboard.input("\r").empty());
 }
 
-TEST_CASE("running again an item no longer listed says so", "[orchestrator][view][transcript]")
+TEST_CASE("running again an item no longer listed says so", "[norca][view][transcript]")
 {
     auto world = transcriptWorld();
     world.prs = { "github/prs-empty.json" };

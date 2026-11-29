@@ -6,7 +6,7 @@
 #include <optional>
 #include <string_view>
 
-namespace orchestrator
+namespace norca
 {
 
 /// A git operation that can be left half done in a worktree.
@@ -47,4 +47,4 @@ enum class OperationStateError : uint8_t
 [[nodiscard]] std::expected<std::optional<Operation>, OperationStateError> operationInProgress(
     std::string_view longStatus) noexcept;
 
-} // namespace orchestrator
+} // namespace norca

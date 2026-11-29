@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 #include <vector>
 
-#include <orchestrator/core/Engine.hpp>
-#include <orchestrator/core/WorkItems.hpp>
+#include <norca/core/Engine.hpp>
+#include <norca/core/WorkItems.hpp>
 
-namespace orchestrator
+namespace norca
 {
 
 std::vector<RepoWork> Engine::repoWork() const
@@ -28,8 +28,8 @@ std::vector<WorkItem> Engine::workItems() const
     auto const repos = repoWork();
     auto const projects = jiraProjectsOf(_config->repos(), repos);
     // Qualified: this member hides the free function of the same name.
-    return orchestrator::workItems(WorkInput {
+    return norca::workItems(WorkInput {
         .repos = repos, .linkedTickets = _linkedTickets, .jiraProjects = projects, .runs = _runs });
 }
 
-} // namespace orchestrator
+} // namespace norca

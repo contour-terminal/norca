@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/view/NavInput.hpp>
+#include <norca/view/NavInput.hpp>
 
 #include <core/tui/KeyCode.hpp>
 #include <core/tui/Modifier.hpp>
@@ -15,12 +15,12 @@
 #include <string_view>
 #include <utility>
 
-#include <orchestrator/core/Config.hpp>
-#include <orchestrator/core/Utf8.hpp>
+#include <norca/core/Config.hpp>
+#include <norca/core/Utf8.hpp>
 
 using namespace std::string_view_literals;
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 namespace
@@ -214,4 +214,4 @@ std::string navKeyLabel(NavKeys const& keys, NavAction action)
     return first != bound.end() ? std::string { shownKeyName(*first) } : std::string {};
 }
 
-} // namespace orchestrator::view
+} // namespace norca::view

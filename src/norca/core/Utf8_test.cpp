@@ -5,7 +5,7 @@
 #include <string>
 #include <string_view>
 
-#include <orchestrator/core/Utf8.hpp>
+#include <norca/core/Utf8.hpp>
 
 namespace
 {
@@ -86,7 +86,7 @@ constexpr auto CodepointsRows = std::array {
 constexpr auto collect(std::string_view bytes)
 {
     auto codepoints = std::u32string {};
-    for (auto const decoded: orchestrator::Codepoints { bytes })
+    for (auto const decoded: norca::Codepoints { bytes })
         codepoints.push_back(decoded.codepoint);
     return codepoints;
 }
@@ -95,26 +95,26 @@ constexpr auto collect(std::string_view bytes)
 static_assert(collect("a\xE2\x80\xA6") == U"a\u2026");
 
 // The decoder is usable in constant expressions.
-static_assert(orchestrator::decodeUtf8("\xE2\x80\xA6").codepoint == U'…');
-static_assert(orchestrator::decodeUtf8("\x80").length == 1);
+static_assert(norca::decodeUtf8("\xE2\x80\xA6").codepoint == U'…');
+static_assert(norca::decodeUtf8("\x80").length == 1);
 
 // So is the encoder, through C++20's constexpr std::string.
 static_assert([] {
     auto encoded = std::string {};
-    orchestrator::appendUtf8(encoded, U'\U0001F600');
-    return encoded.size() == 4 && orchestrator::decodeUtf8(encoded).codepoint == U'\U0001F600';
+    norca::appendUtf8(encoded, U'\U0001F600');
+    return encoded.size() == 4 && norca::decodeUtf8(encoded).codepoint == U'\U0001F600';
 }());
 
 } // namespace
 
-TEST_CASE("Utf8", "[orchestrator][utf8]")
+TEST_CASE("Utf8", "[norca][utf8]")
 {
     SECTION("decodeUtf8")
     {
         for (auto const& row: DecodeRows)
         {
             CAPTURE(row.name, row.bytes, static_cast<uint32_t>(row.codepoint), row.length);
-            auto const decoded = orchestrator::decodeUtf8(row.bytes);
+            auto const decoded = norca::decodeUtf8(row.bytes);
             CHECK(static_cast<uint32_t>(decoded.codepoint) == static_cast<uint32_t>(row.codepoint));
             CHECK(decoded.length == row.length);
         }
@@ -126,7 +126,7 @@ TEST_CASE("Utf8", "[orchestrator][utf8]")
         {
             CAPTURE(row.name, static_cast<uint32_t>(row.codepoint), row.bytes);
             auto encoded = std::string { "x" };
-            orchestrator::appendUtf8(encoded, row.codepoint);
+            norca::appendUtf8(encoded, row.codepoint);
             CHECK(encoded == std::string { "x" } + std::string { row.bytes });
         }
     }
@@ -146,8 +146,8 @@ TEST_CASE("Utf8", "[orchestrator][utf8]")
         {
             CAPTURE(row.name, static_cast<uint32_t>(row.codepoint), static_cast<uint32_t>(row.decoded));
             auto encoded = std::string {};
-            orchestrator::appendUtf8(encoded, row.codepoint);
-            auto const decoded = orchestrator::decodeUtf8(encoded);
+            norca::appendUtf8(encoded, row.codepoint);
+            auto const decoded = norca::decodeUtf8(encoded);
             CHECK(static_cast<uint32_t>(decoded.codepoint) == static_cast<uint32_t>(row.decoded));
             CHECK(decoded.length == encoded.size());
         }

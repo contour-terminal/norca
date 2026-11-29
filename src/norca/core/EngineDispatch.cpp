@@ -12,20 +12,20 @@
 #include <variant>
 #include <vector>
 
-#include <orchestrator/core/Agents.hpp>
-#include <orchestrator/core/Commands.hpp>
-#include <orchestrator/core/Engine.hpp>
-#include <orchestrator/core/EngineDetail.hpp>
-#include <orchestrator/core/HostPaths.hpp>
-#include <orchestrator/core/Naming.hpp>
-#include <orchestrator/core/Permissions.hpp>
-#include <orchestrator/core/Prompt.hpp>
-#include <orchestrator/core/Reconcile.hpp>
-#include <orchestrator/core/Sanitize.hpp>
+#include <norca/core/Agents.hpp>
+#include <norca/core/Commands.hpp>
+#include <norca/core/Engine.hpp>
+#include <norca/core/EngineDetail.hpp>
+#include <norca/core/HostPaths.hpp>
+#include <norca/core/Naming.hpp>
+#include <norca/core/Permissions.hpp>
+#include <norca/core/Prompt.hpp>
+#include <norca/core/Reconcile.hpp>
+#include <norca/core/Sanitize.hpp>
 
 using namespace std::string_view_literals;
 
-namespace orchestrator
+namespace norca
 {
 
 namespace
@@ -253,4 +253,4 @@ std::expected<DispatchPreview, DispatchRefusal> Engine::preview(Dispatch const& 
                              .maxAgents = _config->maxAgents() };
 }
 
-} // namespace orchestrator
+} // namespace norca

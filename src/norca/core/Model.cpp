@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/core/Model.hpp>
+#include <norca/core/Model.hpp>
 
 #include <algorithm>
 #include <span>
 #include <variant>
 #include <vector>
 
-namespace orchestrator
+namespace norca
 {
 
 std::vector<Issue> unclaimed(std::vector<Issue> issues, std::span<ChangeRequest const> mine)
@@ -21,4 +21,4 @@ std::vector<Issue> unclaimed(std::vector<Issue> issues, std::span<ChangeRequest 
     return issues;
 }
 
-} // namespace orchestrator
+} // namespace norca

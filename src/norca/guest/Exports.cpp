@@ -11,17 +11,17 @@
 #include <vector>
 
 #include <bindings/daemon.h>
-#include <orchestrator/core/Config.hpp>
-#include <orchestrator/guest/Driver.hpp>
-#include <orchestrator/guest/HostCalls.hpp>
-#include <orchestrator/guest/WitEntropy.hpp>
-#include <orchestrator/guest/WitHost.hpp>
+#include <norca/core/Config.hpp>
+#include <norca/guest/Driver.hpp>
+#include <norca/guest/HostCalls.hpp>
+#include <norca/guest/WitEntropy.hpp>
+#include <norca/guest/WitHost.hpp>
 
 namespace
 {
 
-using namespace orchestrator;
-using namespace orchestrator::guest;
+using namespace norca;
+using namespace norca::guest;
 
 /// The manifest's root labels HostInfo is filled from.
 constexpr auto WorktreesLabel = std::string_view { "worktrees" };

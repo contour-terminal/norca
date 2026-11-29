@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/view/Actions.hpp>
+#include <norca/view/Actions.hpp>
 
 #include <algorithm>
 #include <array>
@@ -12,11 +12,11 @@
 #include <string_view>
 #include <vector>
 
-#include <orchestrator/view/NavInput.hpp>
+#include <norca/view/NavInput.hpp>
 
 using namespace std::string_view_literals;
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 namespace
@@ -500,4 +500,4 @@ std::string workBarText(std::optional<WorkLineKind> selected, int columns, NavKe
     return line;
 }
 
-} // namespace orchestrator::view
+} // namespace norca::view

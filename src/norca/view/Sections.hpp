@@ -14,14 +14,14 @@
 #include <utility>
 #include <vector>
 
-#include <orchestrator/core/Engine.hpp>
-#include <orchestrator/core/QuickReplies.hpp>
-#include <orchestrator/view/Band.hpp>
-#include <orchestrator/view/Fleet.hpp>
-#include <orchestrator/view/Keys.hpp>
-#include <orchestrator/view/Theme.hpp>
+#include <norca/core/Engine.hpp>
+#include <norca/core/QuickReplies.hpp>
+#include <norca/view/Band.hpp>
+#include <norca/view/Fleet.hpp>
+#include <norca/view/Keys.hpp>
+#include <norca/view/Theme.hpp>
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 /// How long a running agent may go without reporting a status before its row hints at a folder-trust prompt:
@@ -292,4 +292,4 @@ inline constexpr std::string_view WidenToSeeText = "widen the window to see the 
                                                      std::size_t maxLines,
                                                      std::size_t maxLineChars);
 
-} // namespace orchestrator::view
+} // namespace norca::view

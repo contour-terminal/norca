@@ -14,9 +14,9 @@
 #include <string_view>
 #include <vector>
 
-#include <orchestrator/core/AppliesTo.hpp>
+#include <norca/core/AppliesTo.hpp>
 
-namespace orchestrator
+namespace norca
 {
 
 /// What a rule waits for on a Work-view item.
@@ -125,4 +125,4 @@ struct AutomationSettings
     return workers > 1 ? static_cast<uint32_t>(workers - 1) : 1U;
 }
 
-} // namespace orchestrator
+} // namespace norca

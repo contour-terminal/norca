@@ -1,13 +1,13 @@
 #Requires -Version 7.0
 # End-to-end smoke check of the agent orchestrator on Windows: an installed contour, a daemon of its own under
-# -Root, the bundled orchestrator.wasm, and (by tier) Claude Code and the GitLab and Jira forges.
+# -Root, the bundled norca.wasm, and (by tier) Claude Code and the GitLab and Jira forges.
 #
-#   pwsh -NoProfile -File scripts/smoke-orchestrator-windows.ps1                       # Offline tier
-#   pwsh -NoProfile -File scripts/smoke-orchestrator-windows.ps1 -Tier Claude          # also rows 9-10
-#   pwsh -NoProfile -File scripts/smoke-orchestrator-windows.ps1 -Tier Forge `
+#   pwsh -NoProfile -File scripts/smoke-windows.ps1                       # Offline tier
+#   pwsh -NoProfile -File scripts/smoke-windows.ps1 -Tier Claude          # also rows 9-10
+#   pwsh -NoProfile -File scripts/smoke-windows.ps1 -Tier Forge `
 #        -GitLabRepo C:\path\to\a\gitlab\checkout -JiraSite https://example.atlassian.net -Jql 'assignee = currentUser()'
-#   pwsh -NoProfile -File scripts/smoke-orchestrator-windows.ps1 -Probe rename|board|tree   # one manual-table check
-#   pwsh -NoProfile -File scripts/smoke-orchestrator-windows.ps1 -Stop [-Keep]              # stop and clean up
+#   pwsh -NoProfile -File scripts/smoke-windows.ps1 -Probe rename|board|tree   # one manual-table check
+#   pwsh -NoProfile -File scripts/smoke-windows.ps1 -Stop [-Keep]              # stop and clean up
 #
 # A run installs the build into -Root, makes an offline repository with a bare `file` remote, writes a configuration
 # and starts a daemon named orch-smoke with %LOCALAPPDATA% pointed into -Root, so the user's own daemon, state and
@@ -316,8 +316,8 @@ function Write-ManualSteps {
     $withEnv = "`$env:LOCALAPPDATA = '$LocalAppData'; & '$script:Contour'"
     $client = "$withEnv client --daemon '$Socket'"
     $rows = @(
-        @('1', "With the same LOCALAPPDATA: $client", 'The window asks "“orchestrator” wants to run in the background", its directories in the C:\... long spelling; grant', 'Offline'),
-        @('2', 'Command palette -> "Open Agents"', 'The orchestrator:// tab; under problems smoke''s glab checks fail (no GitLab host) with a readable reason: a numeric code decimal or 0x..., never negative', 'Offline'),
+        @('1', "With the same LOCALAPPDATA: $client", 'The window asks "“norca” wants to run in the background", its directories in the C:\... long spelling; grant', 'Offline'),
+        @('2', 'Command palette -> "Open Agents"', 'The norca:// tab; under problems smoke''s glab checks fail (no GitLab host) with a readable reason: a numeric code decimal or 0x..., never negative', 'Offline'),
         @('3', 'n, type a topic, choose topic, confirm', "A worktree under $WorktreeRoot\smoke\<run>; a tab runs claude.exe in it (without a login, its login screen)", 'Offline'),
         @('4', "$self -Probe rename", 'Renaming the worktree and its parent smoke is refused (access denied) while the tab is open', 'Offline'),
         @('5', "$self -Probe board, then press b", 'The board shows the text the probe wrote (file-read on Windows)', 'Offline'),
@@ -346,7 +346,7 @@ function Write-ManualSteps {
 
 function Invoke-Preflight {
     if (-not (Test-Path (Join-Path $Build 'bin\contour.exe'))) { Stop-Smoke "no $Build\bin\contour.exe; build first" }
-    if (-not (Test-Path (Join-Path $Build 'wasm\orchestrator.wasm'))) { Stop-Smoke "no $Build\wasm\orchestrator.wasm; build with the orchestrator guest" }
+    if (-not (Test-Path (Join-Path $Build 'wasm\norca.wasm'))) { Stop-Smoke "no $Build\wasm\norca.wasm; build with the norca guest" }
     if (-not (Get-Command cmake -CommandType Application -ErrorAction SilentlyContinue)) { Stop-Smoke 'cmake not found' }
     if (-not (Get-Command git -CommandType Application -ErrorAction SilentlyContinue)) { Stop-Smoke 'git.exe not found' }
     $claude = Get-Command claude -CommandType Application -ErrorAction SilentlyContinue | Where-Object Extension -eq '.exe' | Select-Object -First 1
@@ -376,17 +376,17 @@ function Invoke-Preflight {
             if ($isolated -ne $own) { Stop-Smoke "state isolation would log glab/acli out ($($check[0]) exits $isolated with LOCALAPPDATA under -Root)" }
         }
     }
-    Write-Host "preflight: contour.exe, orchestrator.wasm, git.exe and claude.exe found"
+    Write-Host "preflight: contour.exe, norca.wasm, git.exe and claude.exe found"
 }
 
 function Invoke-Install {
     New-Item -ItemType Directory -Force $Root | Out-Null
-    Set-Content -LiteralPath $Marker -Value 'Created by scripts/smoke-orchestrator-windows.ps1; -Stop removes this directory.' -Encoding utf8
+    Set-Content -LiteralPath $Marker -Value 'Created by scripts/smoke-windows.ps1; -Stop removes this directory.' -Encoding utf8
     if ($Tier -eq 'Forge') { Set-Content -LiteralPath $ForgeRecord -Value $GitLabRepo -Encoding utf8 }
     $output = Invoke-Bounded 'cmake' @('--install', $Build, '--prefix', $Install) 600
     if ($script:ExitCode -ne 0) { Write-Host $output; Stop-Smoke "cmake --install failed (exit $script:ExitCode)" }
     $script:Contour = Join-Path $Install 'bin\contour.exe'
-    Write-Check 'install: share\contour\extensions\orchestrator.wasm is installed' (Test-Path (Join-Path $Install 'share\contour\extensions\orchestrator.wasm'))
+    Write-Check 'install: share\contour\extensions\norca.wasm is installed' (Test-Path (Join-Path $Install 'share\contour\extensions\norca.wasm'))
     if (-not (Test-Path $script:Contour)) { Stop-Smoke "the install has no bin\contour.exe" }
 }
 
@@ -417,7 +417,7 @@ function Write-SmokeConfig {
     $yaml = @"
 daemon:
     extensions:
-        orchestrator:
+        norca:
             autostart: true
             programs:
                 claude: $(& $q $script:ClaudeExe)
@@ -461,15 +461,15 @@ function Start-SmokeDaemon {
 
 function Invoke-AutomatedChecks {
     $logHas = { param($text) (Test-Path $DaemonLog) -and (Select-String -LiteralPath $DaemonLog -SimpleMatch $text -Quiet) }
-    $warned = Wait-Until 10 { (& $logHas "Program 'smoke-not-exe' of extension 'orchestrator'") -and (& $logHas 'only an .exe') }
-    Write-Check "daemon.log: Program 'smoke-not-exe' of extension 'orchestrator' ... only an .exe" $warned
+    $warned = Wait-Until 10 { (& $logHas "Program 'smoke-not-exe' of extension 'norca'") -and (& $logHas 'only an .exe') }
+    Write-Check "daemon.log: Program 'smoke-not-exe' of extension 'norca' ... only an .exe" $warned
 
     $script:Listing = ''
     $pending = Wait-Until 60 {
         $script:Listing = Invoke-Contour @('extension', 'list', '--daemon', $Socket)
-        $script:Listing -match '(?m)^orchestrator\s+pending\s*$'
+        $script:Listing -match '(?m)^norca\s+pending\s*$'
     }
-    Write-Check 'extension list: orchestrator pending' $pending $script:Listing
+    Write-Check 'extension list: norca pending' $pending $script:Listing
     $lines = @($script:Listing -split "`r?`n")
     $longRoot = Get-LongPath $Root
     $leaf = Split-Path -Leaf $longRoot
@@ -478,7 +478,7 @@ function Invoke-AutomatedChecks {
     $shortNote = if ($Root.Contains('~')) { " (-Root is spelled $Root)" } else { ' (-Root has no 8.3 spelling here, so this proves little)' }
     Write-Check "extension list: no path in the question contains ~1$shortNote" (-not $script:Listing.Contains('~1')) $script:Listing
     $module = $lines | Where-Object { $_ -match '^\s*Module:' } | Select-Object -First 1
-    Write-Check 'extension list: the module line ends in share\contour\extensions\orchestrator.wasm' ([bool]($module -and $module.TrimEnd().EndsWith('share\contour\extensions\orchestrator.wasm'))) "$module"
+    Write-Check 'extension list: the module line ends in share\contour\extensions\norca.wasm' ([bool]($module -and $module.TrimEnd().EndsWith('share\contour\extensions\norca.wasm'))) "$module"
 }
 
 function Write-ForgeCounts {
@@ -495,13 +495,13 @@ function Write-ForgeCounts {
 
 function Wait-ForGrant {
     Start-Process -FilePath $script:Contour -ArgumentList @('client', '--daemon', $Socket) | Out-Null
-    Write-Host 'Started a client window: grant the orchestrator there (row 1). Waiting up to 5 min for it to run ...'
+    Write-Host 'Started a client window: grant norca there (row 1). Waiting up to 5 min for it to run ...'
     $script:Status = ''
     $running = Wait-Until 300 {
-        $script:Status = Invoke-Contour @('extension', 'status', '--daemon', $Socket, 'orchestrator')
+        $script:Status = Invoke-Contour @('extension', 'status', '--daemon', $Socket, 'norca')
         ($script:ExitCode -eq 0) -and ($script:Status -match '\brunning\b')
     }
-    Write-Check 'extension status: orchestrator running after the grant' $running $script:Status
+    Write-Check 'extension status: norca running after the grant' $running $script:Status
 }
 
 try {

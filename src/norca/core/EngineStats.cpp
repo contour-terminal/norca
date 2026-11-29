@@ -9,15 +9,15 @@
 #include <variant>
 #include <vector>
 
-#include <orchestrator/core/Agents.hpp>
-#include <orchestrator/core/Engine.hpp>
-#include <orchestrator/core/EngineDetail.hpp>
-#include <orchestrator/core/Record.hpp>
-#include <orchestrator/core/Stats.hpp>
+#include <norca/core/Agents.hpp>
+#include <norca/core/Engine.hpp>
+#include <norca/core/EngineDetail.hpp>
+#include <norca/core/Record.hpp>
+#include <norca/core/Stats.hpp>
 
 using namespace std::string_view_literals;
 
-namespace orchestrator
+namespace norca
 {
 
 namespace
@@ -175,4 +175,4 @@ void Engine::onRecordResult(std::string_view runId, ProcessOutcome const& outcom
     out.emplace_back(StoreSet { .key = runKey(run->id), .value = toJson(*run) });
 }
 
-} // namespace orchestrator
+} // namespace norca

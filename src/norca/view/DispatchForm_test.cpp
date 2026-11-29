@@ -10,18 +10,18 @@
 #include <variant>
 #include <vector>
 
-#include <orchestrator/core/Commands.hpp>
-#include <orchestrator/core/Engine.hpp>
-#include <orchestrator/view/Dashboard.hpp>
-#include <orchestrator/view/DispatchForm.hpp>
-#include <orchestrator/view/Keys.hpp>
-#include <orchestrator/view/StartDialog.hpp>
-#include <orchestrator/view/ViewFixtures.hpp>
+#include <norca/core/Commands.hpp>
+#include <norca/core/Engine.hpp>
+#include <norca/view/Dashboard.hpp>
+#include <norca/view/DispatchForm.hpp>
+#include <norca/view/Keys.hpp>
+#include <norca/view/StartDialog.hpp>
+#include <norca/view/ViewFixtures.hpp>
 
 using namespace std::string_view_literals;
-using namespace orchestrator;
-using namespace orchestrator::view;
-using namespace orchestrator::view::test;
+using namespace norca;
+using namespace norca::view;
+using namespace norca::view::test;
 
 namespace
 {
@@ -88,7 +88,7 @@ void openOn2375(DashboardFixture& fixture)
 
 } // namespace
 
-TEST_CASE("the form's session comes from the dashboard's source", "[orchestrator][view][form]")
+TEST_CASE("the form's session comes from the dashboard's source", "[norca][view][form]")
 {
     auto fixture = DashboardFixture { World {} };
     openOn2375(fixture);
@@ -96,7 +96,7 @@ TEST_CASE("the form's session comes from the dashboard's source", "[orchestrator
     CHECK(fixture.ids.taken == 1);
 }
 
-TEST_CASE("a note starting with - is refused in the form", "[orchestrator][view][form]")
+TEST_CASE("a note starting with - is refused in the form", "[norca][view][form]")
 {
     auto fixture = DashboardFixture { World {} };
     openOn2375(fixture);
@@ -122,7 +122,7 @@ TEST_CASE("a note starting with - is refused in the form", "[orchestrator][view]
     CHECK_FALSE(isDialogOpen(fixture));
 }
 
-TEST_CASE("the command line equals the template substituted", "[orchestrator][view][form]")
+TEST_CASE("the command line equals the template substituted", "[norca][view][form]")
 {
     auto fixture = DashboardFixture { World {} };
     openOn2375(fixture);
@@ -148,7 +148,7 @@ TEST_CASE("the command line equals the template substituted", "[orchestrator][vi
     CHECK(screen.contains("'/contour-workflows:fix-ci"));
 }
 
-TEST_CASE("hooks missing needs a second Enter", "[orchestrator][view][form]")
+TEST_CASE("hooks missing needs a second Enter", "[norca][view][form]")
 {
     auto fixture = DashboardFixture { hooksMissing() };
     openOn2375(fixture);
@@ -164,7 +164,7 @@ TEST_CASE("hooks missing needs a second Enter", "[orchestrator][view][form]")
     CHECK(dispatched.front().nearTab == DashboardFixture::Tab);
 }
 
-TEST_CASE("two Enters in one read do not confirm the hooks warning", "[orchestrator][view][form]")
+TEST_CASE("two Enters in one read do not confirm the hooks warning", "[norca][view][form]")
 {
     auto fixture = DashboardFixture { hooksMissing() };
     openOn2375(fixture);
@@ -175,7 +175,7 @@ TEST_CASE("two Enters in one read do not confirm the hooks warning", "[orchestra
     CHECK_FALSE(isDialogOpen(fixture));
 }
 
-TEST_CASE("esc cancels the form and asks nothing", "[orchestrator][view][form]")
+TEST_CASE("esc cancels the form and asks nothing", "[norca][view][form]")
 {
     auto fixture = DashboardFixture { World {} };
     openOn2375(fixture);
@@ -185,7 +185,7 @@ TEST_CASE("esc cancels the form and asks nothing", "[orchestrator][view][form]")
     CHECK_FALSE(fixture.screen().contains("Start agent"));
 }
 
-TEST_CASE("the form cycles the tasks that apply and the models", "[orchestrator][view][form]")
+TEST_CASE("the form cycles the tasks that apply and the models", "[norca][view][form]")
 {
     auto fixture = DashboardFixture { World {} };
     openOn2375(fixture);
@@ -201,7 +201,7 @@ TEST_CASE("the form cycles the tasks that apply and the models", "[orchestrator]
     CHECK(dispatched.front().task == "fix_ci");
 }
 
-TEST_CASE("a refusal the form cannot see is drawn", "[orchestrator][view][form]")
+TEST_CASE("a refusal the form cannot see is drawn", "[norca][view][form]")
 {
     auto fixture = DashboardFixture { World {} };
     fixture.dashboard.dispatchRefused(DispatchRefusal::AgentLimit);
@@ -212,7 +212,7 @@ TEST_CASE("a refusal the form cannot see is drawn", "[orchestrator][view][form]"
     CHECK_FALSE(fixture.screen().contains("dispatch refused"));
 }
 
-TEST_CASE("a confirmation never reaches a form reopened in the same read", "[orchestrator][view][form]")
+TEST_CASE("a confirmation never reaches a form reopened in the same read", "[norca][view][form]")
 {
     // Esc and a key read together close the dialog; Enter on `+ new task` opens the `n` box, whose warning
     // the first Enter past its text confirms and no Enter of the same read gets past.
@@ -233,7 +233,7 @@ TEST_CASE("a confirmation never reaches a form reopened in the same read", "[orc
     }
 }
 
-TEST_CASE("a chord in the form dispatches nothing", "[orchestrator][view][form]")
+TEST_CASE("a chord in the form dispatches nothing", "[norca][view][form]")
 {
     auto fixture = DashboardFixture { World {} };
     openOn2375(fixture);
@@ -246,7 +246,7 @@ TEST_CASE("a chord in the form dispatches nothing", "[orchestrator][view][form]"
     CHECK(isDialogOpen(fixture));
 }
 
-TEST_CASE("a paste is text, never keys", "[orchestrator][view][form]")
+TEST_CASE("a paste is text, never keys", "[norca][view][form]")
 {
     auto fixture = DashboardFixture { World {} };
     // Every frame asks for bracketed paste.
@@ -268,7 +268,7 @@ TEST_CASE("a paste is text, never keys", "[orchestrator][view][form]")
     CHECK(list.dashboard.interaction().filter == "std io");
 }
 
-TEST_CASE("the form offers Enter only while Enter dispatches", "[orchestrator][view][form]")
+TEST_CASE("the form offers Enter only while Enter dispatches", "[norca][view][form]")
 {
     auto fixture = DashboardFixture { World {} };
     openOn2375(fixture);
@@ -285,7 +285,7 @@ TEST_CASE("the form offers Enter only while Enter dispatches", "[orchestrator][v
 }
 
 TEST_CASE("n opens the box, and Enter dispatches what was typed as a topic",
-          "[orchestrator][view][form][topic]")
+          "[norca][view][form][topic]")
 {
     auto fixture = DashboardFixture { World {} };
     CHECK(fixture.dashboard.input("n").empty());
@@ -304,7 +304,7 @@ TEST_CASE("n opens the box, and Enter dispatches what was typed as a topic",
     CHECK(dispatched.front().repo == "contour");
 }
 
-TEST_CASE("a topic starting with - is refused in the form", "[orchestrator][view][form][topic]")
+TEST_CASE("a topic starting with - is refused in the form", "[norca][view][form][topic]")
 {
     auto fixture = DashboardFixture { World {} };
     CHECK(fixture.dashboard.input("n-rf").empty());
@@ -313,7 +313,7 @@ TEST_CASE("a topic starting with - is refused in the form", "[orchestrator][view
     CHECK(fixture.dashboard.interaction().taskBox.has_value());
 }
 
-TEST_CASE("a missing plugin is warned of and needs a second Enter", "[orchestrator][view][form][plugins]")
+TEST_CASE("a missing plugin is warned of and needs a second Enter", "[norca][view][form][plugins]")
 {
     auto fixture = DashboardFixture { World { .plugins = "claude/plugin-list-without.json" } };
     openOn2375(fixture);
@@ -325,7 +325,7 @@ TEST_CASE("a missing plugin is warned of and needs a second Enter", "[orchestrat
     CHECK(dispatchesIn(fixture.dashboard.input("\r")).size() == 1);
 }
 
-TEST_CASE("the palette installs the missing plugins it names", "[orchestrator][view][plugins]")
+TEST_CASE("the palette installs the missing plugins it names", "[norca][view][plugins]")
 {
     auto fixture = DashboardFixture { World { .plugins = "claude/plugin-list-without.json" } };
     CHECK(fixture.screen().contains("lacks the plugin contour-workflows@contour-terminal · ^K installs it"));
@@ -348,7 +348,7 @@ TEST_CASE("the palette installs the missing plugins it names", "[orchestrator][v
     }
 }
 
-TEST_CASE("the worker refusals are said and told apart", "[orchestrator][view][form][workers]")
+TEST_CASE("the worker refusals are said and told apart", "[norca][view][form][workers]")
 {
     CHECK_FALSE(refusalText(DispatchRefusal::UnknownWorker).empty());
     CHECK_FALSE(refusalText(DispatchRefusal::WorkerTakesNoProfile).empty());
@@ -370,7 +370,7 @@ constexpr auto TwoWorkersConfig = R"({ "worktree_root": "~/worktrees", "models":
 } // namespace
 
 TEST_CASE("the forms open on the task's worker, else on the least busy one",
-          "[orchestrator][view][form][workers]")
+          "[norca][view][form][workers]")
 {
     SECTION("the task's worker runs nothing")
     {
@@ -402,7 +402,7 @@ TEST_CASE("the forms open on the task's worker, else on the least busy one",
 }
 
 TEST_CASE("the worker setting cycles the workers, and the action carries it",
-          "[orchestrator][view][form][workers]")
+          "[norca][view][form][workers]")
 {
     auto const engine = bootEngine(World { .configJson = std::string { TwoWorkersConfig } });
     REQUIRE(engine.config() != nullptr);
@@ -442,7 +442,7 @@ constexpr auto SetupByWorkerConfig = R"({ "worktree_root": "~/worktrees", "model
 } // namespace
 
 TEST_CASE("a dispatch warns only of the setup of the task's own worker",
-          "[orchestrator][view][form][workers]")
+          "[norca][view][form][workers]")
 {
     auto const engine =
         bootEngine(World { .configJson = std::string { SetupByWorkerConfig },

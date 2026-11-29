@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/core/Prompt.hpp>
+#include <norca/core/Prompt.hpp>
 
 #include <algorithm>
 #include <expected>
@@ -9,10 +9,10 @@
 #include <string>
 #include <string_view>
 
-#include <orchestrator/core/ArgumentKinds.hpp>
-#include <orchestrator/core/Sanitize.hpp>
+#include <norca/core/ArgumentKinds.hpp>
+#include <norca/core/Sanitize.hpp>
 
-namespace orchestrator
+namespace norca
 {
 
 namespace
@@ -122,4 +122,4 @@ std::expected<std::string, PromptError> buildTopicPrompt(std::string_view prompt
     return asText(std::move(prompt));
 }
 
-} // namespace orchestrator
+} // namespace norca

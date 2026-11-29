@@ -14,13 +14,13 @@
 #include <string_view>
 #include <vector>
 
-#include <orchestrator/core/Board.hpp>
-#include <orchestrator/core/Engine.hpp>
-#include <orchestrator/view/BoardMarkdown.hpp>
-#include <orchestrator/view/Keys.hpp>
-#include <orchestrator/view/LazyLines.hpp>
+#include <norca/core/Board.hpp>
+#include <norca/core/Engine.hpp>
+#include <norca/view/BoardMarkdown.hpp>
+#include <norca/view/Keys.hpp>
+#include <norca/view/LazyLines.hpp>
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 /// The most characters of a board's line drawn, its indentation aside; a longer line is cut with a `…`.
@@ -113,4 +113,4 @@ class StatusBoardPanel final: public core::tui::Component
     LazyLines<BoardLine> _wrapped;    ///< The contents' lines, wrapped as far as a draw asked.
 };
 
-} // namespace orchestrator::view
+} // namespace norca::view

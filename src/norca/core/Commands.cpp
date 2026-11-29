@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/core/Commands.hpp>
+#include <norca/core/Commands.hpp>
 
 #include <algorithm>
 #include <array>
@@ -16,7 +16,7 @@
 
 using namespace std::string_view_literals;
 
-namespace orchestrator
+namespace norca
 {
 
 namespace
@@ -794,10 +794,10 @@ std::vector<std::string> manifestLines()
 
 std::string manifestText()
 {
-    auto text = std::string("name = orchestrator\nversion = 2\ntitle = Agents\nplacement daemon\n");
+    auto text = std::string("name = norca\nversion = 2\ntitle = Agents\nplacement daemon\n");
     for (auto const& line: manifestLines())
         (text += line) += '\n';
     return text;
 }
 
-} // namespace orchestrator
+} // namespace norca

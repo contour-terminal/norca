@@ -6,13 +6,13 @@
 #include <optional>
 #include <string_view>
 
-#include <orchestrator/core/OperationState.hpp>
+#include <norca/core/OperationState.hpp>
 
 namespace
 {
 
-using orchestrator::Operation;
-using orchestrator::OperationStateError;
+using norca::Operation;
+using norca::OperationStateError;
 
 using Reading = std::expected<std::optional<Operation>, OperationStateError>;
 
@@ -275,29 +275,29 @@ constexpr auto NameRows = std::array {
 
 } // namespace
 
-TEST_CASE("operationInProgress reads every recorded state", "[orchestrator][run]")
+TEST_CASE("operationInProgress reads every recorded state", "[norca][run]")
 {
     for (auto const& row: RecordedRows)
     {
         CAPTURE(row.state);
-        CHECK(orchestrator::operationInProgress(row.stdoutText) == row.expected);
+        CHECK(norca::operationInProgress(row.stdoutText) == row.expected);
     }
 }
 
-TEST_CASE("operationInProgress reads column 0 only", "[orchestrator][run]")
+TEST_CASE("operationInProgress reads column 0 only", "[norca][run]")
 {
     for (auto const& row: StrictnessRows)
     {
         CAPTURE(row.state, row.stdoutText);
-        CHECK(orchestrator::operationInProgress(row.stdoutText) == row.expected);
+        CHECK(norca::operationInProgress(row.stdoutText) == row.expected);
     }
 }
 
-TEST_CASE("operationName", "[orchestrator][run]")
+TEST_CASE("operationName", "[norca][run]")
 {
     for (auto const& row: NameRows)
     {
         CAPTURE(row.name);
-        CHECK(orchestrator::operationName(row.operation) == row.name);
+        CHECK(norca::operationName(row.operation) == row.name);
     }
 }

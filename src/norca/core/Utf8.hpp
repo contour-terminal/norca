@@ -9,7 +9,7 @@
 #include <string>
 #include <string_view>
 
-namespace orchestrator
+namespace norca
 {
 
 /// The code point that stands in for every malformed sequence and every value that is not a scalar value.
@@ -181,4 +181,4 @@ class Codepoints
     std::string_view _text;
 };
 
-} // namespace orchestrator
+} // namespace norca

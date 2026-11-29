@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/core/Engine.hpp>
+#include <norca/core/Engine.hpp>
 
 #include <algorithm>
 #include <array>
@@ -15,15 +15,15 @@
 #include <variant>
 #include <vector>
 
-#include <orchestrator/core/EngineDetail.hpp>
-#include <orchestrator/core/Finished.hpp>
-#include <orchestrator/core/Naming.hpp>
-#include <orchestrator/core/Overloaded.hpp>
-#include <orchestrator/core/Sanitize.hpp>
+#include <norca/core/EngineDetail.hpp>
+#include <norca/core/Finished.hpp>
+#include <norca/core/Naming.hpp>
+#include <norca/core/Overloaded.hpp>
+#include <norca/core/Sanitize.hpp>
 
 using namespace std::string_view_literals;
 
-namespace orchestrator
+namespace norca
 {
 
 namespace
@@ -1145,4 +1145,4 @@ void Engine::rebuildProblems()
 
 // }}}
 
-} // namespace orchestrator
+} // namespace norca

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/core/HostPaths.hpp>
+#include <norca/core/HostPaths.hpp>
 
 #include <algorithm>
 #include <functional>
 
-namespace orchestrator
+namespace norca
 {
 
 namespace
@@ -89,4 +89,4 @@ std::optional<std::string> slashRelative(std::string_view root, std::string_view
     });
 }
 
-} // namespace orchestrator
+} // namespace norca

@@ -5,9 +5,9 @@
 #include <cstdint>
 #include <string_view>
 
-#include <orchestrator/core/Commands.hpp>
+#include <norca/core/Commands.hpp>
 
-namespace orchestrator
+namespace norca
 {
 
 /// The agent a worker runs: one kind per row of AgentRows.
@@ -76,4 +76,4 @@ inline constexpr auto AgentRows = std::array {
 /// @return The row of that agent, or nullptr if no agent has that name.
 [[nodiscard]] AgentRow const* findAgent(std::string_view name) noexcept;
 
-} // namespace orchestrator
+} // namespace norca

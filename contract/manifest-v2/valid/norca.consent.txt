@@ -1,5 +1,5 @@
-“orchestrator” wants to run in the background
-Module: orchestrator@/usr/lib/contour/extensions/orchestrator.wasm
+“norca” wants to run in the background
+Module: norca@/usr/lib/contour/extensions/norca.wasm
 Directory (worktrees, created if missing): /home/u/worktrees
 Directory (repos): /home/u/repo/contour
 It may run only these, which can reach the network as you:
@@ -146,5 +146,5 @@ It may open tabs running: copilot (in worktrees): copilot --model {model} -i {pr
   From the variable set the extension names: COPILOT_HOME, HTTPS_PROXY, HTTP_PROXY, NO_PROXY
 It may type text you write into those tabs, or press a number key you choose, when you send it from its own tab
 It may read files in: worktrees
-It shows its own tab: orchestrator://
+It shows its own tab: norca://
 It may ask your terminal to open web links you choose

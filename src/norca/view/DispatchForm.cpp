@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/view/DispatchForm.hpp>
+#include <norca/view/DispatchForm.hpp>
 
 #include <algorithm>
 #include <array>
@@ -15,16 +15,16 @@
 #include <variant>
 #include <vector>
 
-#include <orchestrator/core/Agents.hpp>
-#include <orchestrator/core/Commands.hpp>
-#include <orchestrator/core/Naming.hpp>
-#include <orchestrator/core/Permissions.hpp>
-#include <orchestrator/core/WorkItems.hpp>
-#include <orchestrator/view/Sections.hpp>
+#include <norca/core/Agents.hpp>
+#include <norca/core/Commands.hpp>
+#include <norca/core/Naming.hpp>
+#include <norca/core/Permissions.hpp>
+#include <norca/core/WorkItems.hpp>
+#include <norca/view/Sections.hpp>
 
 using namespace std::string_view_literals;
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 namespace
@@ -336,4 +336,4 @@ std::vector<std::string> setupWarnings(Engine const& engine, WorkerDef const& wo
     return warnings;
 }
 
-} // namespace orchestrator::view
+} // namespace norca::view

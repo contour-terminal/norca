@@ -8,10 +8,10 @@
 #include <string_view>
 #include <vector>
 
-#include <orchestrator/core/Commands.hpp>
-#include <orchestrator/core/Model.hpp>
+#include <norca/core/Commands.hpp>
+#include <norca/core/Model.hpp>
 
-namespace orchestrator
+namespace norca
 {
 
 /// Maps a change-request list command's output, whole or cut at the host's limit.
@@ -80,4 +80,4 @@ struct Provider
 /// @return Such as "not yet supported: GitLab has no recorded fixture".
 [[nodiscard]] std::string unrecordedText(Provider const& provider);
 
-} // namespace orchestrator
+} // namespace norca

@@ -10,7 +10,7 @@
 /// with linkage, so these cannot sit in GitHub.cpp's anonymous namespace, and a named one there is what
 /// misc-use-internal-linkage refuses. Every member is defaulted, so an absent key keeps its default; the
 /// `gh-prs` rows are positional, and their layout is in GitHub.cpp's glz::meta.
-namespace orchestrator::github::detail
+namespace norca::github::detail
 {
 
 /// One `statusCheckRollup` entry, as the `gh-prs` projection prints it: `[__typename, name, context,
@@ -72,4 +72,4 @@ struct JsonRepository
     JsonBranchRef defaultBranchRef;
 };
 
-} // namespace orchestrator::github::detail
+} // namespace norca::github::detail

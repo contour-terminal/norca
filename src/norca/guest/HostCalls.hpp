@@ -11,15 +11,15 @@
 #include <utility>
 #include <vector>
 
-#include <orchestrator/core/Commands.hpp>
-#include <orchestrator/core/Model.hpp>
-#include <orchestrator/core/QuickReplies.hpp>
-#include <orchestrator/core/Reconcile.hpp>
-#include <orchestrator/core/Run.hpp>
+#include <norca/core/Commands.hpp>
+#include <norca/core/Model.hpp>
+#include <norca/core/QuickReplies.hpp>
+#include <norca/core/Reconcile.hpp>
+#include <norca/core/Run.hpp>
 
 /// The orchestrator as a guest of the daemon world (`terminal-extensions:daemon`): its driver, and the host
 /// calls the driver is written against.
-namespace orchestrator::guest
+namespace norca::guest
 {
 
 /// The most bytes one IGuestHost::tabWrite() carries: a host call's limit.
@@ -343,4 +343,4 @@ class IGuestHost
 /// @return Its name as the daemon world spells it, such as `directory-gone`.
 [[nodiscard]] std::string_view nameOf(FileError error) noexcept;
 
-} // namespace orchestrator::guest
+} // namespace norca::guest

@@ -1,4 +1,4 @@
-name = orchestrator
+name = norca
 version = 2
 title = Agents
 placement daemon
@@ -166,7 +166,7 @@ pane-env-set agent {env-set} = CLAUDE_CONFIG_DIR ANTHROPIC_BASE_URL HTTPS_PROXY 
 pane-env-set agent-plain {env-set} = CLAUDE_CONFIG_DIR ANTHROPIC_BASE_URL HTTPS_PROXY HTTP_PROXY NO_PROXY
 pane-env-set copilot {env-set} = COPILOT_HOME HTTPS_PROXY HTTP_PROXY NO_PROXY
 pane-input
-serve orchestrator
+serve norca
 url-open
 action open = Open Agents
 action refresh = Agents: Refresh now

@@ -21,15 +21,15 @@
 #include <utility>
 #include <vector>
 
-#include <orchestrator/core/Commands.hpp>
-#include <orchestrator/core/Fixtures.hpp>
+#include <norca/core/Commands.hpp>
+#include <norca/core/Fixtures.hpp>
 
 using namespace std::string_view_literals;
 
 namespace
 {
 
-using namespace orchestrator;
+using namespace norca;
 
 /// Words no declared command may hold: each would let a command leave its root, act on another repository
 /// or force a destructive operation. Matched case-sensitively, so git's `-c key=value` stays allowed.
@@ -727,7 +727,7 @@ constexpr auto CorpusRows = std::array {
     CorpusRow { .file = "valid/command-env-set.manifest", .expected = Fault::None },
     CorpusRow { .file = "valid/command.manifest", .expected = Fault::None },
     CorpusRow { .file = "valid/crlf.manifest", .expected = Fault::None },
-    CorpusRow { .file = "valid/orchestrator.manifest", .expected = Fault::None },
+    CorpusRow { .file = "valid/norca.manifest", .expected = Fault::None },
     CorpusRow { .file = "valid/pane-env.manifest", .expected = Fault::None },
     CorpusRow { .file = "valid/pane-env-set.manifest", .expected = Fault::None },
     CorpusRow { .file = "valid/pane-input.manifest", .expected = Fault::None },
@@ -837,7 +837,7 @@ constexpr auto InlineRows = std::array {
 
 } // namespace
 
-TEST_CASE("a forbidden option is recognised however it is spelled", "[orchestrator][commands]")
+TEST_CASE("a forbidden option is recognised however it is spelled", "[norca][commands]")
 {
     for (auto const& row: SpellingRows)
     {
@@ -846,7 +846,7 @@ TEST_CASE("a forbidden option is recognised however it is spelled", "[orchestrat
     }
 }
 
-TEST_CASE("every declared command obeys the grammar and forces nothing", "[orchestrator][commands]")
+TEST_CASE("every declared command obeys the grammar and forces nothing", "[norca][commands]")
 {
     for (auto const& decl: commands())
     {
@@ -869,7 +869,7 @@ TEST_CASE("every declared command obeys the grammar and forces nothing", "[orche
 }
 
 TEST_CASE("GIT_ATTR_SOURCE and GIT_OPTIONAL_LOCKS are on cleanup commands only",
-          "[orchestrator][commands][env-for-cleanup-only]")
+          "[norca][commands][env-for-cleanup-only]")
 {
     for (auto const& decl: commands())
         for (auto const name: CleanupOnlyEnvironment)
@@ -895,7 +895,7 @@ TEST_CASE("GIT_ATTR_SOURCE and GIT_OPTIONAL_LOCKS are on cleanup commands only",
 }
 
 TEST_CASE("every command keeps the forced git configuration, and only cleanup drops the attributes file",
-          "[orchestrator][commands][env-for-cleanup-only]")
+          "[norca][commands][env-for-cleanup-only]")
 {
     for (auto const& decl: commands())
     {
@@ -924,7 +924,7 @@ TEST_CASE("every command keeps the forced git configuration, and only cleanup dr
     }
 }
 
-TEST_CASE("the cleanup checks ask git for no more than they read", "[orchestrator][commands]")
+TEST_CASE("the cleanup checks ask git for no more than they read", "[norca][commands]")
 {
     struct Row
     {
@@ -955,7 +955,7 @@ TEST_CASE("the cleanup checks ask git for no more than they read", "[orchestrato
 }
 
 TEST_CASE("the operation-state check reads git's untranslated, uncoloured long status",
-          "[orchestrator][commands]")
+          "[norca][commands]")
 {
     auto const* const decl = findCommand("git-operation-state");
     REQUIRE(decl != nullptr);
@@ -972,7 +972,7 @@ TEST_CASE("the operation-state check reads git's untranslated, uncoloured long s
     CHECK(decl->timeout == Timeout::Short);
 }
 
-TEST_CASE("an issue branch never tracks the default branch", "[orchestrator][commands]")
+TEST_CASE("an issue branch never tracks the default branch", "[norca][commands]")
 {
     auto const* const add = findCommand("git-worktree-add-branch");
     REQUIRE(add != nullptr);
@@ -1015,7 +1015,7 @@ TEST_CASE("an issue branch never tracks the default branch", "[orchestrator][com
                                           "{prompt}"sv }));
 }
 
-TEST_CASE("git configuration is set only where it is declared", "[orchestrator][commands]")
+TEST_CASE("git configuration is set only where it is declared", "[norca][commands]")
 {
     // A command's own environment sets GIT_CONFIG_* only as a whole set: its count replaces
     // commandEnvironment()'s, so it carries every pair it counts.
@@ -1047,7 +1047,7 @@ TEST_CASE("git configuration is set only where it is declared", "[orchestrator][
     }
 }
 
-TEST_CASE("names are unique and every placeholder is a declared argument", "[orchestrator][commands]")
+TEST_CASE("names are unique and every placeholder is a declared argument", "[norca][commands]")
 {
     auto names = std::set<std::string_view> {};
     auto used = std::set<std::string_view> {};
@@ -1075,7 +1075,7 @@ TEST_CASE("names are unique and every placeholder is a declared argument", "[orc
     }
 }
 
-TEST_CASE("substitute checks each value and keeps it one word", "[orchestrator][commands][substitute]")
+TEST_CASE("substitute checks each value and keeps it one word", "[norca][commands][substitute]")
 {
     for (auto const& row: SubstituteRows)
     {
@@ -1091,7 +1091,7 @@ TEST_CASE("substitute checks each value and keeps it one word", "[orchestrator][
     }
 }
 
-TEST_CASE("manifestLines spells the declared tables", "[orchestrator][commands][manifest]")
+TEST_CASE("manifestLines spells the declared tables", "[norca][commands][manifest]")
 {
     static constexpr auto Expected = std::array {
         "command git-status short @worktrees = git status --porcelain --untracked-files=normal --ignore-submodules=none"sv,
@@ -1125,7 +1125,7 @@ TEST_CASE("manifestLines spells the declared tables", "[orchestrator][commands][
 }
 
 TEST_CASE("manifestText binds the Claude commands and panes to a worker's set",
-          "[orchestrator][commands][manifest]")
+          "[norca][commands][manifest]")
 {
     auto const lines = manifestLines();
     auto const has = [&](std::string_view line) {
@@ -1148,7 +1148,7 @@ TEST_CASE("manifestText binds the Claude commands and panes to a worker's set",
     CHECK(findPaneTemplate(CopilotPaneTemplate) != nullptr);
 }
 
-TEST_CASE("agent-transcript runs in the worktree root", "[orchestrator][commands][transcript]")
+TEST_CASE("agent-transcript runs in the worktree root", "[norca][commands][transcript]")
 {
     auto const* const transcript = findCommand("agent-transcript");
     REQUIRE(transcript != nullptr);
@@ -1181,7 +1181,7 @@ TEST_CASE("agent-transcript runs in the worktree root", "[orchestrator][commands
         "{session} --cwd {path} --page {page} --format {format} --json"sv));
 }
 
-TEST_CASE("agent-stats runs in the worktree root", "[orchestrator][commands][stats]")
+TEST_CASE("agent-stats runs in the worktree root", "[norca][commands][stats]")
 {
     auto const* const stats = findCommand("agent-stats");
     REQUIRE(stats != nullptr);
@@ -1193,7 +1193,7 @@ TEST_CASE("agent-stats runs in the worktree root", "[orchestrator][commands][sta
                                 "{session} --cwd {path} --format {format} --json"sv));
 }
 
-TEST_CASE("every shipped command is in the manifest", "[orchestrator][commands][manifest]")
+TEST_CASE("every shipped command is in the manifest", "[norca][commands][manifest]")
 {
     auto const lines = manifestLines();
     auto unmeasured = 0;
@@ -1216,10 +1216,10 @@ TEST_CASE("every shipped command is in the manifest", "[orchestrator][commands][
           == 2);
     CHECK(std::ranges::count_if(lines, [](std::string const& line) { return line.starts_with("arg jql "); })
           == 1);
-    CHECK(manifestText() == readFixture(FixtureRoot::Contract, "manifest-v2/valid/orchestrator.manifest"));
+    CHECK(manifestText() == readFixture(FixtureRoot::Contract, "manifest-v2/valid/norca.manifest"));
 }
 
-TEST_CASE("Jira's search asks for the fields the mapping reads", "[orchestrator][commands][jira]")
+TEST_CASE("Jira's search asks for the fields the mapping reads", "[norca][commands][jira]")
 {
     // acli 1.3.41's search refuses `updated` in `--fields` (core/testdata/jira/README.md).
     auto const* const command = findCommand("acli-issues");
@@ -1234,7 +1234,7 @@ TEST_CASE("Jira's search asks for the fields the mapping reads", "[orchestrator]
                                           "{jql} --fields key,summary,status,issuetype --limit 100 --json")));
 }
 
-TEST_CASE("glab is asked for JSON with --output, never -F", "[orchestrator][commands][gitlab]")
+TEST_CASE("glab is asked for JSON with --output, never -F", "[norca][commands][gitlab]")
 {
     // `-F` is `--output` on `glab mr list` and `glab repo view`, but `--output-format` on `glab issue list`,
     // where `-F json` prints a sentence: `--output json` means JSON on all three.
@@ -1253,7 +1253,7 @@ TEST_CASE("glab is asked for JSON with --output, never -F", "[orchestrator][comm
     }
 }
 
-TEST_CASE("GitLab's pipelines and failed jobs are read through glab api", "[orchestrator][commands][gitlab]")
+TEST_CASE("GitLab's pipelines and failed jobs are read through glab api", "[norca][commands][gitlab]")
 {
     struct Row
     {
@@ -1285,7 +1285,7 @@ TEST_CASE("GitLab's pipelines and failed jobs are read through glab api", "[orch
     }
 }
 
-TEST_CASE("the manifest-v2 corpus", "[orchestrator][commands][manifest][corpus]")
+TEST_CASE("the manifest-v2 corpus", "[norca][commands][manifest][corpus]")
 {
     SECTION("each file gets the verdict it pins")
     {
@@ -1314,11 +1314,11 @@ TEST_CASE("the manifest-v2 corpus", "[orchestrator][commands][manifest][corpus]"
     SECTION("the declared tables reproduce the golden manifest")
     {
         CHECK(manifestText()
-              == readFixture(FixtureRoot::Contract, "manifest-v2/valid/orchestrator.manifest"));
+              == readFixture(FixtureRoot::Contract, "manifest-v2/valid/norca.manifest"));
     }
 }
 
-TEST_CASE("the line-grammar checker reads a title line", "[orchestrator][commands][manifest]")
+TEST_CASE("the line-grammar checker reads a title line", "[norca][commands][manifest]")
 {
     for (auto const& row: InlineRows)
     {
@@ -1328,10 +1328,10 @@ TEST_CASE("the line-grammar checker reads a title line", "[orchestrator][command
 }
 
 TEST_CASE("manifestText declares the worktree root as created on demand and posts nothing",
-          "[orchestrator][commands][manifest]")
+          "[norca][commands][manifest]")
 {
     auto const text = manifestText();
-    CHECK(text.starts_with("name = orchestrator\nversion = 2\ntitle = Agents\nplacement daemon\n"));
+    CHECK(text.starts_with("name = norca\nversion = 2\ntitle = Agents\nplacement daemon\n"));
     CHECK(text.ends_with('\n'));
     CHECK(text.contains("\nroot worktrees create = config:worktree_root\n"));
     CHECK(text.contains("\nroot repos = config:repos/*/path\n"));
@@ -1343,7 +1343,7 @@ TEST_CASE("manifestText declares the worktree root as created on demand and post
     }
 }
 
-TEST_CASE("shellQuoted quotes what a shell would split or expand", "[orchestrator][commands][shell]")
+TEST_CASE("shellQuoted quotes what a shell would split or expand", "[norca][commands][shell]")
 {
     struct Row
     {
@@ -1364,7 +1364,7 @@ TEST_CASE("shellQuoted quotes what a shell would split or expand", "[orchestrato
 }
 
 #ifndef _WIN32
-TEST_CASE("shellQuoted round-trips through sh", "[orchestrator][commands][shell]")
+TEST_CASE("shellQuoted round-trips through sh", "[norca][commands][shell]")
 {
     // A word holding a ' and a space, a newline and what a shell expands: sh must print each back as one
     // word.

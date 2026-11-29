@@ -6,7 +6,7 @@
 
 #include <cstdint>
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 /// What a piece of the dashboard means, which decides how it is drawn.
@@ -44,4 +44,4 @@ enum class ColorDepth : uint8_t
 /// @return The style @p theme gives @p role.
 [[nodiscard]] core::tui::Style const& styleOf(core::tui::Theme const& theme, Role role) noexcept;
 
-} // namespace orchestrator::view
+} // namespace norca::view

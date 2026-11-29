@@ -11,15 +11,15 @@
 #include <variant>
 #include <vector>
 
-#include <orchestrator/core/Agents.hpp>
-#include <orchestrator/core/Commands.hpp>
-#include <orchestrator/core/HostPaths.hpp>
-#include <orchestrator/core/Model.hpp>
-#include <orchestrator/core/Permissions.hpp>
-#include <orchestrator/core/Provider.hpp>
-#include <orchestrator/core/Stats.hpp>
+#include <norca/core/Agents.hpp>
+#include <norca/core/Commands.hpp>
+#include <norca/core/HostPaths.hpp>
+#include <norca/core/Model.hpp>
+#include <norca/core/Permissions.hpp>
+#include <norca/core/Provider.hpp>
+#include <norca/core/Stats.hpp>
 
-namespace orchestrator
+namespace norca
 {
 
 /// The steps that prepare a run, in order: each awaits one host call.
@@ -464,7 +464,7 @@ struct StepContext
     uint64_t wallMs = 0; ///< Now, in wall-clock milliseconds.
     uint64_t monoMs = 0; ///< Now, in monotonic milliseconds: what a change is stamped with.
     /// The provider rows the configuration was read with; a step never runs an Unmeasured row's command.
-    std::span<Provider const> providers = orchestrator::providers();
+    std::span<Provider const> providers = norca::providers();
 };
 
 /// The most characters an entry or a reason keeps, once sanitised.
@@ -604,4 +604,4 @@ inline constexpr uint32_t RunSchema = 3;
 ///         known, whose fields pass their kinds and whose state is consistent.
 [[nodiscard]] std::optional<Run> runFromJson(std::string_view text);
 
-} // namespace orchestrator
+} // namespace norca

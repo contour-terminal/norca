@@ -4,11 +4,11 @@
 #include <cstdint>
 #include <string>
 
-#include <orchestrator/core/Run.hpp>
+#include <norca/core/Run.hpp>
 
 /// One finished run as the file of finished runs keeps it (format 1, contract/agent-runs/): what a user
 /// analyses afterwards, written by `contour agent record` from the line built here.
-namespace orchestrator
+namespace norca
 {
 
 /// The format of the line recordLine() builds.
@@ -20,4 +20,4 @@ inline constexpr uint32_t RecordFormat = 1;
 ///         command's Text argument; past that the history goes first, then the tools, then the statistics.
 [[nodiscard]] std::string recordLine(Run const& run);
 
-} // namespace orchestrator
+} // namespace norca

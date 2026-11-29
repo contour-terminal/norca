@@ -14,17 +14,17 @@
 #include <string_view>
 #include <variant>
 
-#include <orchestrator/core/Fixtures.hpp>
-#include <orchestrator/core/IssueSources.hpp>
-#include <orchestrator/core/Jira.hpp>
-#include <orchestrator/core/Model.hpp>
+#include <norca/core/Fixtures.hpp>
+#include <norca/core/IssueSources.hpp>
+#include <norca/core/Jira.hpp>
+#include <norca/core/Model.hpp>
 
 using namespace std::string_view_literals;
 
 namespace
 {
 
-using namespace orchestrator;
+using namespace norca;
 
 constexpr auto Site = IssueSourceContext { .site = "https://example.atlassian.net" };
 

@@ -11,16 +11,16 @@
 #include <string_view>
 #include <vector>
 
-#include <orchestrator/view/Actions.hpp>
-#include <orchestrator/view/Keys.hpp>
-#include <orchestrator/view/Palette.hpp>
-#include <orchestrator/view/Sections.hpp>
-#include <orchestrator/view/ViewFixtures.hpp>
+#include <norca/view/Actions.hpp>
+#include <norca/view/Keys.hpp>
+#include <norca/view/Palette.hpp>
+#include <norca/view/Sections.hpp>
+#include <norca/view/ViewFixtures.hpp>
 
 using namespace std::string_view_literals;
-using namespace orchestrator;
-using namespace orchestrator::view;
-using namespace orchestrator::view::test;
+using namespace norca;
+using namespace norca::view;
+using namespace norca::view::test;
 using core::tui::KeyCode;
 using core::tui::KeyEvent;
 using core::tui::Modifier;
@@ -80,7 +80,7 @@ struct LiveRun
 } // namespace
 
 TEST_CASE("the palette lists the row's actions, then the global commands, then the rest dimmed",
-          "[orchestrator][view][palette]")
+          "[norca][view][palette]")
 {
     auto const live = LiveRun {};
     auto const entries = paletteEntries(&live.row, &live.engine);
@@ -113,7 +113,7 @@ TEST_CASE("the palette lists the row's actions, then the global commands, then t
     CHECK(install->reason == "every plugin the tasks need is installed");
 }
 
-TEST_CASE("the palette filters fuzzily, those that apply first", "[orchestrator][view][palette]")
+TEST_CASE("the palette filters fuzzily, those that apply first", "[norca][view][palette]")
 {
     auto const live = LiveRun {};
     auto const entries = paletteEntries(&live.row, &live.engine);
@@ -135,7 +135,7 @@ TEST_CASE("the palette filters fuzzily, those that apply first", "[orchestrator]
     CHECK(paletteMatches(entries, "zzzz").empty());
 }
 
-TEST_CASE("running a command from the palette equals pressing its key", "[orchestrator][view][palette]")
+TEST_CASE("running a command from the palette equals pressing its key", "[norca][view][palette]")
 {
     auto const live = LiveRun {};
     auto const entries = paletteEntries(&live.row, &live.engine);
@@ -155,7 +155,7 @@ TEST_CASE("running a command from the palette equals pressing its key", "[orches
 }
 
 TEST_CASE("the palette's keys: type, move, run; esc closes it and keeps the query",
-          "[orchestrator][view][palette]")
+          "[norca][view][palette]")
 {
     auto const live = LiveRun {};
     auto interaction = Interaction {};
@@ -192,7 +192,7 @@ TEST_CASE("the palette's keys: type, move, run; esc closes it and keeps the quer
     CHECK(interaction.pendingEnd == RunId);
 }
 
-TEST_CASE("a paste into the palette is text: it runs nothing", "[orchestrator][view][palette]")
+TEST_CASE("a paste into the palette is text: it runs nothing", "[norca][view][palette]")
 {
     auto const live = LiveRun {};
     auto interaction = Interaction { .palette = PaletteState { .highlighted = 2 } };
@@ -202,7 +202,7 @@ TEST_CASE("a paste into the palette is text: it runs nothing", "[orchestrator][v
     CHECK(interaction.pendingEnd.empty());
 }
 
-TEST_CASE("a dimmed command run from the palette says why on the bar", "[orchestrator][view][palette]")
+TEST_CASE("a dimmed command run from the palette says why on the bar", "[norca][view][palette]")
 {
     auto const live = LiveRun {};
     auto interaction = Interaction { .palette = PaletteState { .query = "dismiss" } };
@@ -211,7 +211,7 @@ TEST_CASE("a dimmed command run from the palette says why on the bar", "[orchest
     CHECK(interaction.notice == "del dismiss · not while it is working");
 }
 
-TEST_CASE("the timeline opens from the palette, and esc closes it", "[orchestrator][view][palette]")
+TEST_CASE("the timeline opens from the palette, and esc closes it", "[norca][view][palette]")
 {
     auto fixture = DashboardFixture { World {} };
     CHECK(fixture.dashboard.input("\x0blast 24\r").empty());
@@ -229,7 +229,7 @@ TEST_CASE("the timeline opens from the palette, and esc closes it", "[orchestrat
 }
 
 TEST_CASE("in the palette every letter types into the query, the vim keys too",
-          "[orchestrator][view][palette]")
+          "[norca][view][palette]")
 {
     auto const live = LiveRun {};
     auto interaction = Interaction { .palette = PaletteState {} };
@@ -242,7 +242,7 @@ TEST_CASE("in the palette every letter types into the query, the vim keys too",
 }
 
 TEST_CASE("j typed into the palette's query filters it and highlights the first match",
-          "[orchestrator][view][palette]")
+          "[norca][view][palette]")
 {
     auto const live = LiveRun {};
     auto interaction = Interaction { .palette = PaletteState { .query = "re", .highlighted = 1 } };
@@ -253,7 +253,7 @@ TEST_CASE("j typed into the palette's query filters it and highlights the first 
     CHECK(paletteMatches(entries, interaction.palette->query).size() < paletteMatches(entries, "re").size());
 }
 
-TEST_CASE("the palette's query takes the line-editing keys", "[orchestrator][view][palette]")
+TEST_CASE("the palette's query takes the line-editing keys", "[norca][view][palette]")
 {
     auto const live = LiveRun {};
     auto interaction = Interaction { .palette = PaletteState { .query = "end the run" } };
@@ -271,7 +271,7 @@ TEST_CASE("the palette's query takes the line-editing keys", "[orchestrator][vie
 }
 
 TEST_CASE("Ctrl+N and Ctrl+P choose the palette's entry as down and up do, wrapping",
-          "[orchestrator][view][palette]")
+          "[norca][view][palette]")
 {
     auto fixture = DashboardFixture { World {} };
     CHECK(fixture.dashboard.input("\x0b").empty());
@@ -302,7 +302,7 @@ TEST_CASE("Ctrl+N and Ctrl+P choose the palette's entry as down and up do, wrapp
     CHECK(palette->highlighted == 0);
 }
 
-TEST_CASE("one esc closes the palette from a typed query, keeping the query", "[orchestrator][view][palette]")
+TEST_CASE("one esc closes the palette from a typed query, keeping the query", "[norca][view][palette]")
 {
     auto fixture = DashboardFixture { World {} };
     CHECK(fixture.dashboard.input("\x0bre").empty());
@@ -315,7 +315,7 @@ TEST_CASE("one esc closes the palette from a typed query, keeping the query", "[
 }
 
 TEST_CASE("q closes the timeline opened from a typed filter, which keeps its text",
-          "[orchestrator][view][palette]")
+          "[norca][view][palette]")
 {
     auto fixture = DashboardFixture { World {} };
     CHECK(fixture.dashboard.input("/ab").empty());
@@ -328,7 +328,7 @@ TEST_CASE("q closes the timeline opened from a typed filter, which keeps its tex
 }
 
 TEST_CASE("palette: automation is switched from the palette while rules are configured",
-          "[orchestrator][view][automation]")
+          "[norca][view][automation]")
 {
     auto const isToggle = [](PaletteEntry const& entry) {
         return entry.command == KeyCommand::ToggleAutomation;

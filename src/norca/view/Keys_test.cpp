@@ -13,15 +13,15 @@
 #include <string_view>
 #include <utility>
 
-#include <orchestrator/view/Keys.hpp>
-#include <orchestrator/view/NavInput.hpp>
-#include <orchestrator/view/Sections.hpp>
-#include <orchestrator/view/ViewFixtures.hpp>
+#include <norca/view/Keys.hpp>
+#include <norca/view/NavInput.hpp>
+#include <norca/view/Sections.hpp>
+#include <norca/view/ViewFixtures.hpp>
 
 using namespace std::string_view_literals;
-using namespace orchestrator;
-using namespace orchestrator::view;
-using namespace orchestrator::view::test;
+using namespace norca;
+using namespace norca::view;
+using namespace norca::view::test;
 using core::tui::KeyCode;
 using core::tui::KeyEvent;
 using core::tui::Modifier;
@@ -87,12 +87,12 @@ void typeKeys(std::span<KeyEvent const> keys, Interaction& interaction, KeyConte
 
 } // namespace
 
-TEST_CASE("keyRows: every row's command is dispatched", "[orchestrator][view][keys]")
+TEST_CASE("keyRows: every row's command is dispatched", "[norca][view][keys]")
 {
     CHECK(std::ranges::all_of(keyRows(), [](KeyRow const& row) { return isDispatched(row.command); }));
 }
 
-TEST_CASE("the tabs are b, t and d; the old keys are gone", "[orchestrator][view][keys]")
+TEST_CASE("the tabs are b, t and d; the old keys are gone", "[norca][view][keys]")
 {
     CHECK(commandFor(character(U'b')) == KeyCommand::BoardTab);
     CHECK(commandFor(character(U't')) == KeyCommand::TranscriptTab);
@@ -104,7 +104,7 @@ TEST_CASE("the tabs are b, t and d; the old keys are gone", "[orchestrator][view
     }
 }
 
-TEST_CASE("commandFor names keys by the table", "[orchestrator][view][keys]")
+TEST_CASE("commandFor names keys by the table", "[norca][view][keys]")
 {
     struct Case
     {
@@ -138,7 +138,7 @@ TEST_CASE("commandFor names keys by the table", "[orchestrator][view][keys]")
     }
 }
 
-TEST_CASE("a run command acts only on a row that offers it", "[orchestrator][view][keys]")
+TEST_CASE("a run command acts only on a row that offers it", "[norca][view][keys]")
 {
     auto const agent = Row { .kind = RowKind::Agent,
                              .run = std::string { RunId },
@@ -161,7 +161,7 @@ TEST_CASE("a run command acts only on a row that offers it", "[orchestrator][vie
     CHECK(interaction.notice == "e end · no run selected");
 }
 
-TEST_CASE("typing a filter", "[orchestrator][view][keys]")
+TEST_CASE("typing a filter", "[norca][view][keys]")
 {
     auto interaction = Interaction { .filtering = Filtering::Typing };
     auto const typed = [&](KeyEvent const& key) {
@@ -178,7 +178,7 @@ TEST_CASE("typing a filter", "[orchestrator][view][keys]")
     CHECK(typed(character(U'x')) == FilterInput::NotTaken);
 }
 
-TEST_CASE("Del while typing a filter edits nothing and dismisses nothing", "[orchestrator][view][keys]")
+TEST_CASE("Del while typing a filter edits nothing and dismisses nothing", "[norca][view][keys]")
 {
     auto const finished = Row { .kind = RowKind::Finished,
                                 .run = std::string { RunId },
@@ -193,7 +193,7 @@ TEST_CASE("Del while typing a filter edits nothing and dismisses nothing", "[orc
           == std::optional<UiAction> { DismissAction { .run = std::string { RunId } } });
 }
 
-TEST_CASE("ending a run asks once", "[orchestrator][view][keys]")
+TEST_CASE("ending a run asks once", "[norca][view][keys]")
 {
     auto const agent = Row { .kind = RowKind::Agent,
                              .run = std::string { RunId },
@@ -220,7 +220,7 @@ TEST_CASE("ending a run asks once", "[orchestrator][view][keys]")
 }
 
 TEST_CASE("Enter and Tab give a live run's Focus the keys; Esc and Tab give them back",
-          "[orchestrator][view][keys]")
+          "[norca][view][keys]")
 {
     auto const live = LiveRun {};
     auto interaction = Interaction {};
@@ -235,7 +235,7 @@ TEST_CASE("Enter and Tab give a live run's Focus the keys; Esc and Tab give them
 }
 
 TEST_CASE("in the message box no letter is a command: every printable key types",
-          "[orchestrator][view][keys]")
+          "[norca][view][keys]")
 {
     auto const live = LiveRun {};
     auto interaction = Interaction { .place = Place::Focus };
@@ -261,7 +261,7 @@ TEST_CASE("in the message box no letter is a command: every printable key types"
 }
 
 TEST_CASE("Esc keeps the draft and sends nothing; Enter sends it and the keys return to the Fleet",
-          "[orchestrator][view][keys]")
+          "[norca][view][keys]")
 {
     auto const live = LiveRun {};
     auto interaction = Interaction { .place = Place::Focus };
@@ -290,7 +290,7 @@ TEST_CASE("Esc keeps the draft and sends nothing; Enter sends it and the keys re
     CHECK(interaction.notice == "sent to pr-1");
 }
 
-TEST_CASE("an empty message box sends nothing", "[orchestrator][view][keys]")
+TEST_CASE("an empty message box sends nothing", "[norca][view][keys]")
 {
     auto const live = LiveRun {};
     auto interaction = Interaction { .place = Place::Focus };
@@ -299,7 +299,7 @@ TEST_CASE("an empty message box sends nothing", "[orchestrator][view][keys]")
 }
 
 TEST_CASE("a run opens on its group's tab, and a chosen tab sticks until its state changes",
-          "[orchestrator][view][keys]")
+          "[norca][view][keys]")
 {
     auto row = Row { .kind = RowKind::Agent,
                      .run = std::string { RunId },
@@ -332,7 +332,7 @@ TEST_CASE("a run opens on its group's tab, and a chosen tab sticks until its sta
 }
 
 TEST_CASE("the transcript follows the agent until it is scrolled up, and end returns to it",
-          "[orchestrator][view][keys]")
+          "[norca][view][keys]")
 {
     auto const live = LiveRun {};
     auto context = live.context(FocusTab::Transcript);
@@ -365,7 +365,7 @@ TEST_CASE("the transcript follows the agent until it is scrolled up, and end ret
 }
 
 TEST_CASE("left turns the transcript to an earlier page, which stops following; its last follows again",
-          "[orchestrator][view][keys]")
+          "[norca][view][keys]")
 {
     auto const live = LiveRun {};
     auto context = live.context(FocusTab::Transcript);
@@ -381,7 +381,7 @@ TEST_CASE("left turns the transcript to an earlier page, which stops following; 
 
 TEST_CASE(
     "left and right step through the Focus's tabs, the message box's too, but for the transcript's pages",
-    "[orchestrator][view][keys]")
+    "[norca][view][keys]")
 {
     auto live = LiveRun {};
     auto interaction = Interaction { .place = Place::Focus };
@@ -417,7 +417,7 @@ TEST_CASE(
     CHECK_FALSE(interaction.drafts.contains(std::string { RunId }));
 }
 
-TEST_CASE("the message box takes the line-editing keys", "[orchestrator][view][keys]")
+TEST_CASE("the message box takes the line-editing keys", "[norca][view][keys]")
 {
     auto const live = LiveRun {};
     auto interaction = Interaction { .place = Place::Focus };
@@ -442,7 +442,7 @@ TEST_CASE("the message box takes the line-editing keys", "[orchestrator][view][k
     CHECK(interaction.place == Place::Focus);
 }
 
-TEST_CASE("o asks to open the run's link", "[orchestrator][view][keys]")
+TEST_CASE("o asks to open the run's link", "[norca][view][keys]")
 {
     auto live = LiveRun {};
     live.row.offers.push_back(KeyCommand::OpenLink);
@@ -453,7 +453,7 @@ TEST_CASE("o asks to open the run's link", "[orchestrator][view][keys]")
 }
 
 TEST_CASE("chipRepository: the chip's repository, empty for every one or one gone",
-          "[orchestrator][view][work]")
+          "[norca][view][work]")
 {
     auto const repos = std::array { std::string { "contour" }, std::string { "other" } };
     auto const chipOn = [&](std::size_t chip) {
@@ -465,7 +465,7 @@ TEST_CASE("chipRepository: the chip's repository, empty for every one or one gon
     CHECK(chipOn(3).empty());
 }
 
-TEST_CASE("G selects the Fleet's last row, gg its first", "[orchestrator][view][keys]")
+TEST_CASE("G selects the Fleet's last row, gg its first", "[norca][view][keys]")
 {
     auto interaction = Interaction {};
     auto const context = KeyContext { .selectable = 5 };
@@ -479,7 +479,7 @@ TEST_CASE("G selects the Fleet's last row, gg its first", "[orchestrator][view][
     CHECK(interaction.selected == 0);
 }
 
-TEST_CASE("Ctrl+D and Ctrl+U move the Fleet's selection by half the rows shown", "[orchestrator][view][keys]")
+TEST_CASE("Ctrl+D and Ctrl+U move the Fleet's selection by half the rows shown", "[norca][view][keys]")
 {
     auto interaction = Interaction {};
     auto const context = KeyContext { .selectable = 20, .fleetRows = 10 };
@@ -490,7 +490,7 @@ TEST_CASE("Ctrl+D and Ctrl+U move the Fleet's selection by half the rows shown",
 }
 
 TEST_CASE("in the Focus without a message box, j scrolls a line and Ctrl+D half a page",
-          "[orchestrator][view][keys]")
+          "[norca][view][keys]")
 {
     auto const live = LiveRun {};
     // No engine: the run has no message box, so the Focus's keys move.
@@ -507,7 +507,7 @@ TEST_CASE("in the Focus without a message box, j scrolls a line and Ctrl+D half 
     CHECK(interaction.place == Place::Focus);
 }
 
-TEST_CASE("h and l turn the transcript's pages, as left and right do", "[orchestrator][view][keys]")
+TEST_CASE("h and l turn the transcript's pages, as left and right do", "[norca][view][keys]")
 {
     auto const live = LiveRun {};
     auto context =
@@ -522,7 +522,7 @@ TEST_CASE("h and l turn the transcript's pages, as left and right do", "[orchest
 }
 
 TEST_CASE("q closes the timeline, and does nothing in the Fleet with nothing open",
-          "[orchestrator][view][keys]")
+          "[norca][view][keys]")
 {
     auto const context = KeyContext { .selectable = 3 };
     auto interaction = Interaction { .overlay = Overlay::Timeline };
@@ -535,7 +535,7 @@ TEST_CASE("q closes the timeline, and does nothing in the Fleet with nothing ope
 }
 
 TEST_CASE("with keys.vim false, j does nothing in the Fleet and the arrows still move",
-          "[orchestrator][view][keys]")
+          "[norca][view][keys]")
 {
     auto const engine = bootEngine(World { .keys = R"({ "vim": false })" });
     REQUIRE(engine.config() != nullptr);
@@ -547,7 +547,7 @@ TEST_CASE("with keys.vim false, j does nothing in the Fleet and the arrows still
     CHECK(interaction.selected == 1);
 }
 
-TEST_CASE("a task keyed as a navigation key leaves the key to navigation", "[orchestrator][view][keys]")
+TEST_CASE("a task keyed as a navigation key leaves the key to navigation", "[norca][view][keys]")
 {
     // A task's key starts nothing in a list (an item's agent starts from the Work view), so a navigation key
     // that equals it moves: navigation wins.
@@ -565,7 +565,7 @@ TEST_CASE("a task keyed as a navigation key leaves the key to navigation", "[orc
 }
 
 TEST_CASE("while a filter is typed, Ctrl+D moves nothing and the arrows still move",
-          "[orchestrator][view][keys]")
+          "[norca][view][keys]")
 {
     auto interaction = Interaction { .filtering = Filtering::Typing, .filter = "pr" };
     auto const context = KeyContext { .selectable = 20, .fleetRows = 10 };
@@ -580,7 +580,7 @@ TEST_CASE("while a filter is typed, Ctrl+D moves nothing and the arrows still mo
     CHECK(interaction.filtering == Filtering::Typing);
 }
 
-TEST_CASE("Alt and a page key keep the keys in the message box", "[orchestrator][view][keys]")
+TEST_CASE("Alt and a page key keep the keys in the message box", "[norca][view][keys]")
 {
     auto const live = LiveRun {};
     auto context = live.context(FocusTab::Transcript);
@@ -597,7 +597,7 @@ TEST_CASE("Alt and a page key keep the keys in the message box", "[orchestrator]
     CHECK(interaction.drafts.at(std::string { RunId }) == "x");
 }
 
-TEST_CASE("with close rebound to q, esc still closes the timeline", "[orchestrator][view][keys]")
+TEST_CASE("with close rebound to q, esc still closes the timeline", "[norca][view][keys]")
 {
     auto const engine = bootEngine(World { .keys = R"({ "close": ["q"] })" });
     REQUIRE(engine.config() != nullptr);
@@ -611,7 +611,7 @@ TEST_CASE("with close rebound to q, esc still closes the timeline", "[orchestrat
 }
 
 TEST_CASE("the Fleet's filter: esc stops typing and keeps it, a second esc clears it, / types it again",
-          "[orchestrator][view][keys]")
+          "[norca][view][keys]")
 {
     auto const context = KeyContext { .selectable = 3 };
     auto interaction = Interaction {};
@@ -635,7 +635,7 @@ TEST_CASE("the Fleet's filter: esc stops typing and keeps it, a second esc clear
 }
 
 TEST_CASE("the filter takes the line-editing keys, and Alt leaves it as esc does",
-          "[orchestrator][view][keys]")
+          "[norca][view][keys]")
 {
     auto const context = KeyContext { .selectable = 3 };
     auto interaction = Interaction { .filtering = Filtering::Typing, .filter = "fix the flaky test" };
@@ -652,7 +652,7 @@ TEST_CASE("the filter takes the line-editing keys, and Alt leaves it as esc does
 }
 
 TEST_CASE("the message box types the vim letters, and esc returns to the Fleet with the draft kept",
-          "[orchestrator][view][keys]")
+          "[norca][view][keys]")
 {
     auto const live = LiveRun {};
     auto interaction = Interaction { .place = Place::Focus };
@@ -668,7 +668,7 @@ TEST_CASE("the message box types the vim letters, and esc returns to the Fleet w
 }
 
 TEST_CASE("with leave_field ^c, Ctrl+C leaves the message box; esc and Alt+j do not",
-          "[orchestrator][view][keys]")
+          "[norca][view][keys]")
 {
     auto const live = LiveRun { R"({ "leave_field": ["^c"] })" };
     REQUIRE(live.engine.config() != nullptr);
@@ -685,7 +685,7 @@ TEST_CASE("with leave_field ^c, Ctrl+C leaves the message box; esc and Alt+j do 
     CHECK(interaction.drafts.at(std::string { RunId }) == "x");
 }
 
-TEST_CASE("with the defaults, Alt+j leaves the message box with the draft kept", "[orchestrator][view][keys]")
+TEST_CASE("with the defaults, Alt+j leaves the message box with the draft kept", "[norca][view][keys]")
 {
     auto const live = LiveRun {};
     auto interaction = Interaction { .place = Place::Focus };

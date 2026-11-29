@@ -19,17 +19,17 @@
 #include <utility>
 #include <vector>
 
-#include <orchestrator/core/Fixtures.hpp>
-#include <orchestrator/core/GitLab.hpp>
-#include <orchestrator/core/Model.hpp>
-#include <orchestrator/core/Timestamps.hpp>
+#include <norca/core/Fixtures.hpp>
+#include <norca/core/GitLab.hpp>
+#include <norca/core/Model.hpp>
+#include <norca/core/Timestamps.hpp>
 
 using namespace std::string_view_literals;
 
 namespace
 {
 
-using namespace orchestrator;
+using namespace norca;
 
 /// One merge request with only the keys the mapping reads.
 [[nodiscard]] std::string mergeRequest(uint64_t iid,

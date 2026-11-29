@@ -12,7 +12,7 @@
 #include <variant>
 #include <vector>
 
-namespace orchestrator
+namespace norca
 {
 
 /// The forges a provider row can stand for.
@@ -236,4 +236,4 @@ struct Listed
 /// @return @p issues without each forge issue whose number some change request in @p mine closes, in order.
 [[nodiscard]] std::vector<Issue> unclaimed(std::vector<Issue> issues, std::span<ChangeRequest const> mine);
 
-} // namespace orchestrator
+} // namespace norca

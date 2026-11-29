@@ -15,15 +15,15 @@
 #include <string_view>
 #include <vector>
 
-#include <orchestrator/core/Engine.hpp>
-#include <orchestrator/core/Model.hpp>
-#include <orchestrator/core/NavKeys.hpp>
-#include <orchestrator/core/Reconcile.hpp>
-#include <orchestrator/core/Run.hpp>
-#include <orchestrator/core/Uuid.hpp>
-#include <orchestrator/view/Dashboard.hpp>
+#include <norca/core/Engine.hpp>
+#include <norca/core/Model.hpp>
+#include <norca/core/NavKeys.hpp>
+#include <norca/core/Reconcile.hpp>
+#include <norca/core/Run.hpp>
+#include <norca/core/Uuid.hpp>
+#include <norca/view/Dashboard.hpp>
 
-namespace orchestrator::view::test
+namespace norca::view::test
 {
 
 using namespace std::string_view_literals;
@@ -223,10 +223,10 @@ struct DashboardFixture
     Dashboard dashboard;
 };
 
-/// Compares a screen with its golden file `view/testdata/<name>.screen`. With ORCHESTRATOR_UPDATE_GOLDENS set
+/// Compares a screen with its golden file `view/testdata/<name>.screen`. With NORCA_UPDATE_GOLDENS set
 /// in the environment, (re)writes the file instead.
 /// @param name The golden's name.
 /// @param screen The screen, as canvasToString() prints it.
 void checkGolden(std::string_view name, std::string const& screen);
 
-} // namespace orchestrator::view::test
+} // namespace norca::view::test

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/core/OperationState.hpp>
+#include <norca/core/OperationState.hpp>
 
 #include <algorithm>
 #include <array>
@@ -10,7 +10,7 @@
 
 using namespace std::string_view_literals;
 
-namespace orchestrator
+namespace norca
 {
 
 namespace
@@ -97,4 +97,4 @@ std::expected<std::optional<Operation>, OperationStateError> operationInProgress
     return std::nullopt;
 }
 
-} // namespace orchestrator
+} // namespace norca

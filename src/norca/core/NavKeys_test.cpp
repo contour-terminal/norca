@@ -12,11 +12,11 @@
 #include <string_view>
 #include <vector>
 
-#include <orchestrator/core/DashboardKeys.hpp>
-#include <orchestrator/core/NavKeys.hpp>
+#include <norca/core/DashboardKeys.hpp>
+#include <norca/core/NavKeys.hpp>
 
 using namespace std::string_view_literals;
-using namespace orchestrator;
+using namespace norca;
 
 namespace
 {
@@ -46,7 +46,7 @@ struct Configured
 
 } // namespace
 
-TEST_CASE("NavKeys: the rows are in NavAction order, with config names", "[orchestrator][navkeys]")
+TEST_CASE("NavKeys: the rows are in NavAction order, with config names", "[norca][navkeys]")
 {
     REQUIRE(navActionRows().size() == NavActionCount);
     for (auto const [index, row]: std::views::enumerate(navActionRows()))
@@ -65,7 +65,7 @@ TEST_CASE("NavKeys: the rows are in NavAction order, with config names", "[orche
     CHECK(navKeysOf(VimKeys::Off, none) == NavKeys::defaults(VimKeys::Off));
 }
 
-TEST_CASE("NavKeys: the defaults, with and without vim", "[orchestrator][navkeys]")
+TEST_CASE("NavKeys: the defaults, with and without vim", "[norca][navkeys]")
 {
     auto const vim = NavKeys::defaults(VimKeys::On);
     CHECK(std::ranges::equal(vim.keysOf(NavAction::MoveDown), std::array { "down"sv, "j"sv }));
@@ -87,7 +87,7 @@ TEST_CASE("NavKeys: the defaults, with and without vim", "[orchestrator][navkeys
     CHECK_FALSE(plain.startsSequence("g", NavContext::Navigating));
 }
 
-TEST_CASE("keyShapeOf", "[orchestrator][navkeys]")
+TEST_CASE("keyShapeOf", "[norca][navkeys]")
 {
     for (auto const key: { "j"sv, "G"sv, "^"sv, "0"sv, "/"sv })
     {
@@ -127,7 +127,7 @@ TEST_CASE("keyShapeOf", "[orchestrator][navkeys]")
     }
 }
 
-TEST_CASE("navKeysOf: a configured list replaces the action's defaults", "[orchestrator][navkeys]")
+TEST_CASE("navKeysOf: a configured list replaces the action's defaults", "[norca][navkeys]")
 {
     auto const replaced = configure({ { NavAction::MoveDown, { "J", "down" } } });
     REQUIRE(replaced.has_value());
@@ -169,7 +169,7 @@ TEST_CASE("navKeysOf: a configured list replaces the action's defaults", "[orche
 }
 
 TEST_CASE("navKeysOf: what is refused, and the subject that names the other holder",
-          "[orchestrator][navkeys]")
+          "[norca][navkeys]")
 {
     struct Row
     {
@@ -249,7 +249,7 @@ TEST_CASE("navKeysOf: what is refused, and the subject that names the other hold
 }
 
 TEST_CASE("commandKeys: the message box's pass-through keys are Typing command keys",
-          "[orchestrator][navkeys]")
+          "[norca][navkeys]")
 {
     for (auto const& pass: messagePassKeys())
     {

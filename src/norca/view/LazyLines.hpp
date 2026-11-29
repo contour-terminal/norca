@@ -9,7 +9,7 @@
 #include <utility>
 #include <vector>
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 /// What LazyLines reports as the number of lines while blocks are left to wrap: more than any scroll reaches,
@@ -82,4 +82,4 @@ class LazyLines
     std::size_t _wrappedBlocks = 0; ///< How many blocks were wrapped in all.
 };
 
-} // namespace orchestrator::view
+} // namespace norca::view

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/core/Uuid.hpp>
+#include <norca/core/Uuid.hpp>
 
 #include <algorithm>
 #include <array>
@@ -8,7 +8,7 @@
 #include <string>
 #include <string_view>
 
-namespace orchestrator
+namespace norca
 {
 
 namespace
@@ -44,4 +44,4 @@ std::string formatUuidV4(std::array<uint8_t, 16> bytes)
     return text;
 }
 
-} // namespace orchestrator
+} // namespace norca

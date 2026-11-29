@@ -9,9 +9,9 @@
 #include <string_view>
 #include <vector>
 
-#include <orchestrator/core/ArgumentKinds.hpp>
+#include <norca/core/ArgumentKinds.hpp>
 
-namespace orchestrator
+namespace norca
 {
 
 /// Whether the host creates a root's directory when it is missing.
@@ -149,7 +149,7 @@ inline constexpr std::string_view AgentPlainPaneTemplate = "agent-plain";
 
 /// The scheme of the tabs the extension serves: the manifest's `serve` line, and what the guest opens its tab
 /// as.
-inline constexpr std::string_view ServedScheme = "orchestrator";
+inline constexpr std::string_view ServedScheme = "norca";
 
 /// What a declared action does: a palette row the user invokes.
 enum class ActionKind : uint8_t
@@ -204,4 +204,4 @@ struct ActionDecl
 /// @return The manifest's text, each line ended by `\n`.
 [[nodiscard]] std::string manifestText();
 
-} // namespace orchestrator
+} // namespace norca

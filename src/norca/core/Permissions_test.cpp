@@ -7,9 +7,9 @@
 #include <string_view>
 #include <vector>
 
-#include <orchestrator/core/Permissions.hpp>
+#include <norca/core/Permissions.hpp>
 
-using namespace orchestrator;
+using namespace norca;
 using namespace std::string_view_literals;
 
 namespace
@@ -23,7 +23,7 @@ namespace
 }
 } // namespace
 
-TEST_CASE("Permissions: what a rule may look like", "[orchestrator][permissions]")
+TEST_CASE("Permissions: what a rule may look like", "[norca][permissions]")
 {
     struct Row
     {
@@ -58,7 +58,7 @@ TEST_CASE("Permissions: what a rule may look like", "[orchestrator][permissions]
     }
 }
 
-TEST_CASE("Permissions: modes are spelt as Claude Code spells them", "[orchestrator][permissions]")
+TEST_CASE("Permissions: modes are spelt as Claude Code spells them", "[norca][permissions]")
 {
     CHECK(permissionModeOf("acceptEdits") == PermissionMode::AcceptEdits);
     CHECK(permissionModeOf("default") == PermissionMode::Default);
@@ -69,7 +69,7 @@ TEST_CASE("Permissions: modes are spelt as Claude Code spells them", "[orchestra
 }
 
 TEST_CASE("Permissions: auto is the default profile, and standard is what it builds on",
-          "[orchestrator][permissions]")
+          "[norca][permissions]")
 {
     CHECK(DefaultProfileName == "auto");
     CHECK(StandardProfileName == "standard");
@@ -96,7 +96,7 @@ TEST_CASE("Permissions: auto is the default profile, and standard is what it bui
     CHECK(named(*withPlan, "auto").allow.back() == "Read");
 }
 
-TEST_CASE("Permissions: the built-in profiles resolve", "[orchestrator][permissions]")
+TEST_CASE("Permissions: the built-in profiles resolve", "[norca][permissions]")
 {
     auto const profiles = resolveProfiles({});
     REQUIRE(profiles.has_value());
@@ -123,7 +123,7 @@ TEST_CASE("Permissions: the built-in profiles resolve", "[orchestrator][permissi
 }
 
 TEST_CASE("Permissions: a configured profile replaces a built-in one, and others build on it",
-          "[orchestrator][permissions]")
+          "[norca][permissions]")
 {
     auto const configured = std::vector<ProfileDef> {
         ProfileDef { .name = "standard", .mode = PermissionMode::Plan, .allow = { "Read" } },
@@ -147,7 +147,7 @@ TEST_CASE("Permissions: a configured profile replaces a built-in one, and others
     CHECK(named(*profiles, "plain").mode == PermissionMode::Default);
 }
 
-TEST_CASE("Permissions: an unknown or circular extends is refused", "[orchestrator][permissions]")
+TEST_CASE("Permissions: an unknown or circular extends is refused", "[norca][permissions]")
 {
     auto const cycle = std::vector<ProfileDef> {
         ProfileDef { .name = "a", .extends = "b" },
@@ -172,7 +172,7 @@ TEST_CASE("Permissions: an unknown or circular extends is refused", "[orchestrat
           == ProfileProblem { .profile = "standard", .error = ProfileError::ProfileCycle });
 }
 
-TEST_CASE("Permissions: the settings Claude Code takes", "[orchestrator][permissions]")
+TEST_CASE("Permissions: the settings Claude Code takes", "[norca][permissions]")
 {
     auto const profiles = resolveProfiles({});
     REQUIRE(profiles.has_value());
@@ -183,7 +183,7 @@ TEST_CASE("Permissions: the settings Claude Code takes", "[orchestrator][permiss
                   R"js({"permissions":{"defaultMode":"acceptEdits","allow":["Bash(git status:*)",)js"));
 }
 
-TEST_CASE("Permissions: what the form and the details say about a profile", "[orchestrator][permissions]")
+TEST_CASE("Permissions: what the form and the details say about a profile", "[norca][permissions]")
 {
     auto const profiles = resolveProfiles({});
     REQUIRE(profiles.has_value());

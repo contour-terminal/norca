@@ -7,7 +7,7 @@
 /// What `acli jira workitem search --json` prints, as Jira.cpp reads it; nothing else includes this header.
 /// Glaze reflects only types with linkage, so these cannot sit in Jira.cpp's anonymous namespace. Only the
 /// keys the mapping reads are members: every other key is skipped.
-namespace orchestrator::jira::detail
+namespace norca::jira::detail
 {
 
 /// A status's `statusCategory`.
@@ -37,4 +37,4 @@ struct JsonWorkItem
     JsonFields fields;
 };
 
-} // namespace orchestrator::jira::detail
+} // namespace norca::jira::detail

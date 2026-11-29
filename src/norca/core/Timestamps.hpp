@@ -5,7 +5,7 @@
 #include <optional>
 #include <string_view>
 
-namespace orchestrator
+namespace norca
 {
 
 /// Reads an ISO 8601 time with a zone, as the forges print one.
@@ -16,4 +16,4 @@ namespace orchestrator
 ///         time before 1970.
 [[nodiscard]] std::optional<uint64_t> unixMsOf(std::string_view text) noexcept;
 
-} // namespace orchestrator
+} // namespace norca

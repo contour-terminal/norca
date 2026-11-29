@@ -17,17 +17,17 @@
 #include <vector>
 
 #include <glaze/glaze.hpp>
-#include <orchestrator/core/Commands.hpp>
-#include <orchestrator/core/Fixtures.hpp>
-#include <orchestrator/core/GitHub.hpp>
-#include <orchestrator/core/Model.hpp>
+#include <norca/core/Commands.hpp>
+#include <norca/core/Fixtures.hpp>
+#include <norca/core/GitHub.hpp>
+#include <norca/core/Model.hpp>
 
 using namespace std::string_view_literals;
 
 namespace
 {
 
-using namespace orchestrator;
+using namespace norca;
 using github::Check;
 
 constexpr auto Success =

@@ -12,7 +12,7 @@
 #include <span>
 #include <vector>
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 /// What a region of the screen stands for.
@@ -109,4 +109,4 @@ class HitRecorder
     core::tui::Point _origin;
 };
 
-} // namespace orchestrator::view
+} // namespace norca::view

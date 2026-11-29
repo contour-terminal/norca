@@ -9,9 +9,9 @@
 #include <string>
 #include <vector>
 
-#include <orchestrator/view/Theme.hpp>
+#include <norca/view/Theme.hpp>
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 /// How a board's line is fitted to a narrower panel.
@@ -39,4 +39,4 @@ struct BoardLine
 /// @return The drawn lines, one per input line but for a table's separator row and a fence.
 [[nodiscard]] std::vector<BoardLine> renderBoardMarkdown(std::span<std::string const> lines);
 
-} // namespace orchestrator::view
+} // namespace norca::view

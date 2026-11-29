@@ -8,9 +8,9 @@
 #include <string>
 #include <string_view>
 
-#include <orchestrator/core/Run.hpp>
+#include <norca/core/Run.hpp>
 
-namespace orchestrator
+namespace norca
 {
 
 /// The most bytes Summary::detail may have.
@@ -100,4 +100,4 @@ struct Summary
 ///         counting the runs left out.
 [[nodiscard]] Summary summarize(Counts counts, std::span<Run const> runs);
 
-} // namespace orchestrator
+} // namespace norca

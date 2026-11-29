@@ -4,7 +4,7 @@
 #include <array>
 #include <cstdint>
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 /// How wide the dashboard's tab is, which decides how the Fleet and the Focus share it.
@@ -46,4 +46,4 @@ inline constexpr auto BandBreakpoints = std::array {
     BandBreakpoint { .minColumns = WideFromColumns, .band = Band::Wide },
 };
 
-} // namespace orchestrator::view
+} // namespace norca::view

@@ -24,14 +24,14 @@
 #include <variant>
 #include <vector>
 
-#include <orchestrator/core/Engine.hpp>
-#include <orchestrator/core/FailureWords.hpp>
-#include <orchestrator/core/Fixtures.hpp>
-#include <orchestrator/guest/Driver.hpp>
-#include <orchestrator/guest/HostCalls.hpp>
-#include <orchestrator/view/Band.hpp>
-#include <orchestrator/view/Dashboard.hpp>
-#include <orchestrator/view/ViewFixtures.hpp>
+#include <norca/core/Engine.hpp>
+#include <norca/core/FailureWords.hpp>
+#include <norca/core/Fixtures.hpp>
+#include <norca/guest/Driver.hpp>
+#include <norca/guest/HostCalls.hpp>
+#include <norca/view/Band.hpp>
+#include <norca/view/Dashboard.hpp>
+#include <norca/view/ViewFixtures.hpp>
 
 using namespace std::string_literals;
 using namespace std::string_view_literals;
@@ -39,8 +39,8 @@ using namespace std::string_view_literals;
 namespace
 {
 
-using namespace orchestrator;
-using namespace orchestrator::guest;
+using namespace norca;
+using namespace norca::guest;
 
 // {{{ the world the tests run in
 
@@ -1343,13 +1343,13 @@ TEST_CASE("a restarted guest picks the result up by tag", "[guest]")
 
 TEST_CASE("the measured store is what the engine stores", "[guest]")
 {
-    INFO("regenerate with: orchestrator_test \"[.regenerate]\"");
+    INFO("regenerate with: norca_test \"[.regenerate]\"");
     CHECK(measuredStoreText() == readFixture(FixtureRoot::Testdata, MeasuredStoreFixture));
 }
 
 TEST_CASE("regenerate the measured store", "[guest][.regenerate]")
 {
-    auto file = std::ofstream(std::filesystem::path(ORCHESTRATOR_TESTDATA_DIR) / MeasuredStoreFixture,
+    auto file = std::ofstream(std::filesystem::path(NORCA_TESTDATA_DIR) / MeasuredStoreFixture,
                               std::ios::binary);
     REQUIRE(file);
     file << measuredStoreText();
@@ -1365,7 +1365,7 @@ TEST_CASE("open opens one tab and draws it", "[guest]")
 
     served.invoke("open", 7);
 
-    CHECK(served.host.tabOpens == std::vector { std::pair { "orchestrator"s, uint32_t { 7 } } });
+    CHECK(served.host.tabOpens == std::vector { std::pair { "norca"s, uint32_t { 7 } } });
     CHECK(served.driver->servedTabs() == 1);
     // One frame, in as many pieces as a host call carries: core::tui positions the cursor per cell, so that a
     // full frame at 120x40 is just over 64 KiB.
@@ -1570,7 +1570,7 @@ TEST_CASE("a reveal without a remembered origin passes 0", "[guest][driver]")
     auto served = Served {};
     auto const run = storeRunningAgent(served, RunId);
     // A dashboard the guest finds open as it loads: no action of this guest opened it.
-    served.host.tabList = { TabInfo { .tab = "tab-1", .scheme = "orchestrator", .cols = 120, .rows = 40 } };
+    served.host.tabList = { TabInfo { .tab = "tab-1", .scheme = "norca", .cols = 120, .rows = 40 } };
     served.load();
     REQUIRE(served.driver->servedTabs() == 1);
 
@@ -1582,8 +1582,8 @@ TEST_CASE("a reveal without a remembered origin passes 0", "[guest][driver]")
 TEST_CASE("the driver hands the dashboards its uuid source", "[guest][driver]")
 {
     auto served = Served {};
-    served.host.tabList = { TabInfo { .tab = "tab-1", .scheme = "orchestrator", .cols = 120, .rows = 40 },
-                            TabInfo { .tab = "tab-2", .scheme = "orchestrator", .cols = 80, .rows = 24 } };
+    served.host.tabList = { TabInfo { .tab = "tab-1", .scheme = "norca", .cols = 120, .rows = 40 },
+                            TabInfo { .tab = "tab-2", .scheme = "norca", .cols = 80, .rows = 24 } };
     served.load();
     REQUIRE(served.driver->servedTabs() == 2);
 
@@ -2036,8 +2036,8 @@ TEST_CASE("a restarted guest redraws every open tab", "[guest]")
 {
     auto served = Served {};
     served.host.tabList = {
-        TabInfo { .tab = "tab-1", .scheme = "orchestrator", .cols = 120, .rows = 40 },
-        TabInfo { .tab = "tab-2", .scheme = "orchestrator", .cols = 50, .rows = 20 },
+        TabInfo { .tab = "tab-1", .scheme = "norca", .cols = 120, .rows = 40 },
+        TabInfo { .tab = "tab-2", .scheme = "norca", .cols = 50, .rows = 20 },
     };
     served.load();
     REQUIRE(served.driver->servedTabs() == 2);
@@ -2085,8 +2085,8 @@ TEST_CASE("a failed write drops nothing else", "[guest]")
 {
     auto served = Served {};
     served.host.tabList = {
-        TabInfo { .tab = "tab-1", .scheme = "orchestrator", .cols = 120, .rows = 40 },
-        TabInfo { .tab = "tab-2", .scheme = "orchestrator", .cols = 120, .rows = 40 },
+        TabInfo { .tab = "tab-1", .scheme = "norca", .cols = 120, .rows = 40 },
+        TabInfo { .tab = "tab-2", .scheme = "norca", .cols = 120, .rows = 40 },
     };
     served.host.failingWrites.insert("tab-1");
 

@@ -13,7 +13,7 @@
 #include <string_view>
 #include <vector>
 
-namespace orchestrator
+namespace norca
 {
 
 /// A key a quick reply presses in the agent's tab: the host's `pane-key-name`, in its order.
@@ -80,4 +80,4 @@ inline constexpr std::size_t MaxQuickReplyLabelBytes = 40;
 /// @return The reply on @p key; nullptr when none is.
 [[nodiscard]] QuickReply const* findQuickReply(std::span<QuickReply const> replies, char key) noexcept;
 
-} // namespace orchestrator
+} // namespace norca

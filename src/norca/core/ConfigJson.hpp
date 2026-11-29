@@ -10,7 +10,7 @@
 /// The configuration as Config.cpp reads it; nothing else includes this header. Glaze reflects only types
 /// with linkage, so these cannot sit in Config.cpp's anonymous namespace. Every member is optional, so that
 /// an absent key is told apart from an empty value and reported by name.
-namespace orchestrator::config::detail
+namespace norca::config::detail
 {
 
 /// A duration: a string such as "2m", or a bare 0, which a YAML-to-JSON conversion writes as a number.
@@ -157,4 +157,4 @@ struct JsonConfig
     std::optional<JsonAutomation> automation;
 };
 
-} // namespace orchestrator::config::detail
+} // namespace norca::config::detail

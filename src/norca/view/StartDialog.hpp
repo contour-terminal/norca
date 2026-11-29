@@ -15,13 +15,13 @@
 #include <string>
 #include <string_view>
 
-#include <orchestrator/core/Engine.hpp>
-#include <orchestrator/core/NavKeys.hpp>
-#include <orchestrator/core/WorkItems.hpp>
-#include <orchestrator/view/DispatchForm.hpp>
-#include <orchestrator/view/HitMap.hpp>
+#include <norca/core/Engine.hpp>
+#include <norca/core/NavKeys.hpp>
+#include <norca/core/WorkItems.hpp>
+#include <norca/view/DispatchForm.hpp>
+#include <norca/view/HitMap.hpp>
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 /// Whether a box's text field has the keys.
@@ -162,4 +162,4 @@ class StartDialogView final: public core::tui::Component
 /// The widest the start dialog is drawn.
 inline constexpr int StartDialogMaxColumns = 100;
 
-} // namespace orchestrator::view
+} // namespace norca::view

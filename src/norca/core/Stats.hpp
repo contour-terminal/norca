@@ -12,7 +12,7 @@
 /// What an agent run cost and did, as `contour agent stats --json` prints it (format 1,
 /// contract/agent-stats/): read into the run and stored with it, so that it outlives both the run's worktree
 /// and Claude Code's log. Its members are the format's keys, so the report is read and stored in one shape.
-namespace orchestrator
+namespace norca
 {
 
 /// The format of `contour agent stats --json` this core reads.
@@ -128,4 +128,4 @@ enum class StatsReadError : uint8_t
 /// @return The share of input tokens read from the cache, 0 to 1; nothing when there was no input.
 [[nodiscard]] std::optional<double> cacheHitOf(StatsTokens const& tokens) noexcept;
 
-} // namespace orchestrator
+} // namespace norca

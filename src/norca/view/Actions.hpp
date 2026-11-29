@@ -12,13 +12,13 @@
 #include <string_view>
 #include <vector>
 
-#include <orchestrator/core/Engine.hpp>
-#include <orchestrator/view/Fleet.hpp>
-#include <orchestrator/view/Keys.hpp>
-#include <orchestrator/view/Sections.hpp>
-#include <orchestrator/view/WorkBoard.hpp>
+#include <norca/core/Engine.hpp>
+#include <norca/view/Fleet.hpp>
+#include <norca/view/Keys.hpp>
+#include <norca/view/Sections.hpp>
+#include <norca/view/WorkBoard.hpp>
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 /// What a command acts on.
@@ -149,4 +149,4 @@ struct BarHint
 /// @return The Work view's action bar line: workBarHints() joined by HintSeparator.
 [[nodiscard]] std::string workBarText(std::optional<WorkLineKind> selected, int columns, NavKeys const& keys);
 
-} // namespace orchestrator::view
+} // namespace norca::view

@@ -13,7 +13,7 @@
 #include <string_view>
 #include <vector>
 
-namespace orchestrator
+namespace norca
 {
 
 /// Claude Code's permission mode for a session (its settings' `permissions.defaultMode`).
@@ -143,4 +143,4 @@ struct ProfileProblem
 ///         empty for a run stored before profiles existed (an empty @p profile).
 [[nodiscard]] std::string permissionsText(std::string_view profile, std::string_view settingsJson);
 
-} // namespace orchestrator
+} // namespace norca

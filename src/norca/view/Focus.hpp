@@ -18,15 +18,15 @@
 #include <utility>
 #include <vector>
 
-#include <orchestrator/core/Engine.hpp>
-#include <orchestrator/view/Fleet.hpp>
-#include <orchestrator/view/HitMap.hpp>
-#include <orchestrator/view/Keys.hpp>
-#include <orchestrator/view/Sections.hpp>
-#include <orchestrator/view/StatusBoard.hpp>
-#include <orchestrator/view/Transcript.hpp>
+#include <norca/core/Engine.hpp>
+#include <norca/view/Fleet.hpp>
+#include <norca/view/HitMap.hpp>
+#include <norca/view/Keys.hpp>
+#include <norca/view/Sections.hpp>
+#include <norca/view/StatusBoard.hpp>
+#include <norca/view/Transcript.hpp>
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 /// The fewest rows a Focus tab keeps: the furniture gives way, in its order, before the tab does.
@@ -193,4 +193,4 @@ class Focus final: public core::tui::Component
     TranscriptPanel _transcript;
 };
 
-} // namespace orchestrator::view
+} // namespace norca::view

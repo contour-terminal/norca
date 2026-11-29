@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/core/IssueSources.hpp>
+#include <norca/core/IssueSources.hpp>
 
 #include <algorithm>
 #include <array>
 #include <span>
 #include <string_view>
 
-#include <orchestrator/core/Jira.hpp>
+#include <norca/core/Jira.hpp>
 
-namespace orchestrator
+namespace norca
 {
 
 namespace
@@ -50,4 +50,4 @@ IssueSourceRow const* findIssueSource(std::span<IssueSourceRow const> rows, std:
     return row != rows.end() ? &*row : nullptr;
 }
 
-} // namespace orchestrator
+} // namespace norca

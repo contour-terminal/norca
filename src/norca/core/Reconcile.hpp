@@ -9,9 +9,9 @@
 #include <variant>
 #include <vector>
 
-#include <orchestrator/core/Run.hpp>
+#include <norca/core/Run.hpp>
 
-namespace orchestrator
+namespace norca
 {
 
 /// Whether the program a pane was opened with still runs in it.
@@ -192,4 +192,4 @@ struct WorktreeEntry
 /// @return The first entry's path; nullopt when there is none or it is a bare repository.
 [[nodiscard]] std::optional<std::string_view> mainCheckout(std::span<WorktreeEntry const> entries) noexcept;
 
-} // namespace orchestrator
+} // namespace norca

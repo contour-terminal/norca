@@ -11,10 +11,10 @@
 #include <vector>
 
 #include <glaze/glaze.hpp>
-#include <orchestrator/core/Engine.hpp>
-#include <orchestrator/core/Json.hpp>
+#include <norca/core/Engine.hpp>
+#include <norca/core/Json.hpp>
 
-namespace orchestrator
+namespace norca
 {
 
 namespace
@@ -121,4 +121,4 @@ void Engine::storeFolds(std::vector<Effect>& out) const
     out.emplace_back(StoreSet { .key = std::string { FoldsKey }, .value = std::move(value) });
 }
 
-} // namespace orchestrator
+} // namespace norca

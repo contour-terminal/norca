@@ -6,13 +6,13 @@
 #include <string>
 #include <string_view>
 
-#include <orchestrator/core/Fixtures.hpp>
-#include <orchestrator/core/Stats.hpp>
+#include <norca/core/Fixtures.hpp>
+#include <norca/core/Stats.hpp>
 
 using namespace std::string_view_literals;
-using namespace orchestrator;
+using namespace norca;
 
-TEST_CASE("format 1 reports parse", "[orchestrator][stats]")
+TEST_CASE("format 1 reports parse", "[norca][stats]")
 {
     SECTION("a finished session")
     {
@@ -54,7 +54,7 @@ TEST_CASE("format 1 reports parse", "[orchestrator][stats]")
     }
 }
 
-TEST_CASE("another format is a mismatch, anything else no report", "[orchestrator][stats]")
+TEST_CASE("another format is a mismatch, anything else no report", "[norca][stats]")
 {
     CHECK(parseStats(R"({"format":2,"tokens":"elsewhere"})").error() == StatsReadError::FormatMismatch);
     CHECK(parseStats("not json").error() == StatsReadError::NotStats);
@@ -64,7 +64,7 @@ TEST_CASE("another format is a mismatch, anything else no report", "[orchestrato
     CHECK(classifyStatsFailure("no session log for x") == StatsReadError::NotStats);
 }
 
-TEST_CASE("a report keeps no more than it may store", "[orchestrator][stats]")
+TEST_CASE("a report keeps no more than it may store", "[norca][stats]")
 {
     auto tools = std::string {};
     for (auto const index: std::views::iota(0, 20))
@@ -81,7 +81,7 @@ TEST_CASE("a report keeps no more than it may store", "[orchestrator][stats]")
     CHECK_FALSE(stats->pullRequests.front().url.contains('\x1b'));
 }
 
-TEST_CASE("the cache hit is the share of input read from the cache", "[orchestrator][stats]")
+TEST_CASE("the cache hit is the share of input read from the cache", "[norca][stats]")
 {
     CHECK_FALSE(cacheHitOf(StatsTokens {}).has_value());
     auto const tokens =

@@ -7,7 +7,7 @@
 #include <utility>
 #include <vector>
 
-namespace orchestrator
+namespace norca
 {
 
 /// The Work board's groups, in the order they are shown.
@@ -97,4 +97,4 @@ struct WorkSettings
     return WorkSettings { .folded = std::move(folded), .empty = EmptyGroups::Hidden };
 }
 
-} // namespace orchestrator
+} // namespace norca

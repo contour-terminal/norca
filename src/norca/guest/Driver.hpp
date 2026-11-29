@@ -14,15 +14,15 @@
 #include <string>
 #include <string_view>
 
-#include <orchestrator/core/Config.hpp>
-#include <orchestrator/core/Engine.hpp>
-#include <orchestrator/core/HostPaths.hpp>
-#include <orchestrator/core/Uuid.hpp>
-#include <orchestrator/guest/GuestClock.hpp>
-#include <orchestrator/guest/HostCalls.hpp>
-#include <orchestrator/view/Dashboard.hpp>
+#include <norca/core/Config.hpp>
+#include <norca/core/Engine.hpp>
+#include <norca/core/HostPaths.hpp>
+#include <norca/core/Uuid.hpp>
+#include <norca/guest/GuestClock.hpp>
+#include <norca/guest/HostCalls.hpp>
+#include <norca/view/Dashboard.hpp>
 
-namespace orchestrator::guest
+namespace norca::guest
 {
 
 /// The root label the engine's ReadFile effects are read in: the manifest's `root worktrees`.
@@ -220,4 +220,4 @@ class Driver
     std::optional<uint64_t> _paneListingDueMs;
 };
 
-} // namespace orchestrator::guest
+} // namespace norca::guest

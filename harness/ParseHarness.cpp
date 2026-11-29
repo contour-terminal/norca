@@ -12,9 +12,9 @@
 #include <cstdlib>
 #include <string_view>
 
-#include <orchestrator/core/GitHub.hpp>
-#include <orchestrator/core/GitLab.hpp>
-#include <orchestrator/core/Model.hpp>
+#include <norca/core/GitHub.hpp>
+#include <norca/core/GitLab.hpp>
+#include <norca/core/Model.hpp>
 
 #ifndef ORCH_PARSE_GLAB_MRS
     #define ORCH_PARSE_GLAB_MRS 0
@@ -24,7 +24,7 @@ namespace
 {
 /// The mapping the build selected: `gh-prs`'s, or `glab-mrs`'s.
 constexpr auto Mapping =
-    ORCH_PARSE_GLAB_MRS != 0 ? &orchestrator::gitlab::changeRequests : &orchestrator::github::changeRequests;
+    ORCH_PARSE_GLAB_MRS != 0 ? &norca::gitlab::changeRequests : &norca::github::changeRequests;
 } // namespace
 
 extern "C"
@@ -44,7 +44,7 @@ extern "C"
     /// @return How many change requests it holds; -1 if the reply was refused.
     __attribute__((export_name("parse"))) int32_t parse(char const* text, uint32_t size)
     {
-        auto const listed = Mapping(std::string_view { text, size }, orchestrator::OutputExtent::Whole);
+        auto const listed = Mapping(std::string_view { text, size }, norca::OutputExtent::Whole);
         return listed ? static_cast<int32_t>(listed->items.size()) : -1;
     }
 

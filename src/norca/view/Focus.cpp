@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/view/Focus.hpp>
+#include <norca/view/Focus.hpp>
 
 #include <core/tui/Rect.hpp>
 
@@ -15,12 +15,12 @@
 #include <utility>
 #include <vector>
 
-#include <orchestrator/core/Transcript.hpp>
-#include <orchestrator/view/Actions.hpp>
+#include <norca/core/Transcript.hpp>
+#include <norca/view/Actions.hpp>
 
 using namespace std::string_view_literals;
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 namespace
@@ -599,4 +599,4 @@ void Focus::renderBottom(Canvas& canvas, HitRecorder const& hits)
     }
 }
 
-} // namespace orchestrator::view
+} // namespace norca::view

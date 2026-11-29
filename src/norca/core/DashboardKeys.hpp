@@ -4,9 +4,9 @@
 #include <span>
 #include <string_view>
 
-#include <orchestrator/core/NavKeys.hpp>
+#include <norca/core/NavKeys.hpp>
 
-namespace orchestrator
+namespace norca
 {
 
 /// One key the dashboard binds itself: no task may be started by it.
@@ -45,4 +45,4 @@ struct MessagePassKey
 ///         them.
 [[nodiscard]] std::span<MessagePassKey const> messagePassKeys() noexcept;
 
-} // namespace orchestrator
+} // namespace norca

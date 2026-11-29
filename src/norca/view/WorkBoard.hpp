@@ -15,12 +15,12 @@
 #include <string>
 #include <vector>
 
-#include <orchestrator/core/Engine.hpp>
-#include <orchestrator/core/WorkItems.hpp>
-#include <orchestrator/view/HitMap.hpp>
-#include <orchestrator/view/Keys.hpp>
+#include <norca/core/Engine.hpp>
+#include <norca/core/WorkItems.hpp>
+#include <norca/view/HitMap.hpp>
+#include <norca/view/Keys.hpp>
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 /// What a line of the Work view is.
@@ -229,4 +229,4 @@ class WorkBoardView final: public core::tui::Component
     core::IClock const& _clock;
 };
 
-} // namespace orchestrator::view
+} // namespace norca::view

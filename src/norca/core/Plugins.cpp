@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/core/Plugins.hpp>
+#include <norca/core/Plugins.hpp>
 
 #include <algorithm>
 #include <optional>
@@ -9,10 +9,10 @@
 #include <vector>
 
 #include <glaze/glaze.hpp>
-#include <orchestrator/core/Json.hpp>
-#include <orchestrator/core/PluginsJson.hpp>
+#include <norca/core/Json.hpp>
+#include <norca/core/PluginsJson.hpp>
 
-namespace orchestrator
+namespace norca
 {
 
 namespace
@@ -47,4 +47,4 @@ std::vector<PluginRequirement> missingPlugins(std::span<PluginRequirement const>
            | std::ranges::to<std::vector>();
 }
 
-} // namespace orchestrator
+} // namespace norca

@@ -15,13 +15,13 @@
 #include <string_view>
 #include <vector>
 
-#include <orchestrator/core/Engine.hpp>
-#include <orchestrator/core/NavKeys.hpp>
-#include <orchestrator/view/HitMap.hpp>
-#include <orchestrator/view/Keys.hpp>
-#include <orchestrator/view/Sections.hpp>
+#include <norca/core/Engine.hpp>
+#include <norca/core/NavKeys.hpp>
+#include <norca/view/HitMap.hpp>
+#include <norca/view/Keys.hpp>
+#include <norca/view/Sections.hpp>
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 /// One command the palette lists.
@@ -136,4 +136,4 @@ class TimelineView final: public core::tui::Component
     HitMap& _hits;
 };
 
-} // namespace orchestrator::view
+} // namespace norca::view

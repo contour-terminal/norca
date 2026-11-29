@@ -8,20 +8,20 @@
 #include <variant>
 #include <vector>
 
-#include <orchestrator/core/Config.hpp>
-#include <orchestrator/core/Engine.hpp>
-#include <orchestrator/core/WorkItems.hpp>
-#include <orchestrator/view/Dashboard.hpp>
-#include <orchestrator/view/DispatchForm.hpp>
-#include <orchestrator/view/Keys.hpp>
-#include <orchestrator/view/TaskBox.hpp>
-#include <orchestrator/view/ViewFixtures.hpp>
+#include <norca/core/Config.hpp>
+#include <norca/core/Engine.hpp>
+#include <norca/core/WorkItems.hpp>
+#include <norca/view/Dashboard.hpp>
+#include <norca/view/DispatchForm.hpp>
+#include <norca/view/Keys.hpp>
+#include <norca/view/TaskBox.hpp>
+#include <norca/view/ViewFixtures.hpp>
 
 using namespace std::string_literals;
 using namespace std::string_view_literals;
-using namespace orchestrator;
-using namespace orchestrator::view;
-using namespace orchestrator::view::test;
+using namespace norca;
+using namespace norca::view;
+using namespace norca::view::test;
 
 namespace
 {
@@ -86,7 +86,7 @@ void closeBox(DashboardFixture& fixture)
 
 } // namespace
 
-TEST_CASE("n opens the box; ⏎ starts the text at once", "[orchestrator][view][taskbox]")
+TEST_CASE("n opens the box; ⏎ starts the text at once", "[norca][view][taskbox]")
 {
     auto fixture = DashboardFixture { World {} };
     CHECK(fixture.dashboard.input("n").empty());
@@ -120,7 +120,7 @@ TEST_CASE("n opens the box; ⏎ starts the text at once", "[orchestrator][view][
     CHECK_FALSE(fixture.dashboard.interaction().taskBox.has_value());
 }
 
-TEST_CASE("the n box: a blank text does not start", "[orchestrator][view][taskbox]")
+TEST_CASE("the n box: a blank text does not start", "[norca][view][taskbox]")
 {
     auto fixture = DashboardFixture { World {} };
     CHECK(fixture.dashboard.input("n").empty());
@@ -136,7 +136,7 @@ TEST_CASE("the n box: a blank text does not start", "[orchestrator][view][taskbo
     CHECK(boxOf(fixture).text == "-rf");
 }
 
-TEST_CASE("the n box takes the repository chip, else the selected row's", "[orchestrator][view][taskbox]")
+TEST_CASE("the n box takes the repository chip, else the selected row's", "[norca][view][taskbox]")
 {
     auto fixture = DashboardFixture { twoRepositories() };
     REQUIRE(fixture.engine.config() != nullptr);
@@ -174,7 +174,7 @@ TEST_CASE("the n box takes the repository chip, else the selected row's", "[orch
     }
 }
 
-TEST_CASE("run again on a finished topic run opens the box with its text", "[orchestrator][view][taskbox]")
+TEST_CASE("run again on a finished topic run opens the box with its text", "[norca][view][taskbox]")
 {
     constexpr auto TopicRunId = "topic-tidy-the-docs-20261113-150912"sv;
     auto run = storedRun(Finished { .ended = Ended::Completed,
@@ -205,7 +205,7 @@ TEST_CASE("run again on a finished topic run opens the box with its text", "[orc
     CHECK(dispatched.front().repo == "other");
 }
 
-TEST_CASE("+ new task in the Fleet opens the box", "[orchestrator][view][taskbox]")
+TEST_CASE("+ new task in the Fleet opens the box", "[norca][view][taskbox]")
 {
     auto fixture = DashboardFixture { World {} };
     static_cast<void>(fixture.dashboard.frame());
@@ -215,7 +215,7 @@ TEST_CASE("+ new task in the Fleet opens the box", "[orchestrator][view][taskbox
     CHECK(boxOf(fixture).text.empty());
 }
 
-TEST_CASE("the n box: Tab reaches the repository, the worker and the model", "[orchestrator][view][taskbox]")
+TEST_CASE("the n box: Tab reaches the repository, the worker and the model", "[norca][view][taskbox]")
 {
     auto fixture = DashboardFixture { twoRepositories() };
     CHECK(fixture.dashboard.input("ntidy the docs").empty());
@@ -249,7 +249,7 @@ TEST_CASE("the n box: Tab reaches the repository, the worker and the model", "[o
     CHECK(dispatched.front().model == fixture.engine.config()->models()[stepped]);
 }
 
-TEST_CASE("the n box: esc closes it; a paste is text", "[orchestrator][view][taskbox]")
+TEST_CASE("the n box: esc closes it; a paste is text", "[norca][view][taskbox]")
 {
     auto fixture = DashboardFixture { World {} };
     CHECK(fixture.dashboard.input("n").empty());
@@ -266,7 +266,7 @@ TEST_CASE("the n box: esc closes it; a paste is text", "[orchestrator][view][tas
 }
 
 TEST_CASE("the n box: an incomplete setup asks for a second ⏎ of a later input",
-          "[orchestrator][view][taskbox]")
+          "[norca][view][taskbox]")
 {
     auto fixture = DashboardFixture { World { .hooks = "contour/setup-claude-absent.json" } };
     CHECK(fixture.dashboard.input("n").empty());
@@ -281,7 +281,7 @@ TEST_CASE("the n box: an incomplete setup asks for a second ⏎ of a later input
     CHECK(dispatchesIn(fixture.dashboard.input("\r")).size() == 1);
 }
 
-TEST_CASE("the n box does not open unconfigured", "[orchestrator][view][taskbox]")
+TEST_CASE("the n box does not open unconfigured", "[norca][view][taskbox]")
 {
     auto fixture = DashboardFixture { World { .configJson = "{}" } };
     CHECK(fixture.dashboard.input("n").empty());
@@ -291,7 +291,7 @@ TEST_CASE("the n box does not open unconfigured", "[orchestrator][view][taskbox]
 }
 
 TEST_CASE("the n box: a busy worker gives way only to one the topic task's profile can go to",
-          "[orchestrator][view][taskbox]")
+          "[norca][view][taskbox]")
 {
     auto world = World {
         .configJson = std::format(R"({{ "worktree_root": "~/worktrees", "models": ["opus"],
@@ -316,7 +316,7 @@ TEST_CASE("the n box: a busy worker gives way only to one the topic task's profi
 }
 
 TEST_CASE("n box: opens typing; esc goes to the settings; a second esc closes",
-          "[orchestrator][view][taskbox]")
+          "[norca][view][taskbox]")
 {
     auto fixture = DashboardFixture { twoWorkers() };
     REQUIRE(fixture.engine.config() != nullptr);
@@ -382,7 +382,7 @@ TEST_CASE("n box: opens typing; esc goes to the settings; a second esc closes",
 }
 
 TEST_CASE("n box: the line-editing keys edit the text, and on the settings do nothing",
-          "[orchestrator][view][taskbox]")
+          "[norca][view][taskbox]")
 {
     auto fixture = DashboardFixture { twoWorkers() };
     REQUIRE(fixture.engine.config() != nullptr);
@@ -407,7 +407,7 @@ TEST_CASE("n box: the line-editing keys edit the text, and on the settings do no
 }
 
 TEST_CASE("n box: with close rebound away from esc, Esc still closes it on the settings",
-          "[orchestrator][view][taskbox]")
+          "[norca][view][taskbox]")
 {
     auto world = twoWorkers();
     REQUIRE(world.configJson.has_value());

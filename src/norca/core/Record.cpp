@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/core/Record.hpp>
+#include <norca/core/Record.hpp>
 
 #include <format>
 #include <optional>
@@ -8,10 +8,10 @@
 #include <vector>
 
 #include <glaze/glaze.hpp>
-#include <orchestrator/core/ArgumentKinds.hpp>
-#include <orchestrator/core/Overloaded.hpp>
+#include <norca/core/ArgumentKinds.hpp>
+#include <norca/core/Overloaded.hpp>
 
-namespace orchestrator::record::detail
+namespace norca::record::detail
 {
 
 /// Format 1 of a finished run's line, its keys in their contract order. Glaze reflects only types with
@@ -36,9 +36,9 @@ struct JsonRecord
     std::optional<RunStats> stats;
 };
 
-} // namespace orchestrator::record::detail
+} // namespace norca::record::detail
 
-namespace orchestrator
+namespace norca
 {
 
 namespace
@@ -109,4 +109,4 @@ std::string recordLine(Run const& run)
     return line;
 }
 
-} // namespace orchestrator
+} // namespace norca

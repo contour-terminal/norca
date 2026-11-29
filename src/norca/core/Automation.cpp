@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/core/Automation.hpp>
+#include <norca/core/Automation.hpp>
 
 #include <algorithm>
 #include <cstddef>
@@ -11,7 +11,7 @@
 #include <utility>
 #include <vector>
 
-namespace orchestrator
+namespace norca
 {
 
 bool matchesCondition(WorkItem const& item, AutomationCondition condition) noexcept
@@ -133,4 +133,4 @@ AutomationPlan planAutomation(PlanInput const& input)
     return plan;
 }
 
-} // namespace orchestrator
+} // namespace norca

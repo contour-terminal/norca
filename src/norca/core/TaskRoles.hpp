@@ -7,7 +7,7 @@
 #include <optional>
 #include <string_view>
 
-namespace orchestrator
+namespace norca
 {
 
 /// What a task is for, as the start dialog suggests it.
@@ -45,4 +45,4 @@ inline constexpr auto TaskRoleRows = std::array {
     return row->role;
 }
 
-} // namespace orchestrator
+} // namespace norca

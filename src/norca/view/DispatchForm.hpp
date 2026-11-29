@@ -9,10 +9,10 @@
 #include <string_view>
 #include <vector>
 
-#include <orchestrator/core/Engine.hpp>
-#include <orchestrator/core/Model.hpp>
+#include <norca/core/Engine.hpp>
+#include <norca/core/Model.hpp>
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 /// What the user confirmed in the dispatch form: the guest steps it as the engine's Dispatch, stamped with
@@ -203,4 +203,4 @@ enum class SetupGate : uint8_t
 /// @param engine The engine whose configuration lists the values.
 void changeSetting(DispatchFormState& form, FormField field, int step, Engine const& engine);
 
-} // namespace orchestrator::view
+} // namespace norca::view

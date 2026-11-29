@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/core/Finished.hpp>
+#include <norca/core/Finished.hpp>
 
 #include <algorithm>
 #include <array>
@@ -15,14 +15,14 @@
 #include <utility>
 #include <variant>
 
-#include <orchestrator/core/FailureWords.hpp>
-#include <orchestrator/core/Overloaded.hpp>
-#include <orchestrator/core/Run.hpp>
-#include <orchestrator/core/Sanitize.hpp>
+#include <norca/core/FailureWords.hpp>
+#include <norca/core/Overloaded.hpp>
+#include <norca/core/Run.hpp>
+#include <norca/core/Sanitize.hpp>
 
 using namespace std::string_view_literals;
 
-namespace orchestrator
+namespace norca
 {
 
 namespace
@@ -222,4 +222,4 @@ Summary summarize(Counts counts, std::span<Run const> runs)
     return summary;
 }
 
-} // namespace orchestrator
+} // namespace norca

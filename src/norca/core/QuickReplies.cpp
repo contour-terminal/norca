@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/core/QuickReplies.hpp>
+#include <norca/core/QuickReplies.hpp>
 
 #include <algorithm>
 #include <array>
@@ -10,7 +10,7 @@
 
 using namespace std::string_view_literals;
 
-namespace orchestrator
+namespace norca
 {
 
 namespace
@@ -83,4 +83,4 @@ QuickReply const* findQuickReply(std::span<QuickReply const> replies, char key) 
     return found != replies.end() ? &*found : nullptr;
 }
 
-} // namespace orchestrator
+} // namespace norca

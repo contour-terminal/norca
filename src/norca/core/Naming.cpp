@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/core/Naming.hpp>
+#include <norca/core/Naming.hpp>
 
 #include <algorithm>
 #include <expected>
@@ -8,11 +8,11 @@
 #include <string_view>
 #include <variant>
 
-#include <orchestrator/core/HostPaths.hpp>
-#include <orchestrator/core/Model.hpp>
-#include <orchestrator/core/Overloaded.hpp>
+#include <norca/core/HostPaths.hpp>
+#include <norca/core/Model.hpp>
+#include <norca/core/Overloaded.hpp>
 
-namespace orchestrator
+namespace norca
 {
 
 namespace
@@ -128,4 +128,4 @@ std::string worktreePath(std::string_view root,
     return joinPath(joinPath(root, repo, style), runId, style);
 }
 
-} // namespace orchestrator
+} // namespace norca

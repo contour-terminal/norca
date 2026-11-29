@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <orchestrator/view/Dashboard.hpp>
+#include <norca/view/Dashboard.hpp>
 
 #include <core/tui/Canvas.hpp>
 #include <core/tui/Component.hpp>
@@ -28,26 +28,26 @@
 #include <variant>
 #include <vector>
 
-#include <orchestrator/view/Actions.hpp>
-#include <orchestrator/view/Attention.hpp>
-#include <orchestrator/view/Band.hpp>
-#include <orchestrator/view/Fleet.hpp>
-#include <orchestrator/view/Focus.hpp>
-#include <orchestrator/view/HitMap.hpp>
-#include <orchestrator/view/NavInput.hpp>
-#include <orchestrator/view/Palette.hpp>
-#include <orchestrator/view/RowMenu.hpp>
-#include <orchestrator/view/Sections.hpp>
-#include <orchestrator/view/StartDialog.hpp>
-#include <orchestrator/view/StatusBoard.hpp>
-#include <orchestrator/view/TaskBox.hpp>
-#include <orchestrator/view/Theme.hpp>
-#include <orchestrator/view/Transcript.hpp>
-#include <orchestrator/view/WorkBoard.hpp>
+#include <norca/view/Actions.hpp>
+#include <norca/view/Attention.hpp>
+#include <norca/view/Band.hpp>
+#include <norca/view/Fleet.hpp>
+#include <norca/view/Focus.hpp>
+#include <norca/view/HitMap.hpp>
+#include <norca/view/NavInput.hpp>
+#include <norca/view/Palette.hpp>
+#include <norca/view/RowMenu.hpp>
+#include <norca/view/Sections.hpp>
+#include <norca/view/StartDialog.hpp>
+#include <norca/view/StatusBoard.hpp>
+#include <norca/view/TaskBox.hpp>
+#include <norca/view/Theme.hpp>
+#include <norca/view/Transcript.hpp>
+#include <norca/view/WorkBoard.hpp>
 
 using namespace std::string_view_literals;
 
-namespace orchestrator::view
+namespace norca::view
 {
 
 namespace
@@ -2493,4 +2493,4 @@ std::optional<std::size_t> Dashboard::breakpoint() const noexcept
 
 // }}}
 
-} // namespace orchestrator::view
+} // namespace norca::view

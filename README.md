@@ -1,4 +1,8 @@
-# Agent orchestrator
+# norca
+
+norca is the agent orchestrator for [Contour](https://github.com/contour-terminal/contour): a daemon extension, a
+WebAssembly module the Contour daemon runs, that dispatches coding agents onto your pull requests and issues and keeps
+track of them.
 
 ## User story
 
@@ -398,7 +402,7 @@ this is how its agents get their skills. The orchestrator never edits Claude Cod
 
 ## Configuration
 
-The whole configuration is in [Configuring the orchestrator](../../docs/extensions.md#configuring-the-orchestrator).
+The whole configuration is in "Configuring the orchestrator" in Contour's extensions documentation.
 The Work view adds optional keys; every configuration that was valid before stays valid.
 
 ```yaml
@@ -576,7 +580,7 @@ The dashboard tells you where to look without being asked:
   without taking the selection, and the pill counts it. The action bar's right end names it,
   `pr-2375 needs you · home`, until you select it or it no longer needs you. A run that already waited when
   the dashboard opened is not named; one that goes from asking to waiting (as `3` leaves it) is not named again.
-- **In another tab**, the orchestrator's status-line summary (`{DaemonExtension:orchestrator}`) counts the
+- **In another tab**, the orchestrator's status-line summary (`{DaemonExtension:norca}`) counts the
   same runs: `⬢ agents 3/4 · ●2 need you`. A served tab can set no title and raise no notification or bell
   (the host drops those sequences), so the summary is the way the count reaches you elsewhere.
 - **Unseen news:** a run that changed since you last selected it — its state, or its transcript as its
@@ -607,8 +611,8 @@ Code's settings files: the profile lives only in the agent's command line, which
 ## Workers
 
 A **worker** is who runs a task: an `id`, an `agent` (`claude` or `copilot`) and, optionally, an `env_set`, the
-name of a variable set the user defines in the daemon's configuration (`daemon.extensions.orchestrator.env_sets`,
-see [Configuring the orchestrator](../../docs/extensions.md#configuring-the-orchestrator)). The set's values come from that configuration, never from the orchestrator: it only
+name of a variable set the user defines in the daemon's configuration (`daemon.extensions.norca.env_sets`,
+see "Configuring the orchestrator" in Contour's extensions documentation). The set's values come from that configuration, never from the orchestrator: it only
 names the set, and the host fills in the values the consent dialog showed. A task picks its worker with
 `worker:`; without one, the first worker runs it, and a task naming a worker that does not exist is a problem
 line (`tasks[1].worker: names no worker; the first worker runs it: …`) and also runs on the first. Without
@@ -622,7 +626,7 @@ worker runs GitHub Copilot CLI:
 ```yaml
 daemon:
     extensions:
-        orchestrator:
+        norca:
             env_sets:
                 claude-work:     { CLAUDE_CONFIG_DIR: 'C:\Users\me\.claude-work' }
                 claude-personal: { CLAUDE_CONFIG_DIR: 'C:\Users\me\.claude-personal' }
@@ -692,7 +696,7 @@ shows "format mismatch: update contour or the orchestrator", never a parse error
 command to run by hand.
 
 Its screens are pinned by golden files in `view/testdata/`, one per scene and size; after a deliberate
-change, `ORCHESTRATOR_UPDATE_GOLDENS=1 orchestrator_test "[view]"` writes them again, to be checked by eye.
+change, `NORCA_UPDATE_GOLDENS=1 norca_test "[view]"` writes them again, to be checked by eye.
 
 ## Messages
 
@@ -757,20 +761,23 @@ What the extension and Contour must agree on comes in three parts, each tested f
   extension's own manifest among them, with the consent text Contour renders for it.
 - **`contract/agent-transcript/`**: the JSON pages `contour agent transcript` prints, format 1, each beside the
   log it was printed from.
-- **The `terminal-extensions:daemon` WIT world**, at `wit/daemon/` in Contour's tree: Contour's public
+- **The `terminal-extensions:daemon` WIT world**, at `wit/daemon/`: Contour's public
   interface, from which `guest/bindings/` is generated.
 
 `contract/README.md` says how each is checked.
 
 ## Building
 
-The project builds inside Contour, whenever `CONTOUR_EXTENSIONS` is on, and takes every dependency from
-that tree: nothing is fetched. Its tests build with `ORCHESTRATOR_TESTING`, which follows `CONTOUR_TESTING`:
+norca builds standalone; it fetches what it needs (Catch2, glaze, libunicode and core-cpp, each pinned) and includes
+nothing from Contour. The sources include each other as `<norca/core/X.hpp>`, with `src/` as the include root; the
+checkout's directory may be named anything.
 
-    cmake --build --preset clang-asan --target orchestrator_test
-    out/clang-asan/extensions/orchestrator/orchestrator_test
+    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+    cmake --build build
+    ctest --test-dir build
 
-It includes nothing from Contour's `src/`, so that it can move into a repository of its own. Sources
-include each other as `<orchestrator/core/X.hpp>`, so a standalone checkout must be a directory named
-`orchestrator`. Configured on its own, it fetches glaze, libunicode and core-cpp at the versions Contour
-carries, and Catch2 too with `-DORCHESTRATOR_TESTING=ON`.
+`NORCA_TESTING` (default ON when norca is the top-level project) builds `norca_test`. `NORCA_GUEST` builds the
+WebAssembly module `build/wasm/norca.wasm` (target `norca_wasm`); it defaults to ON when `WASI_SDK_PREFIX`, a
+wasi-sdk of version 34 or later, is set in the cache or the environment, and `cmake/NorcaWasiGuest.cmake` says what it
+looks for otherwise. A top-level build turns `PEDANTIC_COMPILER` and `PEDANTIC_COMPILER_WERROR` on: the build is
+warning-free. The C++ library must provide `std::views::enumerate`; Apple's libc++ does not yet, so build with a newer LLVM.

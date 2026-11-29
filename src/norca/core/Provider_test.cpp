@@ -8,19 +8,19 @@
 #include <string_view>
 #include <vector>
 
-#include <orchestrator/core/Commands.hpp>
-#include <orchestrator/core/Config.hpp>
-#include <orchestrator/core/IssueSources.hpp>
-#include <orchestrator/core/Model.hpp>
-#include <orchestrator/core/Provider.hpp>
-#include <orchestrator/core/UnmeasuredSources.hpp>
+#include <norca/core/Commands.hpp>
+#include <norca/core/Config.hpp>
+#include <norca/core/IssueSources.hpp>
+#include <norca/core/Model.hpp>
+#include <norca/core/Provider.hpp>
+#include <norca/core/UnmeasuredSources.hpp>
 
 using namespace std::string_view_literals;
 
 namespace
 {
 
-using namespace orchestrator;
+using namespace norca;
 
 /// A provider's command names, each paired with the role it plays in the row.
 struct CommandRole

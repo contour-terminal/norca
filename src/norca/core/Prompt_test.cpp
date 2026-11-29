@@ -9,14 +9,14 @@
 #include <string>
 #include <string_view>
 
-#include <orchestrator/core/ArgumentKinds.hpp>
-#include <orchestrator/core/Prompt.hpp>
-#include <orchestrator/core/Sanitize.hpp>
+#include <norca/core/ArgumentKinds.hpp>
+#include <norca/core/Prompt.hpp>
+#include <norca/core/Sanitize.hpp>
 
 namespace
 {
 
-using orchestrator::PromptError;
+using norca::PromptError;
 
 /// What a row expects of buildPrompt.
 enum class PromptExpectation : uint8_t
@@ -55,14 +55,14 @@ constexpr auto xs()
 }
 
 /// A URL and a template that together are exactly MaxTextBytes: "https://" + 'x's + " {url}".
-constexpr auto LongestUrlTail = xs<orchestrator::MaxTextBytes - 8 - 2>();
-constexpr auto LongNote = xs<orchestrator::MaxNoteChars + 1>();
+constexpr auto LongestUrlTail = xs<norca::MaxTextBytes - 8 - 2>();
+constexpr auto LongNote = xs<norca::MaxNoteChars + 1>();
 /// A URL holding a NUL, spelled as bytes.
 constexpr auto UrlWithNul = std::array { 'h', 't', 't', 'p', 's', ':', '/', '/', 'a', '\0', 'b' };
 
 } // namespace
 
-TEST_CASE("Prompt", "[orchestrator][prompt]")
+TEST_CASE("Prompt", "[norca][prompt]")
 {
     auto const longestUrl = std::string { "https://" } + std::string { viewOf(LongestUrlTail) };
     auto const longestPrompt = std::string { "x " } + longestUrl;
@@ -208,12 +208,12 @@ TEST_CASE("Prompt", "[orchestrator][prompt]")
         for (auto const& row: rows)
         {
             CAPTURE(row.promptTemplate, row.url, row.note, row.expectation, row.expected, row.error);
-            auto const prompt = orchestrator::buildPrompt(row.promptTemplate, row.url, row.key, row.note);
+            auto const prompt = norca::buildPrompt(row.promptTemplate, row.url, row.key, row.note);
             REQUIRE(prompt.has_value() == (row.expectation == PromptExpectation::Accepted));
             if (prompt)
             {
                 CHECK(*prompt == row.expected);
-                CHECK(orchestrator::argumentAccepts(orchestrator::ArgumentKind::Text, *prompt));
+                CHECK(norca::argumentAccepts(norca::ArgumentKind::Text, *prompt));
             }
             else
                 CHECK(prompt.error() == row.error);
@@ -247,11 +247,11 @@ TEST_CASE("Prompt", "[orchestrator][prompt]")
         for (auto const url: Urls)
         {
             CAPTURE(url);
-            auto const prompt = orchestrator::buildPrompt("fix {url}", url, {}, std::nullopt);
+            auto const prompt = norca::buildPrompt("fix {url}", url, {}, std::nullopt);
             REQUIRE_FALSE(prompt.has_value());
             CHECK(prompt.error() == PromptError::UrlNotHttps);
         }
-        auto const nul = orchestrator::buildPrompt("fix {url}", viewOf(UrlWithNul), {}, std::nullopt);
+        auto const nul = norca::buildPrompt("fix {url}", viewOf(UrlWithNul), {}, std::nullopt);
         REQUIRE_FALSE(nul.has_value());
         CHECK(nul.error() == PromptError::UrlNotHttps);
     }
@@ -259,13 +259,13 @@ TEST_CASE("Prompt", "[orchestrator][prompt]")
     SECTION("a template that is not Text is refused")
     {
         constexpr auto Template = std::array { 'f', 'i', 'x', '\0', ' ', '{', 'u', 'r', 'l', '}' };
-        auto const prompt = orchestrator::buildPrompt(viewOf(Template), Pull, {}, std::nullopt);
+        auto const prompt = norca::buildPrompt(viewOf(Template), Pull, {}, std::nullopt);
         REQUIRE_FALSE(prompt.has_value());
         CHECK(prompt.error() == PromptError::TemplateNotText);
     }
 }
 
-TEST_CASE("Prompt.topic", "[orchestrator][prompt]")
+TEST_CASE("Prompt.topic", "[norca][prompt]")
 {
     struct Row
     {
@@ -290,9 +290,9 @@ TEST_CASE("Prompt.topic", "[orchestrator][prompt]")
          })
     {
         CAPTURE(row.promptTemplate, row.topic);
-        auto const prompt = orchestrator::buildTopicPrompt(row.promptTemplate, row.topic);
+        auto const prompt = norca::buildTopicPrompt(row.promptTemplate, row.topic);
         CHECK(prompt == row.expected);
         if (prompt)
-            CHECK(orchestrator::argumentAccepts(orchestrator::ArgumentKind::Text, *prompt));
+            CHECK(norca::argumentAccepts(norca::ArgumentKind::Text, *prompt));
     }
 }

@@ -6,10 +6,10 @@
 #include <span>
 #include <string_view>
 
-#include <orchestrator/core/Commands.hpp>
-#include <orchestrator/core/Model.hpp>
+#include <norca/core/Commands.hpp>
+#include <norca/core/Model.hpp>
 
-namespace orchestrator
+namespace norca
 {
 
 /// What a source's mapping needs besides the command's output.
@@ -57,4 +57,4 @@ struct IssueSourceRow
 [[nodiscard]] IssueSourceRow const* findIssueSource(std::span<IssueSourceRow const> rows,
                                                     std::string_view name) noexcept;
 
-} // namespace orchestrator
+} // namespace norca

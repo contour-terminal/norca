@@ -11,7 +11,7 @@
 #include <string>
 #include <string_view>
 
-namespace orchestrator
+namespace norca
 {
 
 /// How the host spells its paths. The guest is wasm32 everywhere: it reads this from the spelling.
@@ -87,4 +87,4 @@ enum class PathStyle : uint8_t
                                                        std::string_view path,
                                                        PathStyle style);
 
-} // namespace orchestrator
+} // namespace norca
