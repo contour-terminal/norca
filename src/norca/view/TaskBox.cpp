@@ -279,22 +279,11 @@ namespace
 {
     // {{{ drawing
 
-    /// One run of text drawn in one role, and what a click on it lands on.
-    struct Segment
-    {
-        std::string text;
-        Role role = Role::Text;
-        std::optional<Hit> hit = std::nullopt; ///< What it records; none: nothing of its own.
-    };
-
     /// @return What a click on a place's label, or on the text, records: it picks the place.
     [[nodiscard]] Hit placeHit(TaskBoxField field) noexcept
     {
         return Hit { .kind = HitKind::DialogSetting, .value = std::to_underlying(field) };
     }
-
-    /// One drawn line: segments from the left.
-    using Line = std::vector<Segment>;
 
     /// The cells a setting's label takes.
     constexpr auto LabelColumns = 10;
@@ -373,9 +362,11 @@ namespace
         lines.push_back(Line { Segment {
             .text = "What should the agent do?", .role = Role::Dim, .hit = placeHit(TaskBoxField::Text) } });
         auto const typing = box.mode == FieldMode::Typing;
-        auto const textRole = box.text.starts_with('-')         ? Role::Failing
-                              : box.focus == TaskBoxField::Text ? Role::Selection
-                                                                : Role::Text;
+        auto textRole = Role::Text;
+        if (box.text.starts_with('-'))
+            textRole = Role::Failing;
+        else if (box.focus == TaskBoxField::Text)
+            textRole = Role::Selection;
         auto const textLine = lines.size();
         appendText(lines,
                    typing ? std::format("{}▏", box.text) : box.text,
@@ -395,7 +386,7 @@ namespace
                 auto const role = box.focus == row.field ? Role::Selection : Role::Text;
                 auto const step = [&row](std::size_t forward) {
                     return Hit { .kind = HitKind::DialogStep,
-                                 .value = (2 * std::to_underlying(row.field)) + forward };
+                                 .value = (std::size_t { 2 } * std::to_underlying(row.field)) + forward };
                 };
                 lines.push_back(
                     Line { Segment { .text = std::format("{:<{}}", row.label, LabelColumns),
@@ -483,30 +474,10 @@ void TaskBoxView::render(core::tui::Canvas& canvas)
     auto const& theme = canvas.theme();
     canvas.clear(styleOf(theme, Role::Text));
     drawFrame(canvas, "+ New task");
-    auto inside = insideFrame(canvas);
-    auto const width = inside.width() - SideColumns;
-    auto const& lines = layoutAt(width).lines;
-    // The popup covers the dashboard.
-    auto const hits = HitRecorder { _hits, { .x = screenBounds().x, .y = screenBounds().y } };
-    hits.add(canvas.area(), Hit { .kind = HitKind::Popup });
-    auto const insideHits = hits.shifted(1, 1);
-    auto const shown = std::min(lines.size(), static_cast<std::size_t>(std::max(inside.height(), 0)));
-    for (auto const index: std::views::iota(std::size_t { 0 }, shown))
-    {
-        auto x = 1;
-        for (auto const& segment: lines[index])
-        {
-            // Segments are sanitised already, and their blanks separate them: cutSanitised() keeps them.
-            auto const text = cutSanitised(segment.text, width + 1 - x);
-            auto const columns = view::columnsOf(text);
-            inside.putString(static_cast<int>(index), x, text, styleOf(theme, segment.role));
-            if (segment.hit)
-                insideHits.add(
-                    core::tui::Rect { .x = x, .y = static_cast<int>(index), .width = columns, .height = 1 },
-                    *segment.hit);
-            x += columns;
-        }
-    }
+    drawPopupLines(canvas,
+                   { .x = screenBounds().x, .y = screenBounds().y },
+                   _hits,
+                   layoutAt(popupLineWidth(canvas)).lines);
 }
 
 int TaskBoxView::heightAt(int width) const

@@ -435,7 +435,7 @@ TEST_CASE("the Fleet lists the runs by what they need, the longest waiting first
     auto const rows = buildRows(engine, StartMonoMs);
     auto order = std::vector<std::string> {};
     for (auto const& row: rows)
-        order.push_back(row.kind == RowKind::Heading ? row.text : row.name.empty() ? row.text : row.name);
+        order.push_back(row.kind == RowKind::Heading || row.name.empty() ? row.text : row.name);
     CHECK(order
           == std::vector<std::string> { "NEEDS YOU",
                                         "pr-2346",
@@ -924,7 +924,10 @@ TEST_CASE("the hit map covers the rows, the panes and the Focus's tabs", "[norca
                                          return region.hit.kind == HitKind::Row;
                                      }));
     for (auto const [index, row]: std::views::enumerate(rows))
-        CHECK(row.hit.value == static_cast<std::size_t>(index));
+    {
+        auto const position = static_cast<std::size_t>(index);
+        CHECK(row.hit.value == position);
+    }
 }
 
 TEST_CASE("a click selects a row and gives the Fleet the keys", "[norca][view][mouse]")

@@ -452,7 +452,7 @@ TEST_CASE("the Focus reads the board of the run it shows, once", "[norca][view][
     REQUIRE(profiles.has_value());
     world.stored.front().permissions = std::string { DefaultProfileName };
     world.stored.front().settings = settingsJsonOf(*findProfile(*profiles, DefaultProfileName));
-    auto fixture = DashboardFixture { std::move(world), Wide };
+    auto fixture = DashboardFixture { world, Wide };
     static_cast<void>(fixture.dashboard.frame());
     CHECK(fixture.dashboard.select(RunningId).empty());
     auto actions = fixture.dashboard.dueActions();
@@ -569,10 +569,11 @@ TEST_CASE("a board that names its page links it from its age line", "[norca][vie
     auto const screen = fixture.screen();
     CHECK(screen.contains(std::format("updated at an unknown time{}{}", HintSeparator, PageLabel)));
     // The short label is linked whole, to the whole link, however narrow the panel.
-    CHECK(std::ranges::any_of(
-        fixture.dashboard.rendered().hyperlinks(), [&](core::tui::HyperlinkRegion const& link) {
-            return link.uri == Page && link.cellArea.width == static_cast<int>(PageLabel.size());
-        }));
+    auto const labelWidth = static_cast<int>(PageLabel.size());
+    CHECK(std::ranges::any_of(fixture.dashboard.rendered().hyperlinks(),
+                              [&](core::tui::HyperlinkRegion const& link) {
+                                  return link.uri == Page && link.cellArea.width == labelWidth;
+                              }));
 }
 
 TEST_CASE("the board's age follows the clock", "[norca][view][board]")

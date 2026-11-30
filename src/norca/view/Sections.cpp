@@ -1051,6 +1051,41 @@ core::tui::Canvas insideFrame(core::tui::Canvas const& canvas)
                                               .height = std::max(0, canvas.height() - 2) });
 }
 
+int popupLineWidth(core::tui::Canvas const& canvas)
+{
+    return insideFrame(canvas).width() - 2;
+}
+
+void drawPopupLines(core::tui::Canvas& canvas,
+                    core::tui::Point origin,
+                    HitMap& hits,
+                    std::vector<Line> const& lines)
+{
+    auto const& theme = canvas.theme();
+    auto inside = insideFrame(canvas);
+    auto const width = popupLineWidth(canvas);
+    auto const recorder = HitRecorder { hits, origin };
+    recorder.add(canvas.area(), Hit { .kind = HitKind::Popup });
+    auto const insideHits = recorder.shifted(1, 1);
+    auto const shown = std::min(lines.size(), static_cast<std::size_t>(std::max(inside.height(), 0)));
+    for (auto const index: std::views::iota(std::size_t { 0 }, shown))
+    {
+        auto x = 1;
+        for (auto const& segment: lines[index])
+        {
+            // Segments are sanitised already, and their blanks separate them: cutSanitised() keeps them.
+            auto const text = cutSanitised(segment.text, width + 1 - x);
+            auto const columns = columnsOf(text);
+            inside.putString(static_cast<int>(index), x, text, styleOf(theme, segment.role));
+            if (segment.hit)
+                insideHits.add(
+                    core::tui::Rect { .x = x, .y = static_cast<int>(index), .width = columns, .height = 1 },
+                    *segment.hit);
+            x += columns;
+        }
+    }
+}
+
 int putLinked(
     core::tui::Canvas& canvas, int row, int column, std::string_view text, core::tui::Style const& style)
 {

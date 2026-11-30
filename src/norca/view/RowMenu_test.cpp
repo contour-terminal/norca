@@ -177,6 +177,6 @@ TEST_CASE("Row menu: an item is found by its key", "[norca][view][work]")
 {
     auto const items = std::vector { mrItem(), ticketItem() };
     CHECK(workItemOf(items, "contour/PRJ-1302") == &items[1]);
-    CHECK(workItemOf(items, "contour/!2375") == &items[0]);
+    CHECK(workItemOf(items, "contour/!2375") == items.data());
     CHECK(workItemOf(items, "contour/!1") == nullptr);
 }

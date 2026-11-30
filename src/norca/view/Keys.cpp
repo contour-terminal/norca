@@ -234,7 +234,7 @@ namespace
         }
         auto const half = std::max<std::size_t>(1, context.fleetRows / 2);
         auto const at = interaction.selected;
-        select(interaction, context, direction == Direction::Up ? (at > half ? at - half : 0) : at + half);
+        select(interaction, context, direction == Direction::Up ? at - std::min(at, half) : at + half);
     }
 
     /// Starts the selected finished run again: a topic's text in the `n` box, in its repository; an item in

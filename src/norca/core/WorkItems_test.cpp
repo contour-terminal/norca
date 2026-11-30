@@ -593,9 +593,9 @@ namespace
 /// A configuration of one repository with @p workers (a `"workers": [...],` member, or empty) and @p tasks.
 Config configOf(std::string const& workers, std::string const& tasks)
 {
-    auto const json = "{ \"worktree_root\": \"~/worktrees\"," + workers
-                      + " \"repos\": [ { \"path\": \"~/repo/contour\", \"forge\": \"github\" } ],"
-                        " \"tasks\": [ "
+    auto const json = R"({ "worktree_root": "~/worktrees",)" + workers
+                      + R"( "repos": [ { "path": "~/repo/contour", "forge": "github" } ],)"
+                        R"( "tasks": [ )"
                       + tasks + " ] }";
     auto const host = HostInfo { .home = "/home/u",
                                  .worktreeRoot = "/home/u/worktrees",
@@ -610,9 +610,9 @@ Config configOf(std::string const& workers, std::string const& tasks)
 /// A task row as the configuration spells it: `applies_to` is `pr` or `issue`, and @p extra adds members.
 std::string taskJson(std::string_view id, char key, std::string_view appliesTo, std::string_view extra = {})
 {
-    return std::string { "{ \"id\": \"" } + std::string { id } + "\", \"key\": \"" + key + "\", \"label\": \""
-           + std::string { id } + "\", \"applies_to\": \"" + std::string { appliesTo }
-           + "\", \"model\": \"opus\", \"prompt\": \"/x {url}\"" + std::string { extra } + " }";
+    return std::string { R"({ "id": ")" } + std::string { id } + R"(", "key": ")" + key + R"(", "label": ")"
+           + std::string { id } + R"(", "applies_to": ")" + std::string { appliesTo }
+           + R"(", "model": "opus", "prompt": "/x {url}")" + std::string { extra } + " }";
 }
 
 /// A work item for an MR row, grouped as groupOf() groups it.

@@ -55,6 +55,7 @@ if(NORCA_TESTING)
     norca_require(Catch2::Catch2 Catch2
         GIT_REPOSITORY https://github.com/catchorg/Catch2.git
         GIT_TAG ${NORCA_CATCH2_COMMIT}
+        SYSTEM
     )
 endif()
 

@@ -30,7 +30,7 @@ namespace
             return std::nullopt;
         auto value = 0u;
         for (auto const c: digits)
-            value = value * 10 + static_cast<unsigned>(c - '0');
+            value = (value * 10) + static_cast<unsigned>(c - '0');
         return value;
     }
 
@@ -51,7 +51,7 @@ namespace
         auto const minutes = digitsAt(zone, hasColon ? 4 : 3, 2);
         if (!hours || !minutes || *hours > 23 || *minutes > 59)
             return std::nullopt;
-        auto const magnitude = static_cast<int>(*hours * 60 + *minutes);
+        auto const magnitude = static_cast<int>((*hours * 60) + *minutes);
         return zone[0] == '-' ? -magnitude : magnitude;
     }
 
@@ -116,12 +116,13 @@ std::optional<uint64_t> unixMsOf(std::string_view text) noexcept
 
     // The day count is a 32-bit int in some standard libraries: widen it before any multiplication.
     auto const days = static_cast<int64_t>(std::chrono::sys_days { date }.time_since_epoch().count());
-    auto const localSeconds = static_cast<int64_t>(*hourValue) * 3600
-                              + static_cast<int64_t>(*minuteValue) * 60 + static_cast<int64_t>(*secondValue);
-    auto const unixSeconds = days * 86400 + localSeconds - static_cast<int64_t>(*offset) * 60;
+    auto const localSeconds = (static_cast<int64_t>(*hourValue) * 3600)
+                              + (static_cast<int64_t>(*minuteValue) * 60)
+                              + static_cast<int64_t>(*secondValue);
+    auto const unixSeconds = (days * 86400) + localSeconds - (static_cast<int64_t>(*offset) * 60);
     if (unixSeconds < 0)
         return std::nullopt;
-    return static_cast<uint64_t>(unixSeconds) * 1000 + milliseconds;
+    return (static_cast<uint64_t>(unixSeconds) * 1000) + milliseconds;
 }
 
 } // namespace norca

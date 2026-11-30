@@ -1371,7 +1371,7 @@ TEST_CASE("a task's end_done_after overrides the global one", "[norca][engine]")
         booted({ .limits = R"("end_done_after": "10m",)", .fixCiKeys = R"("end_done_after": "0",)" });
     never.runToRunning(prDispatch());
     never.list({ paneOf(PrId, "p1", ProgramLiveness::Alive, AgentStatus::Done) });
-    CHECK(countOf<ClosePane>(never.wake(24 * 60 * Minute)) == 0);
+    CHECK(countOf<ClosePane>(never.wake(Minute * 24 * 60)) == 0);
     CHECK(holds<Done>(never.run(PrId)));
 }
 
@@ -1380,7 +1380,7 @@ TEST_CASE("without end_done_after a done run waits for the user", "[norca][engin
     auto harness = booted();
     harness.runToRunning(prDispatch());
     harness.list({ paneOf(PrId, "p1", ProgramLiveness::Alive, AgentStatus::Done) });
-    CHECK(countOf<ClosePane>(harness.wake(24 * 60 * Minute)) == 0);
+    CHECK(countOf<ClosePane>(harness.wake(Minute * 24 * 60)) == 0);
     CHECK(holds<Done>(harness.run(PrId)));
 }
 
@@ -2744,9 +2744,9 @@ TEST_CASE("never more than MaxInFlight commands, and runs ahead of polls", "[nor
 constexpr auto RefWritingCommands = std::array { "git-fetch"sv, "git-worktree-add"sv, "gh-pr-checkout"sv };
 
 /// @return The pending commands of @p harness that write the refs of repository @p repo, at @p path.
-[[nodiscard]] std::vector<RunCommand> refWritersOf(Harness const& harness,
-                                                   std::string_view repo,
-                                                   std::string_view path)
+[[nodiscard]] static std::vector<RunCommand> refWritersOf(Harness const& harness,
+                                                          std::string_view repo,
+                                                          std::string_view path)
 {
     auto const worktrees = std::format("{}/{}", WorktreeRoot, repo);
     auto writers = std::vector<RunCommand> {};
@@ -5335,7 +5335,7 @@ TEST_CASE("a repository named hooks or plugins is polled like any other, with or
             CHECK_FALSE(mentions(harness.engine().problems(), "incomplete"));
             // The poll completed: the next one comes when it is due.
             harness.feed(
-                Wake { .monoMs = harness.now() + 2 * Minute, .wallMs = DispatchWallMs + 2 * Minute });
+                Wake { .monoMs = harness.now() + (2 * Minute), .wallMs = DispatchWallMs + (2 * Minute) });
             CHECK(harness.pending("gh-prs"));
         }
 }
@@ -6197,7 +6197,7 @@ TEST_CASE("automation: an automatic run that asks, waits or failed is left for t
         auto harness = booted();
         harness.runToRunning(ruleDispatch());
         harness.list({ paneOf(PrId, "p1", ProgramLiveness::Alive, status) });
-        CHECK(countOf<ClosePane>(harness.wake(24 * 60 * Minute)) == 0);
+        CHECK(countOf<ClosePane>(harness.wake(Minute * 24 * 60)) == 0);
         CHECK_FALSE(holds<Ending>(harness.run(PrId)));
     }
 }

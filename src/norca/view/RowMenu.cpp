@@ -12,6 +12,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 
 #include <norca/view/Sections.hpp>
 #include <norca/view/Theme.hpp>
@@ -111,7 +112,7 @@ void RowMenuView::render(core::tui::Canvas& canvas)
         if (line >= inside.height())
             break;
         auto const applies = item != nullptr && menuApplies(entry.command, *item);
-        auto const isHighlighted = static_cast<std::size_t>(index) == _menu->highlighted;
+        auto const isHighlighted = std::cmp_equal(index, _menu->highlighted);
         auto style = styleOf(theme, applies ? Role::Text : Role::Dim);
         if (isHighlighted)
         {

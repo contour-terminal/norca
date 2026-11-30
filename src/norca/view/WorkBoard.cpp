@@ -578,8 +578,8 @@ namespace
                 // The automation chip is shown, and so takes the keys, only while rules are configured.
                 auto const last =
                     context.engine.hasAutomationRules() ? WorkFocus::AutomationChip : WorkFocus::SortChip;
-                auto const Count = std::to_underlying(last) + 1;
-                work.focus = static_cast<WorkFocus>((std::to_underlying(work.focus) + 1) % Count);
+                auto const count = std::to_underlying(last) + 1;
+                work.focus = static_cast<WorkFocus>((std::to_underlying(work.focus) + 1) % count);
                 work.filtering = work.focus == WorkFocus::Filter ? Filtering::Typing : Filtering::Off;
                 return {};
             } },

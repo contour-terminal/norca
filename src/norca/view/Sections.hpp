@@ -18,6 +18,7 @@
 #include <norca/core/QuickReplies.hpp>
 #include <norca/view/Band.hpp>
 #include <norca/view/Fleet.hpp>
+#include <norca/view/HitMap.hpp>
 #include <norca/view/Keys.hpp>
 #include <norca/view/Theme.hpp>
 
@@ -210,6 +211,32 @@ void drawFrame(core::tui::Canvas& canvas, std::string_view title, Role border = 
 
 /// @return The part of @p canvas inside a box's border.
 [[nodiscard]] core::tui::Canvas insideFrame(core::tui::Canvas const& canvas);
+
+/// One run of text drawn in one role, and what a click on it lands on.
+struct Segment
+{
+    std::string text;
+    Role role = Role::Text;
+    std::optional<Hit> hit = std::nullopt; ///< What it records; none: nothing of its own.
+};
+
+/// One drawn line: segments from the left.
+using Line = std::vector<Segment>;
+
+/// @param canvas A popup's canvas, framed by drawFrame().
+/// @return The width the popup lays its lines out for: inside the frame, less a blank at either side.
+[[nodiscard]] int popupLineWidth(core::tui::Canvas const& canvas);
+
+/// Draws a popup's @p lines inside its frame, and records what a click on each segment lands on. The popup
+/// covers the dashboard, so its whole canvas is one Popup hit, beneath the segments' own.
+/// @param canvas The popup's canvas, framed by drawFrame().
+/// @param origin The canvas's top-left cell on the screen: Component::screenBounds() while it renders.
+/// @param hits Where the hits go.
+/// @param lines The lines, laid out for popupLineWidth().
+void drawPopupLines(core::tui::Canvas& canvas,
+                    core::tui::Point origin,
+                    HitMap& hits,
+                    std::vector<Line> const& lines);
 
 /// Draws @p text, and makes every whole `https://` or `http://` URL in it a hyperlink (OSC 8): a URL cut
 /// short is drawn, never linked, since its link would lead elsewhere.

@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #include <catch2/catch_test_macros.hpp>
 
-#include <cstdlib>
-#include <filesystem>
 #include <format>
-#include <fstream>
 #include <string>
 #include <string_view>
 
@@ -70,12 +67,8 @@ TEST_CASE("a finished run's line is the contract's", "[norca][record]")
 {
     auto const line = recordLine(finishedRun());
     auto const expected = readFixture(FixtureRoot::Contract, "agent-runs/format-1/finished.json");
-    if (std::getenv("NORCA_UPDATE_GOLDENS") != nullptr)
-    {
-        auto file = std::ofstream { std::filesystem::path { NORCA_CONTRACT_DIR }
-                                    / "agent-runs/format-1/finished.json" };
-        file << line << '\n';
-    }
+    if (updatingGoldens())
+        writeFixture(FixtureRoot::Contract, "agent-runs/format-1/finished.json", line + '\n');
     CHECK(line + '\n' == expected);
     CHECK(line.size() <= MaxTextBytes);
     CHECK_FALSE(line.contains('\n'));

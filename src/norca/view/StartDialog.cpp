@@ -330,17 +330,6 @@ namespace
 {
     // {{{ drawing
 
-    /// One run of text drawn in one role, and what a click on it lands on.
-    struct Segment
-    {
-        std::string text;
-        Role role = Role::Text;
-        std::optional<Hit> hit = std::nullopt; ///< What it records; none: nothing of its own.
-    };
-
-    /// One drawn line: segments from the left.
-    using Line = std::vector<Segment>;
-
     /// The cells a setting's label takes.
     constexpr auto LabelColumns = 10;
     /// How far a value's continuation lines are indented past its first.
@@ -407,7 +396,8 @@ namespace
     {
         auto const role = focused ? Role::Selection : Role::Text;
         auto const step = [field](std::size_t forward) {
-            return Hit { .kind = HitKind::DialogStep, .value = (2 * std::to_underlying(field)) + forward };
+            return Hit { .kind = HitKind::DialogStep,
+                         .value = (std::size_t { 2 } * std::to_underlying(field)) + forward };
         };
         line.push_back(Segment { .text = "‹ ", .role = role, .hit = step(0) });
         line.push_back(Segment { .text = std::format("{} ›", value), .role = role, .hit = step(1) });
@@ -442,10 +432,11 @@ namespace
         for (auto const index: std::views::iota(std::size_t { 0 }, workers.size()))
         {
             auto const chosen = index == dialog.form.worker;
+            auto chipRole = Role::Dim;
+            if (chosen)
+                chipRole = dialog.setting == FormField::Worker ? Role::Selection : Role::Accent;
             auto chip = Segment { .text = std::format(" {} ", chipText(engine, config, task, workers[index])),
-                                  .role = !chosen                               ? Role::Dim
-                                          : dialog.setting == FormField::Worker ? Role::Selection
-                                                                                : Role::Accent,
+                                  .role = chipRole,
                                   .hit = Hit { .kind = HitKind::WorkerChip, .value = index } };
             auto const room = width - columnsOf(line) - (line.size() > 1 ? 1 : 0);
             if (line.size() > 1 && view::columnsOf(chip.text) > room)
@@ -627,30 +618,10 @@ void StartDialogView::render(core::tui::Canvas& canvas)
     auto const& theme = canvas.theme();
     canvas.clear(styleOf(theme, Role::Text));
     drawFrame(canvas, "▶ Start agent");
-    auto inside = insideFrame(canvas);
-    auto const width = inside.width() - SideColumns;
-    auto const& lines = layoutAt(width).lines;
-    // The popup covers the dashboard.
-    auto const hits = HitRecorder { _hits, { .x = screenBounds().x, .y = screenBounds().y } };
-    hits.add(canvas.area(), Hit { .kind = HitKind::Popup });
-    auto const insideHits = hits.shifted(1, 1);
-    auto const shown = std::min(lines.size(), static_cast<std::size_t>(std::max(inside.height(), 0)));
-    for (auto const index: std::views::iota(std::size_t { 0 }, shown))
-    {
-        auto x = 1;
-        for (auto const& segment: lines[index])
-        {
-            // Segments are sanitised already, and their blanks separate them: cutSanitised() keeps them.
-            auto const text = cutSanitised(segment.text, width + 1 - x);
-            auto const columns = view::columnsOf(text);
-            inside.putString(static_cast<int>(index), x, text, styleOf(theme, segment.role));
-            if (segment.hit)
-                insideHits.add(
-                    core::tui::Rect { .x = x, .y = static_cast<int>(index), .width = columns, .height = 1 },
-                    *segment.hit);
-            x += columns;
-        }
-    }
+    drawPopupLines(canvas,
+                   { .x = screenBounds().x, .y = screenBounds().y },
+                   _hits,
+                   layoutAt(popupLineWidth(canvas)).lines);
 }
 
 int StartDialogView::heightAt(int width) const

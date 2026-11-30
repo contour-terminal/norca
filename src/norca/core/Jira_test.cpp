@@ -96,9 +96,9 @@ TEST_CASE("Jira: a ticket's rank is its position in the search result", "[jira]"
         for (auto const& [rank, key]: std::views::enumerate(Keys))
         {
             CAPTURE(rank, key);
-            CHECK(listed->items[static_cast<std::size_t>(rank)].item
-                  == ItemRef { JiraRef { .key = std::string(key) } });
-            CHECK(listed->items[static_cast<std::size_t>(rank)].listRank == static_cast<std::size_t>(rank));
+            auto const position = static_cast<std::size_t>(rank);
+            CHECK(listed->items[position].item == ItemRef { JiraRef { .key = std::string(key) } });
+            CHECK(listed->items[position].listRank == position);
         }
     }
     SECTION("a skipped entry keeps its place")
