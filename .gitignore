@@ -1,0 +1,11 @@
+.vscode/
+.idea/
+.DS_Store
+/build/
+/out/
+_deps/
+# The Unicode Character Database libunicode downloads at build time, a fetched input and not source.
+_ucd/
+compile_commands.json
+.cache/
+__pycache__/

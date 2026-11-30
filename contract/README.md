@@ -2,8 +2,12 @@
 
 What the extension and Contour's host must agree on, kept as files both sides test against.
 
+`SOURCE` names the Contour commit these files were taken from; Contour owns them, so a change is made there
+and copied here, with `SOURCE` moved to that commit.
+
 The other half of the contract, the `terminal-extensions:daemon` WIT world the extension is built
-against, is Contour's public interface and lives with the host, at `wit/daemon/` in Contour's tree. The
+against, is Contour's public interface and lives with the host, at `wit/daemon/` in Contour's tree; this
+repository holds a copy at `wit/daemon/`, whose `SOURCE` names the Contour commit it was taken from. The
 guest's C bindings (`guest/bindings/`) are generated from it; `guest/README.md` has the command.
 
 ## `agent-transcript/`

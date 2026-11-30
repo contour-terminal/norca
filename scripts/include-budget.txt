@@ -1,0 +1,22 @@
+# Include budget: headers that must stay light, and what they must not pull in.
+#
+# One row per forbidden include:
+#
+#     <header> !<forbidden>
+#
+# <header> is a repository-relative path (src/norca/core/Config.hpp). <forbidden> is either a
+# repository-relative header path, or a spelling in angle brackets (!<glaze/glaze.hpp>) for a header
+# outside the first-party root, matched by the spelling the #include uses. The check is transitive.
+# Blank lines and lines starting with # are ignored.
+#
+# scripts/check-include-budget.py fails a row when the forbidden header is reachable (printing the
+# include chain), and also when either named header does not exist, so a rename cannot turn a row
+# into a vacuous pass.
+#
+# Rows are added by the tasks that earn them: a header-dependency cut lands together with the row
+# that stops it from growing back.
+src/norca/core/GitHub.hpp !<glaze/glaze.hpp>
+src/norca/core/Config.hpp !<glaze/glaze.hpp>
+src/norca/core/Run.hpp !<glaze/glaze.hpp>
+src/norca/core/Engine.hpp !<glaze/glaze.hpp>
+src/norca/core/Hooks.hpp !<glaze/glaze.hpp>

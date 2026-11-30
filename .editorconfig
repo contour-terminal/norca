@@ -1,0 +1,50 @@
+root = true
+
+[*]
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+end_of_line = lf
+charset = utf-8
+trim_trailing_whitespace = true
+
+[*.md]
+indent_size = 2
+
+[.github/**/*.yml]
+indent_size = 2
+
+# The manifest-v2 conformance corpus pins how a parser reads a manifest's bytes, line ends
+# and blanks included: each of these files is evidence of the rule it is named after, and tidying it would
+# remove what it tests: a manifest written with CRLF line ends, a carriage return in mid-line, a line that
+# begins with a blank, and one that ends with one.
+[contract/manifest-v2/valid/crlf.manifest]
+end_of_line = crlf
+
+[contract/manifest-v2/invalid/stray-cr.manifest]
+end_of_line = unset
+
+[contract/manifest-v2/invalid/indented-line.manifest]
+indent_style = unset
+indent_size = unset
+
+[contract/manifest-v2/invalid/trailing-blank.manifest]
+trim_trailing_whitespace = false
+
+# `git ... -z` output the parsers are tested against: NUL-separated records, replayed byte for
+# byte. The NULs make the checker read them as binary, and the last record ends in a NUL, not a newline;
+# both are the format, not a typo.
+[src/norca/core/testdata/git/*.porcelain-z]
+charset = unset
+end_of_line = unset
+insert_final_newline = unset
+
+# The Windows path corpus: a line may start with a tab, because a tab is what the corpus pins a parser to refuse.
+[contract/windows-paths/*.txt]
+indent_style = unset
+indent_size = unset
+
+# Raw control bytes (ESC, VT) written into string literals as the input a test sends; they make
+# editorconfig-checker's charset heuristic read the file as binary. The bytes are the test data.
+[src/norca/view/Dashboard_test.cpp]
+charset = unset

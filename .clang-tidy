@@ -1,0 +1,229 @@
+---
+# Base clang-tidy configuration for all first-party code (src/, harness/ and tools/).
+#
+# This lives at the repository root rather than in src/ so that every first-party
+# tree resolves to it by clang-tidy's normal parent-directory search, and so that
+# tools invoked from the root (run-clang-tidy, IDEs) find a config at all instead
+# of failing with "No checks enabled". Fetched third-party code under _deps/ is
+# kept out of linting by HeaderFilterRegex below.
+#
+# This is the only .clang-tidy in the tree, deliberately: one style, one config.
+# Every first-party directory resolves to it by clang-tidy's parent-directory
+# search, and there are no module-local overrides to diverge from it.
+#
+# A bare `-some-check` with no rationale is indistinguishable from an accident,
+# so record the reasoning here when disabling something. Note that YAML folded
+# scalars cannot carry `#` comments, hence this block rather than inline notes.
+#
+# This is the check set norca's code was written and kept clean under while it lived in Contour
+# (contour-terminal/contour, extensions/orchestrator); it is carried over unchanged except for two
+# deviations, `-readability-trailing-comma` and `misc-use-internal-linkage.AnalyzeTypes: false`, each explained
+# where it is set. A check that no longer has a site in this tree is not a reason to enable it back without a sweep.
+#
+# Deliberate, standing policy decisions:
+#
+#   * Unchecked container access. The whole `pro-bounds-*` family is off, including
+#     `pro-bounds-avoid-unchecked-container-access` (new in LLVM 20): the parsers index
+#     buffers by computed offset, and bounds-checked accessors are neither free nor more
+#     correct there.
+#
+#   * C-style casts. `cppcoreguidelines-pro-type-cstyle-cast` has long been off;
+#     `modernize-avoid-c-style-cast` (new in LLVM 22) restates the same rule under
+#     a different name. Kept consistent with the former.
+#
+#   * Brace style. `readability-braces-around-statements` has long been off;
+#     `readability-inconsistent-ifelse-braces` (new in LLVM 21) polices the same
+#     area. Brace style is settled by .clang-format.
+#
+#   * `modernize-use-designated-initializers` -- deliberate.
+#   * `portability-avoid-pragma-once` -- `#pragma once` is the house include guard.
+#   * `misc-include-cleaner` -- include hygiene is pursued separately, via
+#     scripts/check-includes.sh and scripts/check-include-budget.py.
+#   * `misc-non-private-member-variables-in-classes` -- exact duplicate of
+#     the cppcoreguidelines- check of the same name, which is already disabled.
+#   * `bugprone-std-namespace-modification` -- every report is a std::formatter
+#     specialization for a program-defined type, which [namespace.std] explicitly
+#     permits. The check does not distinguish that from adding new declarations.
+#   * `readability-qualified-auto` -- unsound for portable code. It rewrites `auto` to
+#     `auto const* const` whenever the initializer's type is a pointer, and libstdc++
+#     implements std::array's iterator AS a raw pointer -- so `std::ranges::find` over
+#     a std::array satisfies it on Linux and fails to compile on MSVC, whose STL uses
+#     a class type.
+#   * `bugprone-chained-comparison` -- unavoidable with Catch2. CHECK(a == b) expands to
+#     `Catch::Decomposer() <= a == b`, which is a chained comparison by construction,
+#     so the check fires on ordinary assertions.
+#   * `misc-no-recursion` -- recursion is a legitimate tool in a parser and a
+#     renderer; the check flags the technique rather than any defect.
+#   * `misc-use-anonymous-namespace` -- directly contradicts
+#     `misc-use-internal-linkage`, which is kept: that check gives functions and
+#     variables internal linkage with `static` (its FixMode default) and reserves
+#     anonymous namespaces for types, which cannot be `static`. Enabling both means
+#     every symbol is flagged whichever form it takes.
+#   * `readability-convert-member-functions-to-static` -- its fix is malformed at
+#     scale: it emits `static` before `[[nodiscard]]`, where the attribute then
+#     appertains to the return type rather than the function.
+#   * `readability-redundant-member-init` -- its fix is unsound here. Several
+#     aggregates are built with designated initializers that omit fields, so a
+#     `T member {};` default member initializer is load-bearing: dropping the `{}`
+#     leaves the field uninitialized and trips -Wmissing-designated-field-initializers.
+#
+#   * `readability-trailing-comma` (new in LLVM 23) -- demands a trailing comma after the last
+#     element of every multi-line initializer list, which .clang-format's layout of short lists
+#     does not produce; the whole tree would change for a style the formatter owns.
+#
+# Re-check this list when bumping LLVM: new releases auto-enable checks through the
+# `cppcoreguidelines-*`, `modernize-*` and `readability-*` globs.
+
+Checks: >-
+  -*,
+  bugprone-*,
+  -bugprone-branch-clone,
+  -bugprone-chained-comparison,
+  -bugprone-command-processor,
+  -bugprone-std-namespace-modification,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-exception-escape,
+  -bugprone-reserved-identifier,
+  -bugprone-suspicious-include,
+  -bugprone-unchecked-optional-access,
+  clang-analyzer-core.*,
+  clang-analyzer-cplusplus.*,
+  clang-analyzer-deadcode.*,
+  clang-analyzer-nullability.*,
+  clang-analyzer-optin.cplusplus.*,
+  -clang-analyzer-optin.cplusplus.UninitializedObject,
+  clang-analyzer-optin.performance.*,
+  -clang-analyzer-optin.performance.Padding,
+  clang-analyzer-optin.portability.*,
+  clang-analyzer-security.*,
+  clang-analyzer-unix.*,
+  -clang-analyzer-unix.BlockInCriticalSection,
+  clang-diagnostic-*,
+  concurrency-*,
+  cppcoreguidelines-*,
+  -cppcoreguidelines-avoid-c-arrays,
+  -cppcoreguidelines-avoid-const-or-ref-data-members,
+  -cppcoreguidelines-use-enum-class,
+  -cppcoreguidelines-avoid-do-while,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -cppcoreguidelines-avoid-non-const-global-variables,
+  -cppcoreguidelines-macro-usage,
+  -cppcoreguidelines-no-malloc,
+  -cppcoreguidelines-non-private-member-variables-in-classes,
+  -cppcoreguidelines-owning-memory,
+  -cppcoreguidelines-pro-bounds-array-to-pointer-decay,
+  -cppcoreguidelines-pro-bounds-avoid-unchecked-container-access,
+  -cppcoreguidelines-pro-bounds-constant-array-index,
+  -cppcoreguidelines-pro-bounds-pointer-arithmetic,
+  -cppcoreguidelines-pro-type-const-cast,
+  -cppcoreguidelines-pro-type-cstyle-cast,
+  -cppcoreguidelines-pro-type-reinterpret-cast,
+  -cppcoreguidelines-pro-type-static-cast-downcast,
+  -cppcoreguidelines-pro-type-union-access,
+  -cppcoreguidelines-pro-type-vararg,
+  -cppcoreguidelines-special-member-functions,
+  misc-*,
+  -misc-include-cleaner,
+  -misc-header-include-cycle,
+  -misc-multiple-inheritance,
+  -misc-no-recursion,
+  -misc-use-anonymous-namespace,
+  -misc-non-private-member-variables-in-classes,
+  modernize-*,
+  -modernize-avoid-bind,
+  -modernize-avoid-c-arrays,
+  -modernize-avoid-c-style-cast,
+  -modernize-use-bool-literals,
+  -modernize-use-designated-initializers,
+  -modernize-use-scoped-lock,
+  -modernize-use-trailing-return-type,
+  performance-*,
+  portability-*,
+  -portability-avoid-pragma-once,
+  -performance-no-int-to-ptr,
+  readability-*,
+  -readability-avoid-unconditional-preprocessor-if,
+  -readability-braces-around-statements,
+  -readability-convert-member-functions-to-static,
+  -readability-else-after-return,
+  -readability-function-size,
+  -readability-identifier-length,
+  -readability-implicit-bool-conversion,
+  -readability-inconsistent-ifelse-braces,
+  -readability-magic-numbers,
+  -readability-named-parameter,
+  -readability-qualified-auto,
+  -readability-redundant-access-specifiers,
+  -readability-redundant-member-init,
+  -readability-trailing-comma,
+  -readability-uppercase-literal-suffix,
+  -readability-use-anyofallof,
+
+# Every enabled check is a hard error. The codebase is clean under this list; see
+# AGENT.md's zero-warning policy. Fix the cause rather than adding a NOLINT.
+WarningsAsErrors: '*'
+
+UseColor: true
+# Both path separators: on Windows the header paths clang-tidy sees are backslashed, and a
+# forward-slash-only pattern would skip every first-party header there without a word.
+HeaderFilterRegex: 'src[/\\]norca[/\\]'
+ExcludeHeaderFilterRegex: 'guest[/\\]bindings[/\\].*'
+FormatStyle: none
+
+CheckOptions:
+  cppcoreguidelines-explicit-virtual-functions.IgnoreDestructors: '1'
+  modernize-loop-convert.MaxCopySize: '16'
+  modernize-loop-convert.MinConfidence: reasonable
+  modernize-loop-convert.NamingStyle: CamelCase
+  modernize-pass-by-value.IncludeStyle: llvm
+  modernize-replace-auto-ptr.IncludeStyle: llvm
+  modernize-use-default-member-init.UseAssignment: '1'
+  modernize-use-nullptr.NullMacros: 'NULL'
+  # Glaze reflects only types with linkage, so the structs it reads and writes (Json*) cannot sit in an
+  # anonymous namespace, which is what this check would have for a type no other translation unit uses.
+  misc-use-internal-linkage.AnalyzeTypes: 'false'
+  # Pointer analysis proposes a const *pointee* where only the pointer itself could be
+  # const, which is a different guarantee and breaks callers that write through it.
+  misc-const-correctness.AnalyzePointers: 'false'
+  readability-function-cognitive-complexity.Threshold: '50'
+  readability-function-cognitive-complexity.IgnoreMacros: 'true'
+
+  # Identifier naming. Types are CamelCase, everything else camelBack, with a
+  # leading underscore on non-public data members. This block is what makes that
+  # rule enforceable rather than aspirational, so a category missing from it is a
+  # category nothing checks: functions, methods and type aliases went unchecked
+  # tree-wide until they were added here, and snake_case survived a whole-tree
+  # rename sweep with a clean build to prove it.
+  #
+  # The names the standard library binds to *by spelling* -- member typedefs
+  # (value_type, iterator, difference_type), container methods (begin,
+  # push_back), std::formatter/std::hash specializations -- cannot follow this
+  # rule and carry a NOLINT(readability-identifier-naming) with their reason at
+  # the declaration.
+  readability-identifier-naming.ClassCase: CamelCase
+  readability-identifier-naming.ClassConstantCase: CamelCase
+  readability-identifier-naming.ClassMemberCase: CamelCase
+  readability-identifier-naming.ClassMethodCase: camelBack
+  readability-identifier-naming.ConstantCase: camelBack
+  readability-identifier-naming.ConstantMemberCase: camelBack
+  readability-identifier-naming.ConstantMemberPrefix: '_'
+  readability-identifier-naming.ConstexprVariableCase: CamelCase
+  readability-identifier-naming.EnumCase: CamelCase
+  readability-identifier-naming.EnumConstantCase: CamelCase
+  readability-identifier-naming.FunctionCase: camelBack
+  readability-identifier-naming.MethodCase: camelBack
+  readability-identifier-naming.ParameterCase: camelBack
+  readability-identifier-naming.PrivateMemberCase: camelBack
+  readability-identifier-naming.PrivateMemberPrefix: '_'
+  readability-identifier-naming.ProtectedMemberCase: camelBack
+  readability-identifier-naming.ProtectedMemberPrefix: '_'
+  readability-identifier-naming.PublicMemberCase: camelBack
+  readability-identifier-naming.ScopedEnumConstantCase: CamelCase
+  readability-identifier-naming.StructCase: CamelCase
+  readability-identifier-naming.TypeAliasCase: CamelCase
+  readability-identifier-naming.TypedefCase: CamelCase
+  readability-identifier-naming.TypeTemplateParameterCase: CamelCase
+  readability-identifier-naming.UnionCase: CamelCase
+  readability-identifier-naming.VariableCase: camelBack
+  readability-identifier-naming.GlobalVariableCase: camelBack
+  # No Hungarian notation: no g/s_/k prefixes. Globals are plain camelBack.
