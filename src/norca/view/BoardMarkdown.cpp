@@ -226,9 +226,13 @@ std::vector<BoardLine> renderBoardMarkdown(std::span<std::string const> lines)
         }
         if (isTableRow(line))
         {
-            auto const end = std::ranges::find_if_not(lines.subspan(index), isTableRow) - lines.begin();
-            appendTable(out, lines.subspan(index, static_cast<std::size_t>(end) - index));
-            index = static_cast<std::size_t>(end);
+            // Both iterators of the difference must come from the same span: a checked standard library
+            // (MSVC's debug one) refuses to subtract an iterator of lines.subspan() from one of lines.
+            auto const rest = lines.subspan(index);
+            auto const rows =
+                static_cast<std::size_t>(std::ranges::find_if_not(rest, isTableRow) - rest.begin());
+            appendTable(out, rest.first(rows));
+            index += rows;
             continue;
         }
         out.push_back(lineOf(line));
