@@ -15,6 +15,12 @@ if(PROJECT_IS_TOP_LEVEL)
     set(PEDANTIC_COMPILER_WERROR ON CACHE BOOL "Enables -Werror to force warnings to be treated as errors.")
 endif()
 
+if(MSVC)
+    # The sources are UTF-8, and MSVC reads them in the active code page unless told: a multibyte character
+    # in a literal or a comment then fails with C2015 or is read wrongly.
+    add_compile_options(/utf-8)
+endif()
+
 option(NORCA_TESTING "Build the unit tests" ${PROJECT_IS_TOP_LEVEL})
 # The guest is built by default where a WASI toolchain is named; a guest's own sub-build never builds itself.
 set(_norca_guest_default OFF)
