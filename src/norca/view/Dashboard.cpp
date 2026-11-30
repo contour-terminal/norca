@@ -997,10 +997,12 @@ void Dashboard::State::remindStillAsking()
 
 void Dashboard::State::refilter(Keep keep)
 {
-    // A run the start dialog or the `n` box started takes the selection once the engine lists it.
+    // A run the start dialog or the `n` box started takes the selection once the engine lists it and the rows
+    // show it: the Work view builds no rows, and a refilter there (every redraw does one) must leave the
+    // choice for the Fleet's first rebuild.
     if (!startedSession.empty())
         if (auto const run = std::ranges::find(engine.runs(), startedSession, &Run::session);
-            run != engine.runs().end())
+            run != engine.runs().end() && std::ranges::contains(rows, run->id, &Row::run))
         {
             selectedKey = run->id;
             keep = Keep::Row;

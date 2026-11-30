@@ -500,3 +500,34 @@ TEST_CASE("start dialog: with close rebound away from esc, Esc still closes it o
     CHECK(fixture.dashboard.input("\x1bj").empty());
     CHECK_FALSE(fixture.dashboard.interaction().startDialog.has_value());
 }
+
+TEST_CASE("Start dialog: the run it started is the Fleet's selection once the Work view is left",
+          "[norca][view][start]")
+{
+    auto fixture = DashboardFixture { workWorld(), Wide };
+    static_cast<void>(openOnFirst(fixture));
+    auto const dispatched = dispatchesIn(fixture.dashboard.input("\r"));
+    REQUIRE(dispatched.size() == 1);
+    auto const& dispatch = dispatched.front();
+    static_cast<void>(fixture.engine.step(Dispatch { .repo = dispatch.repo,
+                                                     .item = dispatch.item,
+                                                     .url = dispatch.url,
+                                                     .topic = dispatch.topic,
+                                                     .task = dispatch.task,
+                                                     .model = dispatch.model,
+                                                     .permissions = dispatch.permissions,
+                                                     .worker = dispatch.worker,
+                                                     .note = dispatch.note,
+                                                     .session = dispatch.session,
+                                                     .nearTab = dispatch.nearTab,
+                                                     .wallMs = 1'800'000'000'000,
+                                                     .monoMs = fixture.monoMs() }));
+    // The Work view is up while the run is listed, and redraws, as it does on every tick.
+    static_cast<void>(fixture.settle());
+    static_cast<void>(fixture.screen());
+    static_cast<void>(fixture.screen());
+
+    CHECK(fixture.dashboard.input("w").empty());
+    auto const& screen = fixture.screen();
+    CHECK(screen.contains("─ pr-2375 · "));
+}

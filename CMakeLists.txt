@@ -29,6 +29,10 @@ if(PROJECT_IS_TOP_LEVEL AND NOT CMAKE_SYSTEM_NAME STREQUAL "WASI" AND (WASI_SDK_
 endif()
 option(NORCA_GUEST "Build the WebAssembly module (needs a WASI C++ toolchain, see cmake/NorcaWasiGuest.cmake)" ${_norca_guest_default})
 
+# The host tests run the built module in a real Contour host (tests/host), in a project of their own that
+# cmake/HostTests.cmake drives; they need NORCA_CONTOUR_SOURCE_DIR, a Contour checkout at contour/SOURCE.
+option(NORCA_HOST_TESTS "Run norca in a real Contour host (needs NORCA_GUEST and NORCA_CONTOUR_SOURCE_DIR)" OFF)
+
 include(${CMAKE_CURRENT_LIST_DIR}/cmake/Dependencies.cmake)
 
 # After the dependencies: the warnings are directory-scoped and apply to the targets created from here on, and a
@@ -317,4 +321,8 @@ if(NORCA_GUEST)
                                     OUTPUT_VAR NORCA_WASM_MODULE
                                     CMAKE_ARGS "-DNORCA_MANIFEST_SECTION_SOURCE=${_norca_manifest_section}")
     add_dependencies(norca_wasm_cxx norca_manifest_section)
+endif()
+
+if(NORCA_HOST_TESTS)
+    include(${CMAKE_CURRENT_LIST_DIR}/cmake/HostTests.cmake)
 endif()

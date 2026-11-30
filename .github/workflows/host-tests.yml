@@ -1,0 +1,111 @@
+name: Host tests
+
+# norca's own behaviour through a real Contour host (tests/host): Contour is built at the commit contour/SOURCE
+# names, in a build of its own (cmake/HostTests.cmake), and norca.wasm is loaded by its daemon world.
+#
+# workflow_dispatch only, for now: contour/SOURCE names a commit of the Contour branch that is not pushed, and a
+# job cannot fetch a commit that is not on the remote. Push and pull_request triggers (Linux on every push,
+# Windows on pull requests and tags) get enabled when contour/SOURCE names a pushed commit.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: host-tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
+permissions:
+  contents: read
+  packages: read
+
+env:
+  # The same toolchain pins as build.yml; bumped together.
+  LLVM_VERSION: "22"
+  WASI_SDK_VERSION: "34"
+  WASI_SDK_X86_64_LINUX_SHA256: "b761e3a0721dbae9c09a0059e5fdb2bf917d1b4a8a7b430fb3b5aafb0984b2c4"
+  WASI_SDK_X86_64_WINDOWS_SHA256: "cccb5c323a9b34f0349a9b09e8804a0a7632c68c3310f4b5f437ed57d7e71d8f"
+
+# The layout of both jobs: Contour at the workspace root, where its own scripts and local actions expect to be run,
+# and norca beneath it in norca/. Contour is checked out second, without cleaning, so that norca/ stays.
+jobs:
+  linux:
+    name: "Linux (clang, libc++)"
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: norca
+      - name: "Contour's commit"
+        id: pin
+        run: echo "sha=$(grep -m1 -E '^[0-9a-f]+$' norca/contour/SOURCE)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: contour-terminal/contour
+          ref: ${{ steps.pin.outputs.sha }}
+          clean: false
+      - name: "Install LLVM"
+        run: |
+          wget https://apt.llvm.org/llvm.sh
+          chmod +x llvm.sh
+          sudo ./llvm.sh "$LLVM_VERSION"
+          sudo apt-get install -y "libc++-$LLVM_VERSION-dev" "libc++abi-$LLVM_VERSION-dev" "libunwind-$LLVM_VERSION-dev" ninja-build
+      - name: "Contour's dependencies"
+        run: |
+          sudo ./scripts/apt-update.sh
+          sudo env QTVER=6 ./scripts/install-deps.sh
+          sudo find _deps/sources -exec chown $UID {} \;
+      - name: "wasi-sdk"
+        id: wasi_sdk
+        uses: ./norca/.github/actions/wasi-sdk
+        with:
+          version: ${{ env.WASI_SDK_VERSION }}
+          platform: x86_64-linux
+          sha256: ${{ env.WASI_SDK_X86_64_LINUX_SHA256 }}
+      - name: "Configure"
+        run: >-
+          cmake -S norca -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+          -DCMAKE_C_COMPILER="clang-$LLVM_VERSION" -DCMAKE_CXX_COMPILER="clang++-$LLVM_VERSION"
+          -DCMAKE_CXX_FLAGS=-stdlib=libc++ -DCMAKE_EXE_LINKER_FLAGS=-stdlib=libc++
+          -DWASI_SDK_PREFIX="${{ steps.wasi_sdk.outputs.prefix }}"
+          -DNORCA_TESTING=OFF -DNORCA_HOST_TESTS=ON -DNORCA_CONTOUR_SOURCE_DIR="$PWD"
+      - name: "Build"
+        run: cmake --build build
+      - name: "Test"
+        run: ctest --test-dir build --output-on-failure -R '^norca_host_test$'
+
+  windows:
+    name: "Windows (MSVC)"
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: norca
+      - name: "Contour's commit"
+        id: pin
+        shell: bash
+        run: echo "sha=$(grep -m1 -E '^[0-9a-f]+$' norca/contour/SOURCE)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: contour-terminal/contour
+          ref: ${{ steps.pin.outputs.sha }}
+          clean: false
+      - name: "Contour's build environment"
+        uses: ./.github/actions/windows-build-env
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: "wasi-sdk"
+        id: wasi_sdk
+        uses: ./norca/.github/actions/wasi-sdk
+        with:
+          version: ${{ env.WASI_SDK_VERSION }}
+          platform: x86_64-windows
+          sha256: ${{ env.WASI_SDK_X86_64_WINDOWS_SHA256 }}
+      - name: "Configure"
+        shell: bash
+        run: >-
+          cmake -S norca -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl
+          "-DWASI_SDK_PREFIX=${{ steps.wasi_sdk.outputs.prefix }}"
+          -DNORCA_TESTING=OFF -DNORCA_HOST_TESTS=ON "-DNORCA_CONTOUR_SOURCE_DIR=$PWD"
+      - name: "Build"
+        run: cmake --build build
+      - name: "Test"
+        run: ctest --test-dir build --output-on-failure -R "^norca_host_test$"
