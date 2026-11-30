@@ -1,6 +1,6 @@
 #Requires -Version 7.0
 # End-to-end smoke check of the agent orchestrator on Windows: an installed contour, a daemon of its own under
-# -Root, the bundled norca.wasm, and (by tier) Claude Code and the GitLab and Jira forges.
+# -Root, the norca.wasm of -Build (Contour does not bundle it; the config names it under `path`), and (by tier) Claude Code and the GitLab and Jira forges.
 #
 #   pwsh -NoProfile -File scripts/smoke-windows.ps1                       # Offline tier
 #   pwsh -NoProfile -File scripts/smoke-windows.ps1 -Tier Claude          # also rows 9-10
@@ -42,6 +42,7 @@ $RootGiven = $PSBoundParameters.ContainsKey('Root')
 $DaemonName = 'orch-smoke'
 $LocalAppData = Join-Path $Root 'localappdata'
 $Install = Join-Path $Root 'install'
+$Module = Join-Path $Root 'norca.wasm'
 $Config = Join-Path $Root 'contour.yml'
 $DaemonLog = Join-Path $Root 'daemon.log'
 # The control socket, given explicitly: by --name alone it would sit in the user's runtime directory, outside -Root.
@@ -386,7 +387,8 @@ function Invoke-Install {
     $output = Invoke-Bounded 'cmake' @('--install', $Build, '--prefix', $Install) 600
     if ($script:ExitCode -ne 0) { Write-Host $output; Stop-Smoke "cmake --install failed (exit $script:ExitCode)" }
     $script:Contour = Join-Path $Install 'bin\contour.exe'
-    Write-Check 'install: share\contour\extensions\norca.wasm is installed' (Test-Path (Join-Path $Install 'share\contour\extensions\norca.wasm'))
+    Copy-Item -LiteralPath (Join-Path $Build 'wasm\norca.wasm') -Destination $Module -Force
+    Write-Check 'install: norca.wasm is copied beside the install' (Test-Path $Module)
     if (-not (Test-Path $script:Contour)) { Stop-Smoke "the install has no bin\contour.exe" }
 }
 
@@ -418,6 +420,7 @@ function Write-SmokeConfig {
 daemon:
     extensions:
         norca:
+            path: $(& $q $Module)
             autostart: true
             programs:
                 claude: $(& $q $script:ClaudeExe)
@@ -478,7 +481,7 @@ function Invoke-AutomatedChecks {
     $shortNote = if ($Root.Contains('~')) { " (-Root is spelled $Root)" } else { ' (-Root has no 8.3 spelling here, so this proves little)' }
     Write-Check "extension list: no path in the question contains ~1$shortNote" (-not $script:Listing.Contains('~1')) $script:Listing
     $module = $lines | Where-Object { $_ -match '^\s*Module:' } | Select-Object -First 1
-    Write-Check 'extension list: the module line ends in share\contour\extensions\norca.wasm' ([bool]($module -and $module.TrimEnd().EndsWith('share\contour\extensions\norca.wasm'))) "$module"
+    Write-Check "extension list: the module line ends in ...\$leaf\norca.wasm" ([bool]($module -and $module.TrimEnd().EndsWith("\$leaf\norca.wasm"))) "$module"
 }
 
 function Write-ForgeCounts {

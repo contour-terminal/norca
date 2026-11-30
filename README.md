@@ -402,7 +402,7 @@ this is how its agents get their skills. The orchestrator never edits Claude Cod
 
 ## Configuration
 
-The whole configuration is in "Configuring the orchestrator" in Contour's extensions documentation.
+The whole configuration is in "Configuring norca" in [docs/install.md](docs/install.md).
 The Work view adds optional keys; every configuration that was valid before stays valid.
 
 ```yaml
@@ -612,7 +612,7 @@ Code's settings files: the profile lives only in the agent's command line, which
 
 A **worker** is who runs a task: an `id`, an `agent` (`claude` or `copilot`) and, optionally, an `env_set`, the
 name of a variable set the user defines in the daemon's configuration (`daemon.extensions.norca.env_sets`,
-see "Configuring the orchestrator" in Contour's extensions documentation). The set's values come from that configuration, never from the orchestrator: it only
+see "Configuring norca" in [docs/install.md](docs/install.md)). The set's values come from that configuration, never from the orchestrator: it only
 names the set, and the host fills in the values the consent dialog showed. A task picks its worker with
 `worker:`; without one, the first worker runs it, and a task naming a worker that does not exist is a problem
 line (`tasks[1].worker: names no worker; the first worker runs it: …`) and also runs on the first. Without
@@ -780,4 +780,6 @@ checkout's directory may be named anything.
 WebAssembly module `build/wasm/norca.wasm` (target `norca_wasm`); it defaults to ON when `WASI_SDK_PREFIX`, a
 wasi-sdk of version 34 or later, is set in the cache or the environment, and `cmake/NorcaWasiGuest.cmake` says what it
 looks for otherwise. A top-level build turns `PEDANTIC_COMPILER` and `PEDANTIC_COMPILER_WERROR` on: the build is
-warning-free. The C++ library must provide `std::views::enumerate`; Apple's libc++ does not yet, so build with a newer LLVM.
+warning-free. libunicode downloads the Unicode Character Database (`UCD.zip`) at build time; for an offline or
+distribution build, set `LIBUNICODE_UCD_DIR` to a prepared UCD directory and nothing is downloaded (see
+[docs/install.md](docs/install.md)). The C++ library must provide `std::views::enumerate`; Apple's libc++ does not yet, so build with a newer LLVM.
