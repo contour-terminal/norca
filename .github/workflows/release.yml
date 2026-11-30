@@ -1,0 +1,74 @@
+name: Release
+
+# A tag `v*` builds norca.wasm from that tag, tests it, and publishes it with its checksum. The notes name the
+# Contour commit the module needs.
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+env:
+  LLVM_VERSION: "22"
+  WASI_SDK_VERSION: "34"
+  WASI_SDK_X86_64_LINUX_SHA256: "b761e3a0721dbae9c09a0059e5fdb2bf917d1b4a8a7b430fb3b5aafb0984b2c4"
+
+jobs:
+  release:
+    name: "Release ${{ github.ref_name }}"
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: "Install LLVM"
+        run: |
+          wget https://apt.llvm.org/llvm.sh
+          chmod +x llvm.sh
+          sudo ./llvm.sh "$LLVM_VERSION"
+          sudo apt-get install -y "libc++-$LLVM_VERSION-dev" "libc++abi-$LLVM_VERSION-dev" "libunwind-$LLVM_VERSION-dev" ninja-build
+      - name: "wasi-sdk"
+        id: wasi_sdk
+        uses: ./.github/actions/wasi-sdk
+        with:
+          version: ${{ env.WASI_SDK_VERSION }}
+          platform: x86_64-linux
+          sha256: ${{ env.WASI_SDK_X86_64_LINUX_SHA256 }}
+      - name: "Configure"
+        run: >-
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_C_COMPILER="clang-$LLVM_VERSION" -DCMAKE_CXX_COMPILER="clang++-$LLVM_VERSION"
+          -DCMAKE_CXX_FLAGS=-stdlib=libc++ -DCMAKE_EXE_LINKER_FLAGS=-stdlib=libc++
+          -DWASI_SDK_PREFIX="${{ steps.wasi_sdk.outputs.prefix }}"
+      - name: "Build"
+        run: cmake --build build
+      - name: "Test"
+        run: ctest --test-dir build --output-on-failure
+      - name: "Checksum"
+        run: |
+          mkdir dist
+          cp build/wasm/norca.wasm dist/
+          (cd dist && sha256sum norca.wasm > SHA256SUMS && cat SHA256SUMS)
+      # contour/SOURCE, once norca tracks Contour's master, else wit/daemon/SOURCE: the Contour commit the
+      # world and the contract were taken from, which is the oldest Contour that loads this module.
+      - name: "Release notes"
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          source_file=wit/daemon/SOURCE
+          if [[ -f contour/SOURCE ]]; then source_file=contour/SOURCE; fi
+          contour_commit="$(tr -d '[:space:]' < "$source_file")"
+          cat > notes.md <<NOTES
+          norca ${TAG}: the agent orchestrator for Contour, as the WebAssembly module \`norca.wasm\`.
+
+          **Needs Contour at commit [\`${contour_commit}\`](https://github.com/contour-terminal/contour/commit/${contour_commit}) or later.**
+
+          Install it as docs/install.md describes: download \`norca.wasm\` and \`SHA256SUMS\`, check the module with
+          \`sha256sum --check --ignore-missing SHA256SUMS\`, and name it under \`daemon.extensions.norca.path\`.
+          NOTES
+          cat notes.md
+      - name: "Publish"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" dist/norca.wasm dist/SHA256SUMS --title "norca $TAG" --notes-file notes.md --verify-tag
