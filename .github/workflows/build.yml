@@ -20,9 +20,9 @@ permissions:
 # Third-party actions are pinned by commit, the tag kept in a comment; actions/* stay on their major tag.
 
 env:
-  # The LLVM/Clang toolchain: clang-format, clang-tidy and the Linux build. The Linux jobs build against
-  # libstdc++ 15 from the toolchain PPA: std::views::enumerate arrived in GCC 15, and Ubuntu 24.04 packages
-  # GCC up to 14 (clang uses the newest libstdc++ it finds). libc++ 22 from apt.llvm.org lacks it too.
+  # The LLVM/Clang toolchain: clang-format, clang-tidy and the Linux build, against Ubuntu 24.04's own
+  # libstdc++. Nothing needs a newer standard library: std::views::enumerate, which only GCC 15 and recent
+  # libc++ have, is core::views::enumerate (core-cpp's <core/Utils.hpp>).
   LLVM_VERSION: "22"
   # The wasi-sdk the WebAssembly guest is built with (cmake/NorcaWasiGuest.cmake), and the SHA-256 of the
   # release tarball for each runner platform, checked before it is unpacked (.github/actions/wasi-sdk).
@@ -107,9 +107,6 @@ jobs:
           chmod +x llvm.sh
           sudo ./llvm.sh "$LLVM_VERSION"
           sudo apt-get install -y "clang-tidy-$LLVM_VERSION" ninja-build
-          sudo add-apt-repository -y ppa:ubuntu-toolchain-r/test
-          sudo apt-get update
-          sudo apt-get install -y libstdc++-15-dev
       # The build is what generates the headers the translation units include; the tidy run then reads the
       # compilation database. The dependencies are not linted: the header filter in .clang-tidy and the file
       # pattern below name norca's own sources.
@@ -140,9 +137,6 @@ jobs:
           chmod +x llvm.sh
           sudo ./llvm.sh "$LLVM_VERSION"
           sudo apt-get install -y ninja-build
-          sudo add-apt-repository -y ppa:ubuntu-toolchain-r/test
-          sudo apt-get update
-          sudo apt-get install -y libstdc++-15-dev
       - name: "wasi-sdk"
         id: wasi_sdk
         uses: ./checkout/.github/actions/wasi-sdk
@@ -176,7 +170,7 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
-      # Apple's libc++ has no std::views::enumerate yet: Homebrew's LLVM and its libc++.
+      # Homebrew's LLVM and its libc++: the tests and the module are built the same as on Linux.
       - name: "Install LLVM"
         run: brew install llvm ninja
       - name: "wasi-sdk"
