@@ -20,9 +20,9 @@ permissions:
 # Third-party actions are pinned by commit, the tag kept in a comment; actions/* stay on their major tag.
 
 env:
-  # The LLVM/Clang toolchain: clang-format, clang-tidy and the Linux build, against Ubuntu 24.04's own
-  # libstdc++. Nothing needs a newer standard library: std::views::enumerate, which only GCC 15 and recent
-  # libc++ have, is core::views::enumerate (core-cpp's <core/Utils.hpp>).
+  # The LLVM/Clang toolchain: clang-format, clang-tidy and the Linux build, all from apt.llvm.org, against its
+  # libc++. Not Ubuntu 24.04's libstdc++ 14: clang 22 cannot compile `| std::ranges::to<...>()` against it
+  # (its forward_like has a deduced return type used before its definition); GCC 15's libstdc++ can.
   LLVM_VERSION: "22"
   # The wasi-sdk the WebAssembly guest is built with (cmake/NorcaWasiGuest.cmake), and the SHA-256 of the
   # release tarball for each runner platform, checked before it is unpacked (.github/actions/wasi-sdk).
@@ -106,7 +106,8 @@ jobs:
           wget https://apt.llvm.org/llvm.sh
           chmod +x llvm.sh
           sudo ./llvm.sh "$LLVM_VERSION"
-          sudo apt-get install -y "clang-tidy-$LLVM_VERSION" ninja-build
+          sudo apt-get install -y "clang-tidy-$LLVM_VERSION" "libc++-$LLVM_VERSION-dev" "libc++abi-$LLVM_VERSION-dev" \
+              "libunwind-$LLVM_VERSION-dev" ninja-build
       # The build is what generates the headers the translation units include; the tidy run then reads the
       # compilation database. The dependencies are not linted: the header filter in .clang-tidy and the file
       # pattern below name norca's own sources.
@@ -114,6 +115,7 @@ jobs:
         run: >-
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
           -DCMAKE_C_COMPILER="clang-$LLVM_VERSION" -DCMAKE_CXX_COMPILER="clang++-$LLVM_VERSION"
+          -DCMAKE_CXX_FLAGS=-stdlib=libc++ -DCMAKE_EXE_LINKER_FLAGS=-stdlib=libc++
           -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DNORCA_GUEST=OFF
       - name: "Build"
         run: cmake --build build
@@ -136,7 +138,7 @@ jobs:
           wget https://apt.llvm.org/llvm.sh
           chmod +x llvm.sh
           sudo ./llvm.sh "$LLVM_VERSION"
-          sudo apt-get install -y ninja-build
+          sudo apt-get install -y "libc++-$LLVM_VERSION-dev" "libc++abi-$LLVM_VERSION-dev" "libunwind-$LLVM_VERSION-dev" ninja-build
       - name: "wasi-sdk"
         id: wasi_sdk
         uses: ./checkout/.github/actions/wasi-sdk
@@ -149,6 +151,7 @@ jobs:
         run: >-
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
           -DCMAKE_C_COMPILER="clang-$LLVM_VERSION" -DCMAKE_CXX_COMPILER="clang++-$LLVM_VERSION"
+          -DCMAKE_CXX_FLAGS=-stdlib=libc++ -DCMAKE_EXE_LINKER_FLAGS=-stdlib=libc++
           -DWASI_SDK_PREFIX="${{ steps.wasi_sdk.outputs.prefix }}"
       - name: "Build"
         working-directory: checkout
