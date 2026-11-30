@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 #include <norca/view/Actions.hpp>
 
+#include <core/Utils.hpp>
+
 #include <algorithm>
 #include <array>
 #include <cstddef>
@@ -424,7 +426,7 @@ std::vector<std::string> actionHints(Row const* row)
     if (row != nullptr && row->rowState == RowState::Asking)
         if (auto chip = replyChip(*row); !chip.empty())
             hints.push_back(std::move(chip));
-    for (auto const [rank, action]: std::views::enumerate(actionsFor(stateOf(row))))
+    for (auto const [rank, action]: core::views::enumerate(actionsFor(stateOf(row))))
     {
         // The primary action is `⏎`'s; any other is hinted only with a key of its own.
         auto const key = rank == 0 ? commandKeyName(KeyCommand::Enter) : commandKeyName(action.command);

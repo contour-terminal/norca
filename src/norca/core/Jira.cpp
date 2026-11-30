@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 #include <norca/core/Jira.hpp>
 
+#include <core/Utils.hpp>
+
 #include <glaze/glaze.hpp>
 
 #include <algorithm>
@@ -86,7 +88,7 @@ std::expected<Listed<Issue>, ParseError> issues(std::string_view stdoutText,
 {
     return json::readList<ReadOptions, JsonWorkItem>(stdoutText, extent).transform([&](auto const& read) {
         auto listed = Listed<Issue> { .items = {}, .skipped = 0, .completeness = read.completeness };
-        for (auto const& [rank, entry]: std::views::enumerate(read.entries))
+        for (auto const& [rank, entry]: core::views::enumerate(read.entries))
         {
             // A run's names are made from the key: one that is no Jira key is left out.
             if (!isJiraKey(entry.key))

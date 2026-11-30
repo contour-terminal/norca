@@ -135,7 +135,7 @@ add_library(norca_core STATIC
 )
 target_compile_features(norca_core PUBLIC cxx_std_23)
 # PRIVATE: glaze stays in the .cpp files, and no header of the core may pull it in (scripts/include-budget.txt).
-target_link_libraries(norca_core PRIVATE glaze::glaze)
+target_link_libraries(norca_core PRIVATE glaze::glaze core::base)
 # The include root is src/, so that sources spell <norca/core/X.hpp> (<core/...> is core-cpp's).
 target_include_directories(norca_core PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>

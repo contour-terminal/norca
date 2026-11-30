@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 #include <norca/core/Config.hpp>
 
+#include <core/Utils.hpp>
+
 #include <glaze/glaze.hpp>
 
 #include <algorithm>
@@ -1138,7 +1140,7 @@ namespace
         if (value->empty())
             return fail("workers", ConfigProblem::Empty);
         auto workers = std::vector<WorkerDef> {};
-        for (auto const [index, json]: std::views::enumerate(*value))
+        for (auto const [index, json]: core::views::enumerate(*value))
         {
             auto const key = [&](std::string_view field) {
                 return std::format("workers[{}].{}", index, field);
@@ -1318,7 +1320,7 @@ namespace
         if (!value)
             return defaultPluginRequirements();
         auto plugins = std::vector<PluginRequirement> {};
-        for (auto const [index, json]: std::views::enumerate(*value))
+        for (auto const [index, json]: core::views::enumerate(*value))
         {
             auto const key = [&](std::string_view field) {
                 return std::format("plugins[{}].{}", index, field);
@@ -1356,7 +1358,7 @@ namespace
         if (!value)
             return defaultQuickReplies();
         auto replies = std::vector<QuickReply> {};
-        for (auto const [index, json]: std::views::enumerate(*value))
+        for (auto const [index, json]: core::views::enumerate(*value))
         {
             auto const key = [&](std::string_view field) {
                 return std::format("quick_replies[{}].{}", index, field);
@@ -1427,10 +1429,9 @@ namespace
             return NavKeys::defaults(VimKeys::On);
         auto const vim = value->vim.value_or(true) ? VimKeys::On : VimKeys::Off;
         auto configured = std::array<std::optional<std::vector<std::string>>, NavActionCount> {};
-        for (auto const [index, member]: std::views::enumerate(KeyListMembers))
+        for (auto const [index, member]: core::views::enumerate(KeyListMembers))
             if (auto const& list = (*value).*member)
-                configured[static_cast<std::size_t>(index)] =
-                    *list | std::views::transform(keyText) | std::ranges::to<std::vector>();
+                configured[index] = *list | std::views::transform(keyText) | std::ranges::to<std::vector>();
         return navKeysOf(vim, configured).transform_error(keyErrorOf);
     }
 
@@ -1446,7 +1447,7 @@ namespace
         if (!value->folded)
             return settings;
         auto const& names = *value->folded;
-        for (auto const [index, name]: std::views::enumerate(names))
+        for (auto const [index, name]: core::views::enumerate(names))
             if (std::ranges::none_of(WorkGroupRows,
                                      [&](WorkGroupRow const& row) { return row.configName == name; }))
                 return fail(std::format("work.folded[{}]", index), ConfigProblem::UnknownGroup);
@@ -1529,9 +1530,9 @@ namespace
         }
         if (!value->rules)
             return settings;
-        for (auto const [index, json]: std::views::enumerate(*value->rules))
+        for (auto const [index, json]: core::views::enumerate(*value->rules))
         {
-            auto rule = ruleOf(json, static_cast<std::size_t>(index), tables);
+            auto rule = ruleOf(json, index, tables);
             if (!rule)
                 return std::unexpected(std::move(rule.error()));
             // Two rules of one condition and task would share what they remember and whether they are paused.
@@ -1548,7 +1549,7 @@ namespace
     {
         if (!list)
             return std::vector<std::string> {};
-        for (auto const [index, rule]: std::views::enumerate(*list))
+        for (auto const [index, rule]: core::views::enumerate(*list))
         {
             auto const at = std::format("{}[{}]", key, index);
             if (auto const problem = textProblem(rule))
@@ -1621,10 +1622,10 @@ namespace
         std::span<TaskDef const> tasks)
     {
         auto profiles = std::vector<ProfileDef> {};
-        for (auto const [index, json]: std::views::enumerate(
+        for (auto const [index, json]: core::views::enumerate(
                  configured ? std::span { *configured } : std::span<JsonPermissionProfile const> {}))
         {
-            auto profile = profileOf(json, static_cast<std::size_t>(index), profiles);
+            auto profile = profileOf(json, index, profiles);
             if (!profile)
                 return std::unexpected(profile.error());
             profiles.push_back(std::move(*profile));
@@ -1662,7 +1663,7 @@ namespace
                 return fail("permissions", ConfigProblem::UnknownProfile);
             defaultProfile = *name;
         }
-        for (auto const [index, task]: std::views::enumerate(tasks))
+        for (auto const [index, task]: core::views::enumerate(tasks))
             if (!task.permissions.empty() && !exists(task.permissions))
                 return fail(std::format("tasks[{}].permissions", index), ConfigProblem::UnknownProfile);
         return Permissions { .profiles = std::move(*resolved), .defaultProfile = std::move(defaultProfile) };
@@ -1799,7 +1800,7 @@ std::expected<Config, ConfigError> Config::parse(std::string_view json,
         values.profiles = std::move(permissions->profiles);
         values.defaultProfile = std::move(permissions->defaultProfile);
         // A task on a worker that takes no profile cannot have one: it is unavailable, and the rest loads.
-        for (auto const [index, task]: std::views::enumerate(values.tasks))
+        for (auto const [index, task]: core::views::enumerate(values.tasks))
             if (profileRefused(task, values.workers))
                 values.notices.push_back(ConfigError { .key = std::format("tasks[{}].permissions", index),
                                                        .problem = ConfigProblem::ProfileOnCopilot });

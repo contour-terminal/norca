@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #include <norca/view/TaskBox.hpp>
 
+#include <core/Utils.hpp>
 #include <core/tui/KeyCode.hpp>
 #include <core/tui/Modifier.hpp>
 
@@ -295,7 +296,7 @@ namespace
         std::vector<Line>& lines, std::string_view label, std::string_view value, Role role, int width)
     {
         auto const wrapped = wrap(value, width - LabelColumns, width - LabelColumns);
-        for (auto const [index, part]: std::views::enumerate(wrapped))
+        for (auto const [index, part]: core::views::enumerate(wrapped))
             lines.push_back(
                 Line { Segment { .text = std::format("{:<{}}", index == 0 ? label : ""sv, LabelColumns),
                                  .role = Role::Dim },

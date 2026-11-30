@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #include <norca/view/Dashboard.hpp>
 
+#include <core/Utils.hpp>
 #include <core/tui/Canvas.hpp>
 #include <core/tui/Component.hpp>
 #include <core/tui/HeadlessSurface.hpp>
@@ -553,7 +554,7 @@ namespace
             brand.bold = true;
             auto x = 1 + canvas.putString(0, 1, "✦", brand) + 1;
             auto const hits = HitRecorder { _state.hits, { .x = screenBounds().x, .y = screenBounds().y } };
-            for (auto const& [index, shown]: std::views::enumerate(ViewNames))
+            for (auto const& [index, shown]: core::views::enumerate(ViewNames))
             {
                 if (index > 0)
                     x += 2;

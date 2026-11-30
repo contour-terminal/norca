@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 #include <norca/core/Hooks.hpp>
 
+#include <core/Utils.hpp>
+
 #include <glaze/glaze.hpp>
 
 #include <algorithm>
@@ -57,7 +59,7 @@ std::string hooksMissingProblemFor(std::span<std::string const> workers)
 std::string workersNamed(std::span<std::string const> workers)
 {
     auto named = std::string { workers.size() == 1 ? "worker " : "workers " };
-    for (auto const [index, worker]: std::views::enumerate(workers))
+    for (auto const [index, worker]: core::views::enumerate(workers))
     {
         if (index != 0)
             named += ", ";

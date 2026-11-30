@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+#include <core/Utils.hpp>
 #include <core/tui/TestHelpers.hpp>
 
 #include <catch2/catch_test_macros.hpp>
@@ -74,15 +75,15 @@ struct BoardLines
     auto const names = board.names();
     auto group = std::vector<std::string> {};
     auto inside = false;
-    for (auto const [at, line]: std::views::enumerate(board.lines))
+    for (auto const [at, line]: core::views::enumerate(board.lines))
     {
         if (line.kind == WorkLineKind::Heading)
         {
-            inside = names[static_cast<std::size_t>(at)] == heading;
+            inside = names[at] == heading;
             continue;
         }
         if (inside)
-            group.push_back(names[static_cast<std::size_t>(at)]);
+            group.push_back(names[at]);
     }
     return group;
 }

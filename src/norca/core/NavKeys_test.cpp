@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+#include <core/Utils.hpp>
+
 #include <catch2/catch_test_macros.hpp>
 
 #include <algorithm>
@@ -49,10 +51,10 @@ struct Configured
 TEST_CASE("NavKeys: the rows are in NavAction order, with config names", "[norca][navkeys]")
 {
     REQUIRE(navActionRows().size() == NavActionCount);
-    for (auto const [index, row]: std::views::enumerate(navActionRows()))
+    for (auto const [index, row]: core::views::enumerate(navActionRows()))
     {
         CAPTURE(row.configName);
-        CHECK(static_cast<std::size_t>(row.action) == static_cast<std::size_t>(index));
+        CHECK(static_cast<std::size_t>(row.action) == index);
         CHECK_FALSE(row.configName.empty());
         for (auto const key: row.plainKeys)
             CHECK(keyShapeOf(key) != KeyShape::Invalid);

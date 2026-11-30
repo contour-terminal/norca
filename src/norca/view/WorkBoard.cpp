@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #include <norca/view/WorkBoard.hpp>
 
+#include <core/Utils.hpp>
 #include <core/tui/Canvas.hpp>
 
 #include <algorithm>
@@ -705,13 +706,13 @@ void keepWorkSelection(WorkState& state,
         return;
     }
     auto found = std::optional<std::size_t> {};
-    for (auto const [at, line]: std::views::enumerate(lines))
+    for (auto const [at, line]: core::views::enumerate(lines))
     {
         auto const matches = state.selectedKey.empty() ? line.kind == WorkLineKind::Item
                                                        : workLineKey(line, items) == state.selectedKey;
         if (matches)
         {
-            found = static_cast<std::size_t>(at);
+            found = at;
             break;
         }
     }

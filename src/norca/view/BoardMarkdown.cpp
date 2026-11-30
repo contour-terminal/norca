@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 #include <norca/view/BoardMarkdown.hpp>
 
+#include <core/Utils.hpp>
+
 #include <algorithm>
 #include <array>
 #include <cstddef>
@@ -144,26 +146,23 @@ namespace
             headerRows = 0;
         auto widths = std::vector<int> {};
         for (auto const& cells: table)
-            for (auto const [column, cell]: std::views::enumerate(cells))
+            for (auto const [column, cell]: core::views::enumerate(cells))
             {
                 if (std::cmp_greater_equal(column, widths.size()))
-                    widths.resize(static_cast<std::size_t>(column) + 1, 0);
-                widths[static_cast<std::size_t>(column)] =
-                    std::max(widths[static_cast<std::size_t>(column)], columnsOf(cell));
+                    widths.resize(column + 1, 0);
+                widths[column] = std::max(widths[column], columnsOf(cell));
             }
-        for (auto const [index, cells]: std::views::enumerate(table))
+        for (auto const [index, cells]: core::views::enumerate(table))
         {
             auto text = std::string {};
-            for (auto const [column, cell]: std::views::enumerate(cells))
+            for (auto const [column, cell]: core::views::enumerate(cells))
             {
                 if (column > 0)
                     text += " │ ";
                 text += cell;
                 // The last cell needs no padding.
                 if (std::cmp_less(column + 1, cells.size()))
-                    text += std::string(
-                        static_cast<std::size_t>(widths[static_cast<std::size_t>(column)] - columnsOf(cell)),
-                        ' ');
+                    text += std::string(static_cast<std::size_t>(widths[column] - columnsOf(cell)), ' ');
             }
             out.push_back(BoardLine { .text = std::move(text),
                                       .role = std::cmp_less(index, headerRows) ? Role::Accent : Role::Text,

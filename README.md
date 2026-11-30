@@ -782,4 +782,4 @@ wasi-sdk of version 34 or later, is set in the cache or the environment, and `cm
 looks for otherwise. A top-level build turns `PEDANTIC_COMPILER` and `PEDANTIC_COMPILER_WERROR` on: the build is
 warning-free. libunicode downloads the Unicode Character Database (`UCD.zip`) at build time; for an offline or
 distribution build, set `LIBUNICODE_UCD_DIR` to a prepared UCD directory and nothing is downloaded (see
-[docs/install.md](docs/install.md)). The C++ library must provide `std::views::enumerate`; Apple's libc++ does not yet, so build with a newer LLVM.
+[docs/install.md](docs/install.md)). `std::views::enumerate` is spelled `core::views::enumerate` (core-cpp's `<core/Utils.hpp>`), so no standard library newer than C++23's `<ranges>` basics is needed, and Apple's Clang builds the tree.

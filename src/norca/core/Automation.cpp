@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 #include <norca/core/Automation.hpp>
 
+#include <core/Utils.hpp>
+
 #include <algorithm>
 #include <cstddef>
 #include <format>
@@ -60,10 +62,9 @@ namespace
                                                           std::string_view itemKey)
     {
         auto const& item = input.items[index];
-        for (auto const [ruleIndex, rule]: std::views::enumerate(input.rules))
+        for (auto const [ruleIndex, rule]: core::views::enumerate(input.rules))
         {
-            auto const position = static_cast<std::size_t>(ruleIndex);
-            if (position < input.ruleStates.size() && input.ruleStates[position] == RuleState::Paused)
+            if (ruleIndex < input.ruleStates.size() && input.ruleStates[ruleIndex] == RuleState::Paused)
                 continue;
             if (!matchesCondition(item, rule.when))
                 continue;
@@ -74,7 +75,7 @@ namespace
             if (auto const tried = input.attempts.find(key);
                 tried != input.attempts.end() && tried->second >= MaxAutomaticAttempts)
                 continue;
-            return PlannedStart { .item = index, .rule = position, .task = rule.task };
+            return PlannedStart { .item = index, .rule = ruleIndex, .task = rule.task };
         }
         return std::nullopt;
     }
@@ -107,7 +108,7 @@ AutomationPlan planAutomation(PlanInput const& input)
     auto const isChosen = [&](std::size_t index) {
         return std::ranges::contains(chosen, index, &PlannedStart::item);
     };
-    for (auto const [bulkIndex, bulkItem]: std::views::enumerate(input.bulkItems))
+    for (auto const [bulkIndex, bulkItem]: core::views::enumerate(input.bulkItems))
     {
         auto const found = std::ranges::find(keys, bulkItem);
         if (found == keys.end())
@@ -115,9 +116,8 @@ AutomationPlan planAutomation(PlanInput const& input)
         auto const index = static_cast<std::size_t>(found - keys.begin());
         if (!isFree(index) || isChosen(index))
             continue;
-        auto const position = static_cast<std::size_t>(bulkIndex);
-        auto const chosenTask = position < input.bulkTasks.size()
-                                    ? std::string_view { input.bulkTasks[position] }
+        auto const chosenTask = bulkIndex < input.bulkTasks.size()
+                                    ? std::string_view { input.bulkTasks[bulkIndex] }
                                     : std::string_view {};
         if (auto task = bulkTaskOf(input.config, input.items[index], chosenTask))
             chosen.push_back(PlannedStart { .item = index, .rule = std::nullopt, .task = std::move(*task) });

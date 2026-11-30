@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 #include <core/Clock.hpp>
+#include <core/Utils.hpp>
 #include <core/tui/Responsive.hpp>
 #include <core/tui/TestHelpers.hpp>
 
@@ -923,11 +924,8 @@ TEST_CASE("the hit map covers the rows, the panes and the Focus's tabs", "[norca
         std::ranges::to<std::vector>(hits.regions() | std::views::filter([](auto const& region) {
                                          return region.hit.kind == HitKind::Row;
                                      }));
-    for (auto const [index, row]: std::views::enumerate(rows))
-    {
-        auto const position = static_cast<std::size_t>(index);
-        CHECK(row.hit.value == position);
-    }
+    for (auto const [index, row]: core::views::enumerate(rows))
+        CHECK(row.hit.value == index);
 }
 
 TEST_CASE("a click selects a row and gives the Fleet the keys", "[norca][view][mouse]")
@@ -1101,9 +1099,9 @@ namespace
 {
     auto items = std::vector<WorkItem> {};
     auto const lines = workLinesOf(fixture, items);
-    for (auto const [at, line]: std::views::enumerate(lines))
+    for (auto const [at, line]: core::views::enumerate(lines))
         if (line.kind == WorkLineKind::Item && workItemKey(items[line.item]) == key)
-            return static_cast<std::size_t>(at);
+            return at;
     FAIL("no line of " << key);
     return 0;
 }

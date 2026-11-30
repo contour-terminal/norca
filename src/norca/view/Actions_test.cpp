@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+#include <core/Utils.hpp>
+
 #include <catch2/catch_test_macros.hpp>
 
 #include <algorithm>
@@ -79,7 +81,7 @@ TEST_CASE("rowStateOf: what a run is, as far as its actions go", "[norca][view][
                .reported = std::nullopt,
                .expected = RowState::Kept },
     };
-    for (auto const& [index, row]: std::views::enumerate(cases))
+    for (auto const& [index, row]: core::views::enumerate(cases))
     {
         CAPTURE(index);
         auto run = storedRun(row.state, RunId, ChangeRequestRef { 1 });
@@ -96,7 +98,7 @@ TEST_CASE("every state has one primary action, and lists a command once", "[norc
         CAPTURE(std::to_underlying(state));
         auto const actions = actionsFor(state);
         REQUIRE_FALSE(actions.empty());
-        for (auto const& [rank, action]: std::views::enumerate(actions))
+        for (auto const& [rank, action]: core::views::enumerate(actions))
         {
             CHECK(std::ranges::count(actions, action.command, &ActionRow::command) == 1);
             // A command only `⏎` runs can only be a primary action.

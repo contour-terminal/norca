@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+#include <core/Utils.hpp>
+
 #include <catch2/catch_test_macros.hpp>
 
 #include <algorithm>
@@ -13,7 +15,7 @@ using namespace norca;
 
 TEST_CASE("every pane key has one spelling, which reads back as it", "[quick-replies]")
 {
-    for (auto const [index, name]: std::views::enumerate(paneKeyNames()))
+    for (auto const [index, name]: core::views::enumerate(paneKeyNames()))
     {
         auto const key = static_cast<PaneKey>(index);
         CHECK(paneKeyName(key) == name);
@@ -36,12 +38,12 @@ TEST_CASE("the default replies are 1, 2 and 3, each on its own digit", "[quick-r
 {
     auto const replies = defaultQuickReplies();
     REQUIRE(replies.size() == 3);
-    for (auto const [index, reply]: std::views::enumerate(replies))
+    for (auto const [index, reply]: core::views::enumerate(replies))
     {
         CHECK(reply.key == static_cast<char>('1' + index));
         CHECK_FALSE(reply.label.empty());
         CHECK(reply.label.size() <= MaxQuickReplyLabelBytes);
-        CHECK(findQuickReply(replies, reply.key) == &replies[static_cast<std::size_t>(index)]);
+        CHECK(findQuickReply(replies, reply.key) == &replies[index]);
     }
     CHECK(findQuickReply(replies, '4') == nullptr);
 }

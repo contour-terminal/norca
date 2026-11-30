@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #include <norca/view/RowMenu.hpp>
 
+#include <core/Utils.hpp>
 #include <core/tui/Canvas.hpp>
 #include <core/tui/KeyCode.hpp>
 
@@ -12,7 +13,6 @@
 #include <span>
 #include <string>
 #include <string_view>
-#include <utility>
 
 #include <norca/view/Sections.hpp>
 #include <norca/view/Theme.hpp>
@@ -106,13 +106,13 @@ void RowMenuView::render(core::tui::Canvas& canvas)
     // The menu covers what lies beneath it.
     hits.add(canvas.area(), Hit { .kind = HitKind::Popup });
     auto const* const item = workItemOf(_items, _menu->itemKey);
-    for (auto const [index, entry]: std::views::enumerate(RowMenuEntries))
+    for (auto const [index, entry]: core::views::enumerate(RowMenuEntries))
     {
         auto const line = static_cast<int>(index);
         if (line >= inside.height())
             break;
         auto const applies = item != nullptr && menuApplies(entry.command, *item);
-        auto const isHighlighted = std::cmp_equal(index, _menu->highlighted);
+        auto const isHighlighted = index == _menu->highlighted;
         auto style = styleOf(theme, applies ? Role::Text : Role::Dim);
         if (isHighlighted)
         {

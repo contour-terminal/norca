@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #include <norca/view/Palette.hpp>
 
+#include <core/Utils.hpp>
 #include <core/tui/KeyCode.hpp>
 #include <core/tui/Modifier.hpp>
 #include <core/tui/completer/FuzzyMatch.hpp>
@@ -54,7 +55,7 @@ std::vector<PaletteEntry> paletteEntries(Row const* row, Engine const* engine)
     };
     // The row's actions, its primary one on `⏎`.
     auto const state = row != nullptr ? row->rowState : RowState::None;
-    for (auto const [rank, action]: std::views::enumerate(actionsFor(state)))
+    for (auto const [rank, action]: core::views::enumerate(actionsFor(state)))
         if (whyNot(row, action.command, engine).empty())
             entries.push_back(PaletteEntry { .command = action.command,
                                              .key = rank == 0 ? keyNameOf(KeyCommand::Enter, keys)

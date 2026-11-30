@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+#include <core/Utils.hpp>
 #include <core/tui/KeyCode.hpp>
 #include <core/tui/Modifier.hpp>
 
@@ -139,15 +140,14 @@ TEST_CASE("running a command from the palette equals pressing its key", "[norca]
 {
     auto const live = LiveRun {};
     auto const entries = paletteEntries(&live.row, &live.engine);
-    for (auto const& [index, entry]: std::views::enumerate(entries))
+    for (auto const& [index, entry]: core::views::enumerate(entries))
     {
         if (entry.key.empty() || !entry.reason.empty())
             continue;
         CAPTURE(entry.label);
         auto pressed = Interaction {};
         auto const byKey = applyResolvedKey(eventOf(entry.key), pressed, live.context());
-        auto chosen =
-            Interaction { .palette = PaletteState { .highlighted = static_cast<std::size_t>(index) } };
+        auto chosen = Interaction { .palette = PaletteState { .highlighted = index } };
         auto const byPalette = applyPaletteKey(special(KeyCode::Enter), chosen, live.context());
         CHECK(byPalette == byKey);
         CHECK(chosen == pressed);

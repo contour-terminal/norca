@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 #include <norca/core/NavKeys.hpp>
 
+#include <core/Utils.hpp>
+
 #include <algorithm>
 #include <array>
 #include <cstddef>
@@ -300,12 +302,13 @@ std::expected<NavKeys, KeyBindingProblem> navKeysOf(
                 && (!configured[indexOf(other.action)] || other.action < row.action))
                 others.push_back(
                     Holder { .configName = other.configName, .keys = inForce[indexOf(other.action)] });
-        for (auto const [index, key]: std::views::enumerate(*list))
+        for (auto const [index, key]: core::views::enumerate(*list))
         {
-            auto const at = static_cast<std::size_t>(index);
             auto const refuse = [&](KeyRefusal refusal, std::string subject = {}) {
-                return std::unexpected(KeyBindingProblem {
-                    .action = row.action, .index = at, .refusal = refusal, .subject = std::move(subject) });
+                return std::unexpected(KeyBindingProblem { .action = row.action,
+                                                           .index = index,
+                                                           .refusal = refusal,
+                                                           .subject = std::move(subject) });
             };
             auto const shape = keyShapeOf(key);
             if (shape == KeyShape::Invalid)
@@ -313,7 +316,7 @@ std::expected<NavKeys, KeyBindingProblem> navKeysOf(
             if (row.context == NavContext::Typing && typesText(shape))
                 return refuse(KeyRefusal::TypesText);
             auto const own = Holder { .configName = row.configName,
-                                      .keys = std::span<std::string const> { *list }.first(at) };
+                                      .keys = std::span<std::string const> { *list }.first(index) };
             if (auto subject = clashOf(key, row, others, own))
                 return refuse(KeyRefusal::Taken, std::move(*subject));
         }

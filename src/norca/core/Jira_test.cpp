@@ -2,6 +2,8 @@
 //
 // testdata/jira/ holds what `acli jira workitem search --json` printed (acli 1.3.41), scrubbed by
 // harness/scrub-fixture.py; testdata/jira/README.md says which file is hand-made.
+#include <core/Utils.hpp>
+
 #include <catch2/catch_test_macros.hpp>
 
 #include <algorithm>
@@ -93,12 +95,11 @@ TEST_CASE("Jira: a ticket's rank is its position in the search result", "[jira]"
         constexpr auto Keys =
             std::array { "PRJ-1234"sv, "PRJ-1240"sv, "PRJ-1300"sv, "PRJ-1301"sv, "PRJ-1302"sv };
         REQUIRE(listed->items.size() == Keys.size());
-        for (auto const& [rank, key]: std::views::enumerate(Keys))
+        for (auto const& [rank, key]: core::views::enumerate(Keys))
         {
             CAPTURE(rank, key);
-            auto const position = static_cast<std::size_t>(rank);
-            CHECK(listed->items[position].item == ItemRef { JiraRef { .key = std::string(key) } });
-            CHECK(listed->items[position].listRank == position);
+            CHECK(listed->items[rank].item == ItemRef { JiraRef { .key = std::string(key) } });
+            CHECK(listed->items[rank].listRank == rank);
         }
     }
     SECTION("a skipped entry keeps its place")

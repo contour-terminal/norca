@@ -232,8 +232,8 @@ for what it does and how it is used.
     ctest --test-dir build
 
 `norca_test` is the whole unit suite. `NORCA_GUEST=ON` also builds `norca.wasm` and needs a wasi-sdk
-(`WASI_SDK_PREFIX`); see `README.md`. The C++ library must provide `std::views::enumerate`, so build
-with a recent LLVM's libc++ on macOS.
+(`WASI_SDK_PREFIX`); see `README.md`. Spell `std::views::enumerate` as `core::views::enumerate(xs)`
+(core-cpp's `<core/Utils.hpp>`, an unsigned index, function-call form): not every standard library has it yet.
 
 ## The guest is a freestanding C++ subset
 
