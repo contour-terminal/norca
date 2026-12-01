@@ -290,9 +290,11 @@ enum class Fault : uint8_t
     UnsupportedLine,          ///< An `inbox` line: the kind is reserved, and no version supports it yet.
     BadTitle, ///< A `title` or `action` title longer than MaxTitleLength characters, or one that disguises
               ///< text.
-    EnvSetNotName,     ///< A `pane-env-set` or `command-env-set` whose argument is not of kind name.
-    ForbiddenVariable, ///< A `pane-env-set` or `command-env-set` variable a user's set may not hold.
-    BadDropPrefix,     ///< A `command-drop-lines` prefix of more than 64 bytes, or a 17th for one command.
+    EnvSetNotName,      ///< A `pane-env-set` or `command-env-set` whose argument is not of kind name.
+    ForbiddenVariable,  ///< An `env-set-var` the host keeps for itself, which no set may supply.
+    UndeclaredVariable, ///< A `pane-env-set` or `command-env-set` variable no `env-set-var` line declared.
+    GitConfigValueWithoutKey, ///< A `GIT_CONFIG_VALUE_n` the same environment gives no `GIT_CONFIG_KEY_n`.
+    BadDropPrefix, ///< A `command-drop-lines` prefix of more than 64 bytes, or a 17th for one command.
 };
 
 enum class Valued : uint8_t
@@ -330,6 +332,12 @@ constexpr auto LineKinds = std::array {
         .keyword = "read", .headWords = 2, .keyWords = 2, .valued = Valued::No, .since = 2, .rootAt = 0 },
     LineKind {
         .keyword = "arg", .headWords = 2, .keyWords = 2, .valued = Valued::Yes, .since = 2, .rootAt = 0 },
+    LineKind { .keyword = "env-set-var",
+               .headWords = 2,
+               .keyWords = 2,
+               .valued = Valued::Yes,
+               .since = 2,
+               .rootAt = 0 },
     LineKind { .keyword = "command-env",
                .headWords = 2,
                .keyWords = 2,
@@ -452,12 +460,38 @@ constexpr auto DisguisingCodePoints = std::array {
 
 constexpr auto PlainKinds = std::array { "number"sv, "uuid"sv, "name"sv, "ref"sv, "text"sv };
 
-/// The variables a `pane-env-set` or `command-env-set` line may list: what a user's set may hold. The host
-/// keeps the same list (vtextension's UserSettableVariables).
-constexpr auto UserSettableVariables = std::array {
-    "CLAUDE_CONFIG_DIR"sv, "COPILOT_HOME"sv, "ANTHROPIC_BASE_URL"sv,
-    "HTTPS_PROXY"sv,       "HTTP_PROXY"sv,   "NO_PROXY"sv,
-};
+constexpr auto GitConfigKeyPrefix = "GIT_CONFIG_KEY_"sv;
+constexpr auto GitConfigValuePrefix = "GIT_CONFIG_VALUE_"sv;
+
+/// The shapes an `env-set-var` line may name: what the host checks a user's value against.
+constexpr auto SetVariableShapes = std::array { "path"sv, "secure-url"sv, "proxy-url"sv, "host-list"sv };
+
+/// Variables an `env-set-var` line may not declare, by whole name: what a manifest sets itself, a command's
+/// own inheritance rules, and what decides which program runs. A sample of the host's much longer
+/// deny-list (vtextension's UserSettableEnvironment.hpp), enough for the corpus to pin each family.
+constexpr auto ForbiddenSetNames = std::array { "PATH"sv, "LC_ALL"sv, "HOME"sv, "REMOTE_ALIAS"sv };
+
+/// The families an `env-set-var` line may not declare, by prefix: the host's deny-list again, in sample.
+constexpr auto ForbiddenSetPrefixes = std::array { "LD_"sv, "DYLD_"sv, "GIT_"sv, "CONTOUR_"sv, "XDG_"sv };
+
+/// @return @p text in ASCII lower case: names compare ignoring case, as Windows compares them.
+[[nodiscard]] std::string lowered(std::string_view text)
+{
+    auto result = std::string(text);
+    std::ranges::transform(result, result.begin(), [](char c) {
+        return static_cast<char>(c >= 'A' && c <= 'Z' ? c - 'A' + 'a' : c);
+    });
+    return result;
+}
+
+/// @return Whether an `env-set-var` line may not declare @p name.
+[[nodiscard]] bool isForbiddenSetVariable(std::string_view name)
+{
+    auto const lower = lowered(name);
+    return std::ranges::any_of(ForbiddenSetNames, [&](auto word) { return lower == lowered(word); })
+           || std::ranges::any_of(ForbiddenSetPrefixes,
+                                  [&](auto prefix) { return lower.starts_with(lowered(prefix)); });
+}
 
 /// The one word a `root` line may carry after its label: the host creates the directory if it is missing.
 constexpr auto RootCreateWord = "create"sv;
@@ -544,8 +578,8 @@ struct ManifestLine
 };
 
 /// Checks a `pane-env-set` or `command-env-set` line in the host's order: its target, its `{argument}` and
-/// that argument's kind, then each variable's shape, uniqueness and place on UserSettableVariables. A target
-/// bound twice is the generic duplicate check's, which checkLine() runs before this.
+/// that argument's kind, then each variable's shape, uniqueness and an `env-set-var` line declaring it. A
+/// target bound twice is the generic duplicate check's, which checkLine() runs before this.
 [[nodiscard]] Fault checkEnvironmentSet(ManifestLine const& line, ManifestState const& state)
 {
     auto const& head = line.head;
@@ -566,8 +600,8 @@ struct ManifestLine
             return Fault::MalformedEnvironmentName;
         if (!seen.insert(variable).second)
             return Fault::Duplicate;
-        if (!std::ranges::contains(UserSettableVariables, variable))
-            return Fault::ForbiddenVariable;
+        if (!state.isDeclared("env-set-var", lowered(variable)))
+            return Fault::UndeclaredVariable;
     }
     return Fault::None;
 }
@@ -586,6 +620,17 @@ struct ManifestLine
     if ((keyword == "command-env" || keyword == "command-env-for" || keyword == "pane-env")
         && !isEnvironmentName(head.back()))
         return Fault::MalformedEnvironmentName;
+    // A git configuration value without its key would be read as a pair of the user's own, laid after theirs.
+    if ((keyword == "command-env" || keyword == "command-env-for" || keyword == "pane-env")
+        && head.back().starts_with(GitConfigValuePrefix))
+    {
+        auto scope = std::string(keyword);
+        for (auto const word: std::span(head).subspan(1, head.size() - 2))
+            scope += ' ' + std::string(word);
+        auto const index = head.back().substr(GitConfigValuePrefix.size());
+        if (!state.declared.contains(scope + ' ' + std::string(GitConfigKeyPrefix) + std::string(index)))
+            return Fault::GitConfigValueWithoutKey;
+    }
     // Only one directory can be created: a pointer that walks a list names any number of them.
     if (keyword == "root" && line.creation == RootCreation::CreateIfMissing && line.value.contains('*'))
         return Fault::CreateOverList;
@@ -609,6 +654,14 @@ struct ManifestLine
         return Fault::BadDropPrefix;
     if ((keyword == "title" || keyword == "action") && !isShownAsWritten(line.value))
         return Fault::BadTitle;
+    if (keyword == "env-set-var")
+    {
+        if (!isEnvironmentName(head[1]))
+            return Fault::MalformedEnvironmentName;
+        if (isForbiddenSetVariable(head[1]))
+            return Fault::ForbiddenVariable;
+        return std::ranges::contains(SetVariableShapes, line.value) ? Fault::None : Fault::UnknownKind;
+    }
     if (keyword == "pane-env-set" || keyword == "command-env-set")
         return checkEnvironmentSet(line, state);
     if (keyword == "command" || keyword == "pane")
@@ -664,6 +717,8 @@ struct ManifestLine
         key += ' ' + std::string(word);
     if (keyword == "command-drop-lines")
         key += " = " + std::string(line.value);
+    if (keyword == "env-set-var")
+        key = lowered(key);
     if (!state.declared.insert(key).second)
         return Fault::Duplicate;
     // An empty argv is refused by the argv check, which names the fault more precisely.
@@ -725,6 +780,8 @@ constexpr auto CorpusRows = std::array {
     CorpusRow { .file = "valid/command-drop-lines.manifest", .expected = Fault::None },
     CorpusRow { .file = "valid/command-drop-lines-limits.manifest", .expected = Fault::None },
     CorpusRow { .file = "valid/command-env-set.manifest", .expected = Fault::None },
+    CorpusRow { .file = "valid/env-set-var.manifest", .expected = Fault::None },
+    CorpusRow { .file = "valid/daemon-probe.manifest", .expected = Fault::None },
     CorpusRow { .file = "valid/command.manifest", .expected = Fault::None },
     CorpusRow { .file = "valid/crlf.manifest", .expected = Fault::None },
     CorpusRow { .file = "valid/norca.manifest", .expected = Fault::None },
@@ -780,6 +837,20 @@ constexpr auto CorpusRows = std::array {
     CorpusRow { .file = "invalid/env-set-argument-not-name.manifest", .expected = Fault::EnvSetNotName },
     CorpusRow { .file = "invalid/env-set-forbidden-variable.manifest", .expected = Fault::ForbiddenVariable },
     CorpusRow { .file = "invalid/env-set-repeated.manifest", .expected = Fault::Duplicate },
+    CorpusRow { .file = "invalid/env-set-undeclared-variable.manifest",
+                .expected = Fault::UndeclaredVariable },
+    CorpusRow { .file = "invalid/env-set-var-inheritance-rule.manifest",
+                .expected = Fault::ForbiddenVariable },
+    CorpusRow { .file = "invalid/env-set-var-loader.manifest", .expected = Fault::ForbiddenVariable },
+    CorpusRow { .file = "invalid/env-set-var-malformed-name.manifest",
+                .expected = Fault::MalformedEnvironmentName },
+    CorpusRow { .file = "invalid/env-set-var-manifest-settable.manifest",
+                .expected = Fault::ForbiddenVariable },
+    CorpusRow { .file = "invalid/env-set-var-repeated-other-case.manifest", .expected = Fault::Duplicate },
+    CorpusRow { .file = "invalid/env-set-var-repeated.manifest", .expected = Fault::Duplicate },
+    CorpusRow { .file = "invalid/env-set-var-unknown-shape.manifest", .expected = Fault::UnknownKind },
+    CorpusRow { .file = "invalid/git-config-value-without-key.manifest",
+                .expected = Fault::GitConfigValueWithoutKey },
     CorpusRow { .file = "invalid/drop-lines-undeclared-command.manifest",
                 .expected = Fault::UndeclaredTarget },
     CorpusRow { .file = "invalid/drop-lines-repeated.manifest", .expected = Fault::Duplicate },

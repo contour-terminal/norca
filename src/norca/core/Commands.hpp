@@ -28,6 +28,22 @@ struct EnvironmentVariable
     std::string_view value; ///< Its value.
 };
 
+/// What a variable a user's set may supply must look like: the host checks the user's value against it.
+enum class SetVariableShape : uint8_t
+{
+    Path,      ///< An absolute path.
+    SecureUrl, ///< An https:// URL, or an http:// one to the local machine.
+    ProxyUrl,  ///< An http, https or socks5 URL without credentials.
+    HostList,  ///< A comma-separated list of host names, domains or addresses.
+};
+
+/// A variable the manifest declares a user's variable set may supply (an `env-set-var` line).
+struct SetVariableDecl
+{
+    std::string_view name;  ///< The variable's name.
+    SetVariableShape shape; ///< What the user's value must look like.
+};
+
 /// Whether a row that talks to a tool was checked against what that tool really prints. Only a Recorded row
 /// reaches the manifest, its digest and the consent dialog, and only a Recorded forge or issue source is
 /// accepted by the configuration: a mapping written from documentation alone is never run.
@@ -115,6 +131,9 @@ enum class SubstituteError : uint8_t
 
 /// Every typed argument, in declaration order.
 [[nodiscard]] std::span<ArgumentDecl const> argumentDecls() noexcept;
+
+/// Every variable a user's set may supply, in declaration order.
+[[nodiscard]] std::span<SetVariableDecl const> setVariableDecls() noexcept;
 
 /// The environment added to every declared command. It keeps git from prompting, limits the transports a
 /// remote may use, and switches off the two configuration keys that would make a plain `git status` run a

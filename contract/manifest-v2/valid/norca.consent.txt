@@ -1,7 +1,26 @@
 “norca” wants to run in the background
 Module: norca@/usr/lib/contour/extensions/norca.wasm
+Shown as: Agents
 Directory (worktrees, created if missing): /home/u/worktrees
 Directory (repos): /home/u/repo/contour
+Placeholder {number}: number
+Placeholder {session}: uuid
+Placeholder {remote}: name
+Placeholder {model}: name
+Placeholder {branch}: ref
+Placeholder {base}: ref
+Placeholder {path}: path:worktrees
+Placeholder {query}: text
+Placeholder {prompt}: text
+Placeholder {board}: text
+Placeholder {settings}: text
+Placeholder {plugin}: text
+Placeholder {source}: text
+Placeholder {page}: number
+Placeholder {format}: number
+Placeholder {record}: text
+Placeholder {jql}: text
+Placeholder {env-set}: name
 It may run only these, which can reach the network as you:
 Each of them with:
   GIT_TERMINAL_PROMPT=0
@@ -102,18 +121,18 @@ git-worktree-remove-inside (long, in worktrees): git worktree remove {path}
   GIT_ATTR_SOURCE=4b825dc642cb6eb9a060e54bf8d69288fbee4904
   GIT_OPTIONAL_LOCKS=0
 agent-setup-check (short, in worktrees): contour agent setup --dry-run --json
-  From the variable set the extension names: CLAUDE_CONFIG_DIR, ANTHROPIC_BASE_URL, HTTPS_PROXY, HTTP_PROXY, NO_PROXY
+  From the variable set the extension names: CLAUDE_CONFIG_DIR (path), ANTHROPIC_BASE_URL (secure-url), HTTPS_PROXY (proxy-url), HTTP_PROXY (proxy-url), NO_PROXY (host-list)
 claude-plugins (short, in worktrees): claude plugin list --json
-  From the variable set the extension names: CLAUDE_CONFIG_DIR, ANTHROPIC_BASE_URL, HTTPS_PROXY, HTTP_PROXY, NO_PROXY
+  From the variable set the extension names: CLAUDE_CONFIG_DIR (path), ANTHROPIC_BASE_URL (secure-url), HTTPS_PROXY (proxy-url), HTTP_PROXY (proxy-url), NO_PROXY (host-list)
 claude-marketplace-add (long, in worktrees): claude plugin marketplace add {source}
-  From the variable set the extension names: CLAUDE_CONFIG_DIR, ANTHROPIC_BASE_URL, HTTPS_PROXY, HTTP_PROXY, NO_PROXY
+  From the variable set the extension names: CLAUDE_CONFIG_DIR (path), ANTHROPIC_BASE_URL (secure-url), HTTPS_PROXY (proxy-url), HTTP_PROXY (proxy-url), NO_PROXY (host-list)
 claude-plugin-install (long, in worktrees): claude plugin install {plugin}
-  From the variable set the extension names: CLAUDE_CONFIG_DIR, ANTHROPIC_BASE_URL, HTTPS_PROXY, HTTP_PROXY, NO_PROXY
+  From the variable set the extension names: CLAUDE_CONFIG_DIR (path), ANTHROPIC_BASE_URL (secure-url), HTTPS_PROXY (proxy-url), HTTP_PROXY (proxy-url), NO_PROXY (host-list)
 agent-transcript (short, in worktrees): contour agent transcript --session {session} --cwd {path} --page {page} --format {format} --json
-  From the variable set the extension names: CLAUDE_CONFIG_DIR, ANTHROPIC_BASE_URL, HTTPS_PROXY, HTTP_PROXY, NO_PROXY
+  From the variable set the extension names: CLAUDE_CONFIG_DIR (path), ANTHROPIC_BASE_URL (secure-url), HTTPS_PROXY (proxy-url), HTTP_PROXY (proxy-url), NO_PROXY (host-list)
 agent-record (short, in worktrees): contour agent record --line {record} --format {format}
 agent-stats (short, in worktrees): contour agent stats --session {session} --cwd {path} --format {format} --json
-  From the variable set the extension names: CLAUDE_CONFIG_DIR, ANTHROPIC_BASE_URL, HTTPS_PROXY, HTTP_PROXY, NO_PROXY
+  From the variable set the extension names: CLAUDE_CONFIG_DIR (path), ANTHROPIC_BASE_URL (secure-url), HTTPS_PROXY (proxy-url), HTTP_PROXY (proxy-url), NO_PROXY (host-list)
 glab-auth (short, in repos): glab auth status
 glab-default-branch (short, in repos): glab repo view --output json
 glab-mrs (long, in repos): glab mr list --author=@me --per-page 100 --output json
@@ -129,22 +148,22 @@ It may open tabs running: agent (in worktrees): claude --model {model} --session
   GIT_CONFIG_VALUE_0=upstream
   GIT_CONFIG_KEY_1=push.autoSetupRemote
   GIT_CONFIG_VALUE_1=true
-  From the variable set the extension names: CLAUDE_CONFIG_DIR, ANTHROPIC_BASE_URL, HTTPS_PROXY, HTTP_PROXY, NO_PROXY
+  From the variable set the extension names: CLAUDE_CONFIG_DIR (path), ANTHROPIC_BASE_URL (secure-url), HTTPS_PROXY (proxy-url), HTTP_PROXY (proxy-url), NO_PROXY (host-list)
 It may open tabs running: agent-plain (in worktrees): claude --model {model} --session-id {session} --settings {settings} {prompt}
   GIT_CONFIG_COUNT=2
   GIT_CONFIG_KEY_0=push.default
   GIT_CONFIG_VALUE_0=upstream
   GIT_CONFIG_KEY_1=push.autoSetupRemote
   GIT_CONFIG_VALUE_1=true
-  From the variable set the extension names: CLAUDE_CONFIG_DIR, ANTHROPIC_BASE_URL, HTTPS_PROXY, HTTP_PROXY, NO_PROXY
+  From the variable set the extension names: CLAUDE_CONFIG_DIR (path), ANTHROPIC_BASE_URL (secure-url), HTTPS_PROXY (proxy-url), HTTP_PROXY (proxy-url), NO_PROXY (host-list)
 It may open tabs running: copilot (in worktrees): copilot --model {model} -i {prompt}
   GIT_CONFIG_COUNT=2
   GIT_CONFIG_KEY_0=push.default
   GIT_CONFIG_VALUE_0=upstream
   GIT_CONFIG_KEY_1=push.autoSetupRemote
   GIT_CONFIG_VALUE_1=true
-  From the variable set the extension names: COPILOT_HOME, HTTPS_PROXY, HTTP_PROXY, NO_PROXY
-It may type text you write into those tabs, or press a number key you choose, when you send it from its own tab
+  From the variable set the extension names: COPILOT_HOME (path), HTTPS_PROXY (proxy-url), HTTP_PROXY (proxy-url), NO_PROXY (host-list)
+It may type text you write into those tabs, or press a number key or Escape you choose, only when you send it from its own tab
 It may read files in: worktrees
 It shows its own tab: norca://
 It may ask your terminal to open web links you choose

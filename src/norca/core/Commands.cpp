@@ -155,6 +155,17 @@ namespace
     // }}}
     // {{{ variable sets
 
+    /// Every variable a user's set may supply, and the shape its value must have. Each variable a worker's
+    /// set lists below is declared here: the host refuses a binding of any other.
+    constexpr auto SetVariableTable = std::array {
+        SetVariableDecl { .name = "CLAUDE_CONFIG_DIR", .shape = SetVariableShape::Path },
+        SetVariableDecl { .name = "ANTHROPIC_BASE_URL", .shape = SetVariableShape::SecureUrl },
+        SetVariableDecl { .name = "COPILOT_HOME", .shape = SetVariableShape::Path },
+        SetVariableDecl { .name = "HTTPS_PROXY", .shape = SetVariableShape::ProxyUrl },
+        SetVariableDecl { .name = "HTTP_PROXY", .shape = SetVariableShape::ProxyUrl },
+        SetVariableDecl { .name = "NO_PROXY", .shape = SetVariableShape::HostList },
+    };
+
     /// What a Claude worker's set may hold: where its state and its network come from.
     constexpr auto ClaudeSetVariables = std::array {
         "CLAUDE_CONFIG_DIR"sv, "ANTHROPIC_BASE_URL"sv, "HTTPS_PROXY"sv, "HTTP_PROXY"sv, "NO_PROXY"sv,
@@ -617,6 +628,19 @@ namespace
         return concat({ keyword, target, " {", EnvSetArgument, "} = ", words });
     }
 
+    /// The manifest's spelling of @p shape.
+    [[nodiscard]] constexpr std::string_view manifestLabel(SetVariableShape shape) noexcept
+    {
+        switch (shape)
+        {
+            case SetVariableShape::Path: return "path"sv;
+            case SetVariableShape::SecureUrl: return "secure-url"sv;
+            case SetVariableShape::ProxyUrl: return "proxy-url"sv;
+            case SetVariableShape::HostList: return "host-list"sv;
+        }
+        return ""sv;
+    }
+
     /// The manifest's spelling of @p decl's kind: `path:<root>` for a Path.
     [[nodiscard]] std::string kindLabel(ArgumentDecl const& decl)
     {
@@ -630,6 +654,11 @@ namespace
 std::span<ArgumentDecl const> argumentDecls() noexcept
 {
     return ArgumentTable;
+}
+
+std::span<SetVariableDecl const> setVariableDecls() noexcept
+{
+    return SetVariableTable;
 }
 
 std::span<EnvironmentVariable const> commandEnvironment() noexcept
@@ -751,6 +780,8 @@ std::vector<std::string> manifestLines()
                                return isNamedInManifest(argument.name);
                            }))
         lines.push_back(concat({ "arg ", decl.name, " = ", kindLabel(decl) }));
+    for (auto const& decl: SetVariableTable)
+        lines.push_back(concat({ "env-set-var ", decl.name, " = ", manifestLabel(decl.shape) }));
     for (auto const& variable: CommandEnvironmentTable)
         lines.push_back(concat({ "command-env ", variable.name, " = ", variable.value }));
     auto declared = CommandTable | std::views::filter(isDeclared);
