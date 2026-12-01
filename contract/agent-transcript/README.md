@@ -1,7 +1,7 @@
 # `contour agent transcript`
 
-What the orchestrator reads when it shows a run's transcript, and what Contour's verb prints. Both sides
-test against the files in this directory: the orchestrator parses each `format-1/*.json` page, and
+What norca reads when it shows a run's transcript, and what Contour's verb prints. Both sides
+test against the files in this directory: norca parses each `format-1/*.json` page, and
 Contour's test runs the verb on the log each page names below and compares its output byte for byte.
 
 ## The command

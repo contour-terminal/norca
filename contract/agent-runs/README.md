@@ -1,7 +1,7 @@
 # `agent-runs.jsonl`
 
 The file of finished agent runs a user analyses afterwards: one line per run, appended once the run finished
-and its last statistics were read. The orchestrator builds each line (`core/Record.cpp`) and hands it to
+and its last statistics were read. norca builds each line (`core/Record.cpp`) and hands it to
 `contour agent record --line <json> --format 1`, which checks that it is one JSON object of the format and
 appends it, compactly, to `agent-runs.jsonl` in the daemon's state directory (`$XDG_STATE_HOME/contour`, else
 `~/.local/state/contour`; `%LOCALAPPDATA%\contour` on Windows). The file is created private to the user and
@@ -19,7 +19,7 @@ One JSON object per line, its keys in this order:
 | `item`          | `pr#<n>`, `issue#<n>`, `jira:<key>`, or `topic:<slug>` for a topic the user typed.        |
 | `url`           | The item's web page; empty for a topic.                                                  |
 | `task`, `model` | The task's id and the model the agent ran.                                               |
-| `session`       | The agent's Claude Code session id; for a Copilot run, an id the orchestrator made, which names no Copilot session. |
+| `session`       | The agent's Claude Code session id; for a Copilot run, an id norca made, which names no Copilot session. |
 | `dispatchedMs`, `endedMs` | When it was dispatched and ended, in milliseconds since the Unix epoch.        |
 | `ended`         | How: `completed`, `ended-by-you`, `preparation-failed`, `never-reported`, `worktree-gone`, or `closed`: the tab of an agent that reports no status (Copilot) closed, a normal finish. |
 | `worktree`      | `removed` or `kept`.                                                                     |
