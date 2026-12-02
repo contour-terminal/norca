@@ -34,7 +34,8 @@ env:
   WASI_SDK_X86_64_WINDOWS_SHA256: "cccb5c323a9b34f0349a9b09e8804a0a7632c68c3310f4b5f437ed57d7e71d8f"
 
 # The layout of both jobs: Contour at the workspace root, where its own scripts and local actions expect to be run,
-# and norca beneath it in norca/. Contour is checked out second, without cleaning, so that norca/ stays.
+# and norca beneath it in norca/. norca is checked out first, for the pin it holds, and set aside while Contour is
+# checked out into the empty workspace.
 jobs:
   linux:
     name: "Linux (clang, libc++)"
@@ -45,12 +46,17 @@ jobs:
           path: norca
       - name: "Contour's commit"
         id: pin
-        run: echo "sha=$(grep -m1 -E '^[0-9a-f]+$' norca/contour/SOURCE)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "sha=$(grep -m1 -E '^[0-9a-f]+$' norca/contour/SOURCE)" >> "$GITHUB_OUTPUT"
+          # actions/checkout empties a workspace that is not a repository before it checks one out, norca/ with it:
+          # norca waits beside the workspace meanwhile.
+          mv norca "$RUNNER_TEMP/norca"
       - uses: actions/checkout@v4
         with:
           repository: contour-terminal/contour
           ref: ${{ steps.pin.outputs.sha }}
-          clean: false
+      - name: "norca beneath Contour"
+        run: mv "$RUNNER_TEMP/norca" norca
       - name: "Install LLVM"
         run: |
           wget https://apt.llvm.org/llvm.sh
@@ -92,12 +98,18 @@ jobs:
       - name: "Contour's commit"
         id: pin
         shell: bash
-        run: echo "sha=$(grep -m1 -E '^[0-9a-f]+$' norca/contour/SOURCE)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "sha=$(grep -m1 -E '^[0-9a-f]+$' norca/contour/SOURCE)" >> "$GITHUB_OUTPUT"
+          # actions/checkout empties a workspace that is not a repository before it checks one out, norca/ with it:
+          # norca waits beside the workspace meanwhile.
+          mv norca "$RUNNER_TEMP/norca"
       - uses: actions/checkout@v4
         with:
           repository: contour-terminal/contour
           ref: ${{ steps.pin.outputs.sha }}
-          clean: false
+      - name: "norca beneath Contour"
+        shell: bash
+        run: mv "$RUNNER_TEMP/norca" norca
       - name: "Contour's build environment"
         uses: ./.github/actions/windows-build-env
         with:
