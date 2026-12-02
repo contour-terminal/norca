@@ -60,6 +60,28 @@ whose panes it kept, or at its next wake.
   is one its manifest declares, run directly (never through a shell), with arguments checked against
   their declared kinds, in a directory inside a granted root. `file-read` reads regular files inside a
   root declared readable; no `..`, no symlink leaving the root.
+- **What a command or pane inherits is host policy.** It sees the daemon's environment less what would
+  steer it elsewhere, whatever its manifest says: Contour's own `CONTOUR_*` (its control socket and pane
+  identity); git's `GIT_*` but the user's `GIT_SSH`, `GIT_SSH_COMMAND` and `GIT_ASKPASS`; gh's `GH_REPO`,
+  `GH_HOST` and `GH_ENTERPRISE_TOKEN`; glab's host, repository, group and remote selection (`GITLAB_HOST`,
+  `GL_HOST`, `GITLAB_URI`, `GITLAB_API_HOST`, `GITLAB_SSH_HOST`, `GITLAB_REPO`, `GITLAB_GROUP`,
+  `GITLAB_HEAD_REPO`, `GLAB_REMOTE_ALIAS`, `REMOTE_ALIAS`, `REMOTE_NICKNAME`). A program the extension runs
+  so reaches the repository and the forge its working directory names, as the user configured git, gh and
+  glab, and never one a variable of the daemon's points it at. The table is `InheritanceRules`
+  (`src/vtextension/ChildEnvironment.hpp`); a manifest can add to the environment (`command-env`,
+  `pane-env`, the user's sets), never take this away.
+- **A user's variable set supplies only what the manifest declares.** `env-set-var <NAME> = <shape>`
+  declares a variable a set may hold and the shape its value must have. A declared variable must be specific
+  to the extension's purpose: a directory or an endpoint of the one tool it runs, not a lever on every program.
+  Well-known injector families are refused by prefix, ignoring case -- the dynamic loader's, interpreters' and
+  build tools' (`PYTHON*`, `NODE_*`, `PERL*`, `RUBY*`, `LUA_*`, `RUSTC_*`, `CARGO_*`, `NPM_CONFIG_*`, `CGO_*`,
+  `DOTNET_*`), the shells', `XDG_*`, `SSL_*`, `SSH_*`, git's, gh's, glab's and Contour's -- as are single names
+  such as `PATH`, `HOME`, the prompts, the Go toolchain's and the certificate bundles, and every name the inheritance rules or a
+  manifest's own settable variables name. The tables are `ForbiddenSetNames` and `ForbiddenSetPrefixes`
+  (`src/vtextension/UserSettableEnvironment.hpp`). The declarations are part of what the user grants, and shown
+  when they are asked.
+- **`pane-send` and `pane-key` relay the user.** They type only within 2 s of a key the user typed, or a
+  mouse button they pressed, in one of the extension's own served tabs, and answer `not-granted` otherwise.
 - **`file-read` words a missing directory apart from a missing file.** `directory-gone`: a directory on
   the path, the root's own or one below it, does not exist. A missing file in an existing directory is
   `not-regular`, as is a directory, a pipe or a device. A symlink anywhere on the path, a file with a

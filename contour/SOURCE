@@ -1,2 +1,2 @@
-94e9ea207
-# Task 18 moves this to the pushed tip of the Contour branch; a CI checkout cannot fetch an unpushed commit.
+# The pushed head of Contour's PR #2414 (branch feature/agent-orchestrator); repin to the merge commit on master once it lands.
+868e88ed88e0b0335ec00c62cccf611bb7abb14a

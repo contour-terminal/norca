@@ -114,9 +114,8 @@ ASCII case, a name ending in `*` below covering every name it begins (`invalid/e
 - where a program reads its configuration: `HOME`, `USERPROFILE`, `CURL_HOME`, `WGETRC`
 - which certificates a connection trusts: `SSL_CERT_FILE`, `SSL_CERT_DIR`, `SSLKEYLOGFILE`, `CURL_CA_BUNDLE`, `REQUESTS_CA_BUNDLE`
 - the user's identity: `USER`, `LOGNAME`
-- what a program loads first: `LD_*`, `DYLD_*`, `PYTHON*`, `PERL*`, `RUBY*`, `NODE_*`, `LUA_*`, `RUSTC_*`, `CARGO_*`, `NPM_CONFIG_*`
+- what a program loads first: `LD_*`, `DYLD_*`, `PYTHON*`, `PERL*`, `RUBY*`, `NODE_*`, `LUA_*`, `RUSTC_*`, `CARGO_*`, `NPM_CONFIG_*`, `DOTNET_*`
 - how the Go toolchain builds and fetches: `CGO_*`
-- what a program loads first: `DOTNET_*`
 - what a shell runs as it starts: `BASH_*`
 - where a program reads its configuration: `XDG_*`
 - which certificates a connection trusts: `SSL_*`
@@ -127,7 +126,7 @@ ASCII case, a name ending in `*` below covering every name it begins (`invalid/e
 - what a manifest sets itself (`SettableVariables`): `GIT_TERMINAL_PROMPT`, `GIT_ALLOW_PROTOCOL`, `GIT_CONFIG_COUNT`, `GIT_CONFIG_KEY_*`, `GIT_CONFIG_VALUE_*`, `GIT_ATTR_SOURCE`, `GIT_OPTIONAL_LOCKS`, `LC_ALL`
 <!-- /forbidden-set-variables -->
 
-The list is the host's `ForbiddenSetNames` and `ForbiddenSetPrefixes` tables, `InheritanceRules` and
+The list is the host's `ForbiddenSetRows` table, `InheritanceRules` and
 `SettableVariables`; Contour's
 test generates it from them and compares it with the lines between the markers.
 

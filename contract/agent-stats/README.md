@@ -1,7 +1,7 @@
 # `contour agent stats`
 
-What norca reads when it records what a run cost and did, and what Contour's verb prints. Both
-sides test against the files in this directory: norca parses each `format-1/*.json` report, and
+What an extension reads when it records what a run cost and did, and what Contour's verb prints. Both
+sides test against the files in this directory: an extension parses each `format-1/*.json` report, and
 Contour's test runs the verb on the log each report names below and compares its output byte for byte.
 
 ## The command

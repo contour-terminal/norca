@@ -330,13 +330,17 @@ interface host {
     /// platform.
     file-read: func(root: string, path: string) -> result<file-content, file-error>;
     /// Types text the user wrote into a pane the extension owns, its manifest declaring `pane-input`: as one
-    /// bracketed paste, then Enter, so that a multi-line text is one message. Text that is not UTF-8, that
-    /// holds a control character other than a line feed or a tab, or that is longer than 16 KiB is
-    /// `bad-argument`, and so is any text without `pane-input`.
+    /// bracketed paste, then Enter, so that a multi-line text is one message. It relays the user, never the
+    /// extension: it types only within 2 s of a key the user typed, or a mouse button they pressed, in one of
+    /// the extension's own served tabs, and is `not-granted` otherwise -- an extension never types on its own,
+    /// from a timer or a hint. Text that is not UTF-8, that holds a control character other than a line feed or
+    /// a tab, or that is longer than 16 KiB is `bad-argument`, and so is any text without `pane-input`.
     pane-send: func(pane: string, text: string) -> result<_, host-error>;
-    /// Presses one key from a fixed set in a pane the extension owns, its manifest declaring `pane-input`: a
-    /// menu's choice, such as an agent's permission prompt, never text. It is written alone, with no bracketed
-    /// paste and no Enter. Without `pane-input` it is `bad-argument`.
+    /// Presses one key from a fixed set -- a digit 1 to 9, or Escape -- in a pane the extension owns, its
+    /// manifest declaring `pane-input`: a menu's choice, such as an agent's permission prompt, or Escape to
+    /// leave it, never text. It is written alone, with no bracketed paste and no Enter. As `pane-send`, only
+    /// within 2 s of the user's own key or click in one of the extension's served tabs (`not-granted`
+    /// otherwise); without `pane-input` it is `bad-argument`.
     pane-key: func(pane: string, key: pane-key-name) -> result<_, host-error>;
     /// Asks the frontend the user is at to open a web link, as following a hyperlink there does: the URL opens
     /// on the machine the user sits at, which is not the daemon's when they attach to a remote one. Only with
