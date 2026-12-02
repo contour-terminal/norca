@@ -75,18 +75,18 @@ std::string topicSlug(std::string_view text)
 
 std::expected<std::string, NamingError> itemSlug(ItemRef const& item)
 {
-    return std::visit([](auto const& ref) { return slugOf(ref); }, item);
+    return norca::visit([](auto const& ref) { return slugOf(ref); }, item);
 }
 
 std::string itemKey(ItemRef const& item)
 {
-    return std::visit(Overloaded {
-                          [](ChangeRequestRef const& ref) { return std::format("{}", ref.number); },
-                          [](IssueRef const& ref) { return std::format("{}", ref.number); },
-                          [](JiraRef const& ref) { return ref.key; },
-                          [](TopicRef const&) { return std::string {}; },
-                      },
-                      item);
+    return norca::visit(Overloaded {
+                            [](ChangeRequestRef const& ref) { return std::format("{}", ref.number); },
+                            [](IssueRef const& ref) { return std::format("{}", ref.number); },
+                            [](JiraRef const& ref) { return ref.key; },
+                            [](TopicRef const&) { return std::string {}; },
+                        },
+                        item);
 }
 
 std::expected<RunId, NamingError> runId(ItemRef const& item, Stamp const& stamp)

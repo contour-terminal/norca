@@ -126,38 +126,38 @@ RunLook runLookOf(Run const& run) noexcept
             return FailedLook;
         return finished->fate == Fate::Kept ? KeptLook : RemovedLook;
     }
-    return std::visit(Overloaded {
-                          [](Preparing const&) { return PreparingLook; },
-                          [](Ending const&) { return EndingLook; },
-                          // The state says done, whatever the agent last reported on the way there.
-                          [](Done const&) { return ReportedLooks[std::to_underlying(AgentStatus::Done)]; },
-                          [&](auto const&) {
-                              return run.lastStatus ? ReportedLooks[std::to_underlying(*run.lastStatus)]
-                                                    : StartingLook;
-                          },
-                      },
-                      run.state);
+    return norca::visit(Overloaded {
+                            [](Preparing const&) { return PreparingLook; },
+                            [](Ending const&) { return EndingLook; },
+                            // The state says done, whatever the agent last reported on the way there.
+                            [](Done const&) { return ReportedLooks[std::to_underlying(AgentStatus::Done)]; },
+                            [&](auto const&) {
+                                return run.lastStatus ? ReportedLooks[std::to_underlying(*run.lastStatus)]
+                                                      : StartingLook;
+                            },
+                        },
+                        run.state);
 }
 
 RowState rowStateOf(Run const& run) noexcept
 {
     if (auto const* const finished = finishedEntryOf(run))
         return finished->fate == Fate::Kept ? RowState::Kept : RowState::Finished;
-    return std::visit(Overloaded {
-                          [](Preparing const&) { return RowState::Starting; },
-                          [](Ending const&) { return RowState::Ending; },
-                          [](Done const&) { return RowState::Done; },
-                          // A blocked run whose report was lost waits for the user all the same.
-                          [&](Blocked const&) {
-                              return run.lastStatus ? ReportedRowStates[std::to_underlying(*run.lastStatus)]
-                                                    : RowState::Waiting;
-                          },
-                          [&](auto const&) {
-                              return run.lastStatus ? ReportedRowStates[std::to_underlying(*run.lastStatus)]
-                                                    : RowState::Starting;
-                          },
-                      },
-                      run.state);
+    return norca::visit(Overloaded {
+                            [](Preparing const&) { return RowState::Starting; },
+                            [](Ending const&) { return RowState::Ending; },
+                            [](Done const&) { return RowState::Done; },
+                            // A blocked run whose report was lost waits for the user all the same.
+                            [&](Blocked const&) {
+                                return run.lastStatus ? ReportedRowStates[std::to_underlying(*run.lastStatus)]
+                                                      : RowState::Waiting;
+                            },
+                            [&](auto const&) {
+                                return run.lastStatus ? ReportedRowStates[std::to_underlying(*run.lastStatus)]
+                                                      : RowState::Starting;
+                            },
+                        },
+                        run.state);
 }
 
 uint64_t waitingSinceOf(Run const& run) noexcept

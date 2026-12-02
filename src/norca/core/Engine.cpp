@@ -244,7 +244,7 @@ std::vector<Effect> Engine::step(Input const& input)
 {
     auto out = std::vector<Effect> {};
     auto const revision = _revision;
-    std::visit(
+    norca::visit(
         [&](auto const& arrived) {
             if constexpr (requires { arrived.monoMs; })
                 _monoMs = std::max(_monoMs, arrived.monoMs);
@@ -256,12 +256,12 @@ std::vector<Effect> Engine::step(Input const& input)
     {
         abandonOverdueCalls(reply != nullptr ? std::string_view { reply->tag } : std::string_view {}, out);
         auto const answeredRun =
-            std::visit(Overloaded {
-                           [](PaneOpenedFor const& opened) { return std::string_view { opened.run }; },
-                           [](PaneOpenFailedFor const& failed) { return std::string_view { failed.run }; },
-                           [](auto const&) { return std::string_view {}; },
-                       },
-                       input);
+            norca::visit(Overloaded {
+                             [](PaneOpenedFor const& opened) { return std::string_view { opened.run }; },
+                             [](PaneOpenFailedFor const& failed) { return std::string_view { failed.run }; },
+                             [](auto const&) { return std::string_view {}; },
+                         },
+                         input);
         abandonOverduePaneOpenings(answeredRun, out);
     }
     // What a tab's opening says about its run's set, noted before the run moves on.
@@ -269,7 +269,7 @@ std::vector<Effect> Engine::step(Input const& input)
         noteSetAnswer(opened->run, SetAnswer::Accepted);
     else if (auto const* const failed = std::get_if<PaneOpenFailedFor>(&input))
         noteSetAnswer(failed->run, setAnswerOf(*failed));
-    std::visit(
+    norca::visit(
         Overloaded {
             [&](Wake const& wake) { _wallMs = wake.wallMs; },
             [&](ProcessFinished const& finished) { onProcessFinished(finished, out); },
@@ -555,17 +555,17 @@ void Engine::reconcileWith(std::span<PaneFact const> panes,
     auto const decisions =
         reconcile(std::span<Run const>(_runs).first(_insideCount), _panes, requestedMonoMs, listing);
     for (auto const& decision: decisions)
-        std::visit(Overloaded {
-                       [&](Adopt const& adopt) {
-                           feed(adopt.run, PaneOpened { .pane = adopt.pane, .monoMs = _monoMs }, out);
-                       },
-                       [&](StatusChanged const& changed) {
-                           feed(changed.run, StatusReported { changed.status }, out);
-                       },
-                       [&](ClosePane const& close) { out.emplace_back(close); },
-                       [&](PaneWentAway const& away) { feed(away.run, PaneGone {}, out); },
-                   },
-                   decision);
+        norca::visit(Overloaded {
+                         [&](Adopt const& adopt) {
+                             feed(adopt.run, PaneOpened { .pane = adopt.pane, .monoMs = _monoMs }, out);
+                         },
+                         [&](StatusChanged const& changed) {
+                             feed(changed.run, StatusReported { changed.status }, out);
+                         },
+                         [&](ClosePane const& close) { out.emplace_back(close); },
+                         [&](PaneWentAway const& away) { feed(away.run, PaneGone {}, out); },
+                     },
+                     decision);
 }
 
 void Engine::awaitMessage(std::string_view runId, std::vector<Effect>& out)
@@ -612,7 +612,7 @@ void Engine::apply(std::string_view runId, std::vector<RunEffect> effects, std::
     auto forgotten = false;
     auto held = std::optional<std::string_view> {};
     for (auto& effect: effects)
-        std::visit(
+        norca::visit(
             Overloaded {
                 [&](Persist const&) {
                     out.emplace_back(StoreSet { .key = runKey(run->id), .value = toJson(*run) });

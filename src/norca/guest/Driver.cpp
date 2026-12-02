@@ -509,7 +509,7 @@ std::optional<std::string> Driver::openTab(uint32_t origin)
 
 void Driver::apply(std::string_view tab, view::UiAction const& action)
 {
-    std::visit(
+    norca::visit(
         Overloaded {
             [&](view::RevealAgentAction const& reveal) { revealAgent(tab, reveal.run); },
             [&](view::ShowBoardAction const& show) {
@@ -880,7 +880,7 @@ void Driver::carryOut(std::span<Effect const> effects)
 {
     for (auto const& effect: effects)
     {
-        std::visit(
+        norca::visit(
             Overloaded {
                 [&](RunCommand const& command) {
                     auto const started =

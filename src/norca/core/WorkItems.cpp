@@ -277,14 +277,14 @@ namespace
     ///         std::nullopt for an item that is no ticket.
     [[nodiscard]] std::optional<std::string> ticketIdentity(std::string_view repo, ItemRef const& item)
     {
-        return std::visit(Overloaded {
-                              [](JiraRef const& ref) { return std::optional { ref.key }; },
-                              [&](IssueRef const& ref) {
-                                  return std::optional { std::string(repo) + "/" + forgeKeyOf(ref.number) };
-                              },
-                              [](auto const&) { return std::optional<std::string> {}; },
-                          },
-                          item);
+        return norca::visit(Overloaded {
+                                [](JiraRef const& ref) { return std::optional { ref.key }; },
+                                [&](IssueRef const& ref) {
+                                    return std::optional { std::string(repo) + "/" + forgeKeyOf(ref.number) };
+                                },
+                                [](auto const&) { return std::optional<std::string> {}; },
+                            },
+                            item);
     }
 
     /// The tickets an MR row looks its linked ticket up in.
@@ -409,17 +409,18 @@ namespace
             .project = {},
             .number = 0,
         };
-        std::visit(Overloaded {
-                       [&](ChangeRequestRef const& ref) { key.number = ref.number; },
-                       [&](IssueRef const& ref) { key.number = ref.number; },
-                       [&](JiraRef const& ref) {
-                           key.project = projectOf(ref.key);
-                           key.number =
-                               numberOf(std::string_view(ref.key).substr(key.project.size() + 1)).value_or(0);
-                       },
-                       [&](TopicRef const& ref) { key.project = ref.slug; },
-                   },
-                   item.item);
+        norca::visit(
+            Overloaded {
+                [&](ChangeRequestRef const& ref) { key.number = ref.number; },
+                [&](IssueRef const& ref) { key.number = ref.number; },
+                [&](JiraRef const& ref) {
+                    key.project = projectOf(ref.key);
+                    key.number =
+                        numberOf(std::string_view(ref.key).substr(key.project.size() + 1)).value_or(0);
+                },
+                [&](TopicRef const& ref) { key.project = ref.slug; },
+            },
+            item.item);
         return key;
     }
 
@@ -435,13 +436,13 @@ std::string_view workerIdOf(Run const& run) noexcept
 std::string workItemKey(WorkItem const& item)
 {
     auto const own =
-        std::visit(Overloaded {
-                       [](ChangeRequestRef const& ref) { return "!" + std::to_string(ref.number); },
-                       [](IssueRef const& ref) { return forgeKeyOf(ref.number); },
-                       [](JiraRef const& ref) { return ref.key; },
-                       [](TopicRef const& ref) { return ref.slug; },
-                   },
-                   item.item);
+        norca::visit(Overloaded {
+                         [](ChangeRequestRef const& ref) { return "!" + std::to_string(ref.number); },
+                         [](IssueRef const& ref) { return forgeKeyOf(ref.number); },
+                         [](JiraRef const& ref) { return ref.key; },
+                         [](TopicRef const& ref) { return ref.slug; },
+                     },
+                     item.item);
     return item.repo + "/" + own;
 }
 
@@ -498,16 +499,16 @@ std::vector<uint64_t> namedForgeIssues(ChangeRequest const& mr)
 
 Progress progressOf(Issue const& issue, std::optional<std::span<std::string const>> inProgressKeys) noexcept
 {
-    auto const inProgress = std::visit(Overloaded {
-                                           [](IssueRef const&) { return true; },
-                                           [&](JiraRef const& ref) {
-                                               return inProgressKeys
-                                                          ? std::ranges::contains(*inProgressKeys, ref.key)
-                                                          : issue.category == StatusCategory::InProgress;
-                                           },
-                                           [](auto const&) { return false; },
-                                       },
-                                       issue.item);
+    auto const inProgress = norca::visit(Overloaded {
+                                             [](IssueRef const&) { return true; },
+                                             [&](JiraRef const& ref) {
+                                                 return inProgressKeys
+                                                            ? std::ranges::contains(*inProgressKeys, ref.key)
+                                                            : issue.category == StatusCategory::InProgress;
+                                             },
+                                             [](auto const&) { return false; },
+                                         },
+                                         issue.item);
     return inProgress ? Progress::InProgress : Progress::NotStarted;
 }
 

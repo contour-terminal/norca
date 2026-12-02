@@ -892,7 +892,7 @@ namespace
         if (!value)
             return fallback;
         // A number carries no unit: only 0 means the same in every unit.
-        auto const duration = std::visit(
+        auto const duration = norca::visit(
             [](auto const& alternative) -> std::optional<std::chrono::milliseconds> {
                 if constexpr (std::is_same_v<std::decay_t<decltype(alternative)>, uint64_t>)
                     return alternative == 0 ? std::optional { std::chrono::milliseconds { 0 } }
@@ -1345,11 +1345,11 @@ namespace
     /// @return @p key as text: a bare number as its digits.
     [[nodiscard]] std::string keyText(JsonKey const& key)
     {
-        return std::visit(Overloaded {
-                              [](uint64_t number) { return std::to_string(number); },
-                              [](std::string const& text) { return text; },
-                          },
-                          key);
+        return norca::visit(Overloaded {
+                                [](uint64_t number) { return std::to_string(number); },
+                                [](std::string const& text) { return text; },
+                            },
+                            key);
     }
 
     [[nodiscard]] Checked<std::vector<QuickReply>> quickRepliesOf(

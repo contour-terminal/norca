@@ -49,13 +49,13 @@ namespace
 
     [[nodiscard]] std::string itemText(ItemRef const& item)
     {
-        return std::visit(Overloaded {
-                              [](ChangeRequestRef const& ref) { return std::format("pr#{}", ref.number); },
-                              [](IssueRef const& ref) { return std::format("issue#{}", ref.number); },
-                              [](JiraRef const& ref) { return std::format("jira:{}", ref.key); },
-                              [](TopicRef const& ref) { return std::format("topic:{}", ref.slug); },
-                          },
-                          item);
+        return norca::visit(Overloaded {
+                                [](ChangeRequestRef const& ref) { return std::format("pr#{}", ref.number); },
+                                [](IssueRef const& ref) { return std::format("issue#{}", ref.number); },
+                                [](JiraRef const& ref) { return std::format("jira:{}", ref.key); },
+                                [](TopicRef const& ref) { return std::format("topic:{}", ref.slug); },
+                            },
+                            item);
     }
 
     [[nodiscard]] std::string written(record::detail::JsonRecord const& record)

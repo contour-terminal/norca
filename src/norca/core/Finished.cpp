@@ -110,24 +110,24 @@ namespace
     /// Where @p run stands, its failure spelled as @p wording says.
     [[nodiscard]] std::string stateText(Run const& run, FailureWording wording)
     {
-        return std::visit(Overloaded {
-                              [](Preparing const& state) {
-                                  return std::format("preparing: {}", nameOf(PrepareStepNames, state.step));
-                              },
-                              [](Running const&) { return std::string { "running" }; },
-                              [](Blocked const&) { return std::string { "blocked" }; },
-                              [](Done const&) { return std::string { "done" }; },
-                              [&run, wording](Ending const& state) {
-                                  if (state.resumedFrom)
-                                      return describeFinished(
-                                          run, *state.resumedFrom, ", checking again"sv, wording);
-                                  return std::format("ending: {}", nameOf(EndStepNames, state.step));
-                              },
-                              [&run, wording](Finished const& state) {
-                                  return describeFinished(run, state, ""sv, wording);
-                              },
-                          },
-                          run.state);
+        return norca::visit(Overloaded {
+                                [](Preparing const& state) {
+                                    return std::format("preparing: {}", nameOf(PrepareStepNames, state.step));
+                                },
+                                [](Running const&) { return std::string { "running" }; },
+                                [](Blocked const&) { return std::string { "blocked" }; },
+                                [](Done const&) { return std::string { "done" }; },
+                                [&run, wording](Ending const& state) {
+                                    if (state.resumedFrom)
+                                        return describeFinished(
+                                            run, *state.resumedFrom, ", checking again"sv, wording);
+                                    return std::format("ending: {}", nameOf(EndStepNames, state.step));
+                                },
+                                [&run, wording](Finished const& state) {
+                                    return describeFinished(run, state, ""sv, wording);
+                                },
+                            },
+                            run.state);
     }
 
     [[nodiscard]] std::string shortTextOf(Counts const& counts)

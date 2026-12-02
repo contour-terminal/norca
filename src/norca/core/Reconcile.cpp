@@ -28,18 +28,18 @@ namespace
 
     [[nodiscard]] Watch watchFor(Run const& run) noexcept
     {
-        return std::visit(Overloaded {
-                              [](Preparing const& preparing) {
-                                  return preparing.step == PrepareStep::OpenPane ? Watch::Opening
-                                                                                 : Watch::Nothing;
-                              },
-                              [](Ending const& ending) {
-                                  return ending.step == EndStep::ClosePane ? Watch::Closing : Watch::Nothing;
-                              },
-                              [](Finished const&) { return Watch::Nothing; },
-                              [](auto const&) { return Watch::Agent; }, // Running, Blocked, Done
-                          },
-                          run.state);
+        return norca::visit(
+            Overloaded {
+                [](Preparing const& preparing) {
+                    return preparing.step == PrepareStep::OpenPane ? Watch::Opening : Watch::Nothing;
+                },
+                [](Ending const& ending) {
+                    return ending.step == EndStep::ClosePane ? Watch::Closing : Watch::Nothing;
+                },
+                [](Finished const&) { return Watch::Nothing; },
+                [](auto const&) { return Watch::Agent; }, // Running, Blocked, Done
+            },
+            run.state);
     }
 
     /// Reports a status the run has not taken in; a pane that reports nothing changes nothing. An agent that

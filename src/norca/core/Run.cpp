@@ -961,7 +961,7 @@ std::vector<RunEffect> advance(Run& run, RunInput const& input, StepContext cons
         // Every other input leaves the run as it is.
         [](auto const&, auto const&) -> Effects { return {}; },
     };
-    auto effects = std::visit(visitor, run.state, input);
+    auto effects = norca::visit(visitor, run.state, input);
     if (!effects.empty())
     {
         run.changedMonoMs = context.monoMs;
@@ -1376,26 +1376,26 @@ std::string toJson(Run const& run)
     json.forge = forgeName(run.forge);
     json.remote = run.remote;
     json.base = run.base;
-    std::visit(Overloaded {
-                   [&](ChangeRequestRef const& ref) {
-                       json.itemKind = ChangeRequestKind;
-                       json.itemNumber = ref.number;
-                   },
-                   [&](IssueRef const& ref) {
-                       json.itemKind = IssueKind;
-                       json.itemNumber = ref.number;
-                   },
-                   [&](JiraRef const& ref) {
-                       json.itemKind = JiraKind;
-                       json.itemKey = ref.key;
-                   },
-                   [&](TopicRef const& ref) {
-                       json.itemKind = TopicKind;
-                       json.itemKey = ref.slug;
-                       json.topic = run.topic;
-                   },
-               },
-               run.item);
+    norca::visit(Overloaded {
+                     [&](ChangeRequestRef const& ref) {
+                         json.itemKind = ChangeRequestKind;
+                         json.itemNumber = ref.number;
+                     },
+                     [&](IssueRef const& ref) {
+                         json.itemKind = IssueKind;
+                         json.itemNumber = ref.number;
+                     },
+                     [&](JiraRef const& ref) {
+                         json.itemKind = JiraKind;
+                         json.itemKey = ref.key;
+                     },
+                     [&](TopicRef const& ref) {
+                         json.itemKind = TopicKind;
+                         json.itemKey = ref.slug;
+                         json.topic = run.topic;
+                     },
+                 },
+                 run.item);
     json.url = run.url;
     json.task = run.task;
     json.model = run.model;
@@ -1418,19 +1418,19 @@ std::string toJson(Run const& run)
     json.pane = run.pane;
     json.nearTab = run.nearTab;
     json.state = StateNames[run.state.index()];
-    std::visit(Overloaded {
-                   [&](Preparing const& preparing) { json.step = spell(PrepareStepNames, preparing.step); },
-                   [&](Ending const& ending) {
-                       json.step = endStep(ending.step).name;
-                       json.cause = spell(EndedNames, ending.cause);
-                       json.removal = spell(RemovalNames, ending.removal);
-                       if (ending.resumedFrom)
-                           json.finished = jsonOf(*ending.resumedFrom);
-                   },
-                   [&](Finished const& finished) { json.finished = jsonOf(finished); },
-                   [](AgentState auto const&) {},
-               },
-               run.state);
+    norca::visit(Overloaded {
+                     [&](Preparing const& preparing) { json.step = spell(PrepareStepNames, preparing.step); },
+                     [&](Ending const& ending) {
+                         json.step = endStep(ending.step).name;
+                         json.cause = spell(EndedNames, ending.cause);
+                         json.removal = spell(RemovalNames, ending.removal);
+                         if (ending.resumedFrom)
+                             json.finished = jsonOf(*ending.resumedFrom);
+                     },
+                     [&](Finished const& finished) { json.finished = jsonOf(finished); },
+                     [](AgentState auto const&) {},
+                 },
+                 run.state);
     if (run.lastStatus)
         json.lastStatus = spell(AgentStatusNames, *run.lastStatus);
     if (run.failure)

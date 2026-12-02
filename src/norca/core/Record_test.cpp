@@ -32,7 +32,7 @@ namespace
         .task = "fix_ci",
         .model = "sonnet",
         .prompt = "/contour-workflows:fix-ci https://github.com/contour-terminal/contour/pull/2379",
-        .session = "123e4567-e89b-12d3-a456-426614174000",
+        .session = "00000000-0000-4000-8000-000000000001",
         .branch = "agent/pr-2379-20261113-150912",
         .worktree = "/home/u/worktrees/contour/pr-2379-20261113-150912",
         .pane = std::nullopt,
