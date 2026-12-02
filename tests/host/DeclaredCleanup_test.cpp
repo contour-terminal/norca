@@ -285,7 +285,7 @@ class DeclaredCleanup
         {
             auto page = _processes->take(handle, stream, bytes.size());
             REQUIRE(page.has_value());
-            bytes += page->bytes;
+            bytes.append(page->bytes.begin(), page->bytes.end());
             if (page->remaining == 0)
                 return bytes;
         }

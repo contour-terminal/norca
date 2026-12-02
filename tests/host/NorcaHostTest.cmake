@@ -14,6 +14,7 @@ include(${_norca_host_dir}/../../cmake/PedanticCompiler.cmake)
 
 add_executable(norca_host_test
     ${_norca_host_dir}/test_main.cpp
+    ${_norca_host_dir}/ConsentGolden_test.cpp
     ${_norca_host_dir}/DaemonGuest_test.cpp
     ${_norca_host_dir}/Dashboard_test.cpp
     ${_norca_host_dir}/DeclaredCleanup_test.cpp
@@ -29,10 +30,12 @@ add_executable(norca_host_test
 if(NOT WIN32)
     target_sources(norca_host_test PRIVATE ${_norca_host_dir}/AgentRun_test.cpp)
 endif()
+# The tests name the backend they run on, as Contour's own do (vtextension_wamr, in this process): a test starts no
+# extension host process, which the default backend of an out-of-process build would need.
 # The tests include <host/...> for the helpers beside them; vthost and vtextension put Contour's src/ on the path.
 target_include_directories(norca_host_test PRIVATE ${_norca_host_dir}/..)
 target_link_libraries(norca_host_test PRIVATE
-    vthost vtextension_runtime core::net_tls glaze::glaze core::testing Catch2::Catch2 contour_test_trace)
+    vthost vtextension_wamr core::net_tls glaze::glaze core::testing Catch2::Catch2 contour_test_trace)
 target_compile_definitions(norca_host_test PRIVATE
     NORCA_TEST_WASM="${NORCA_WASM_MODULE}"
     NORCA_TEST_TESTDATA="${NORCA_TESTDATA_DIR}"

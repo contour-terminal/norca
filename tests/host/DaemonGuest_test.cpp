@@ -30,11 +30,13 @@ TEST_CASE("DaemonGuest: norca is a well-formed daemon module", "[daemon][guest][
     auto const module = norcaModule();
     CHECK(vtextension::testing::daemonGuestModuleProblems(module).empty());
 
-    auto const backend = wasm::makeDefaultBackend();
+    auto const backend = wasm::makeDefaultBackend(wasm::BackendConfig {});
     auto const limits = daemonWorldLimits();
     auto const engine = Engine::create(*backend, World::Daemon, limits);
     REQUIRE(engine.has_value());
-    auto const compiled = CompiledExtension::load(**engine, module);
+    auto const guard = backend->enterThread();
+    REQUIRE(guard.has_value());
+    auto const compiled = CompiledExtension::load(**engine, wasm::ModuleIdentity {}, module, nullptr);
     REQUIRE(compiled.has_value());
     REQUIRE((*compiled)->manifest().has_value());
     CHECK((*compiled)->manifest()->name == "norca");

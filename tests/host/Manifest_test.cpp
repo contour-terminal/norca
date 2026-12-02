@@ -66,10 +66,15 @@ namespace
 
 TEST_CASE("Bundled: every module declares what it is", "[daemon][guest][manifest]")
 {
-    auto const backend = vtextension::wasm::makeDefaultBackend();
+    auto const backend = vtextension::wasm::makeDefaultBackend(vtextension::wasm::BackendConfig {});
     auto engine = Engine::create(*backend, World::Daemon, daemonWorldLimits());
     REQUIRE(engine.has_value());
-    auto compiled = CompiledExtension::load(**engine, vtextension::testing::readModuleFile(NORCA_TEST_WASM));
+    auto const guard = backend->enterThread();
+    REQUIRE(guard.has_value());
+    auto compiled = CompiledExtension::load(**engine,
+                                            vtextension::wasm::ModuleIdentity {},
+                                            vtextension::testing::readModuleFile(NORCA_TEST_WASM),
+                                            nullptr);
     REQUIRE(compiled.has_value());
     auto const& manifest = (*compiled)->manifest();
     REQUIRE(manifest.has_value());
@@ -85,16 +90,21 @@ TEST_CASE("Bundled: norca loads with the linked runtime", "[daemon][guest][manif
 {
     // The guest is built with bulk-memory, sign-extension and saturating conversion; a runtime without them
     // refuses it here, at load, which is why a build with the guest links the bundled WAMR.
-    auto const backend = vtextension::wasm::makeDefaultBackend();
+    auto const backend = vtextension::wasm::makeDefaultBackend(vtextension::wasm::BackendConfig {});
     auto const limits = daemonWorldLimits();
     auto const engine = Engine::create(*backend, World::Daemon, limits);
     REQUIRE(engine.has_value());
-    auto const compiled =
-        CompiledExtension::load(**engine, vtextension::testing::readModuleFile(NORCA_TEST_WASM));
+    auto const guard = backend->enterThread();
+    REQUIRE(guard.has_value());
+    auto const compiled = CompiledExtension::load(**engine,
+                                                  vtextension::wasm::ModuleIdentity {},
+                                                  vtextension::testing::readModuleFile(NORCA_TEST_WASM),
+                                                  nullptr);
     REQUIRE(compiled.has_value());
     REQUIRE((*compiled)->manifest().has_value());
     CHECK((*compiled)->manifest()->placement == ManifestPlacement::Daemon);
 
     auto services = vtextension::testing::FakeDaemonHostServices {};
-    CHECK(DaemonInstance::create(*compiled, services, **engine, limits).has_value());
+    auto const made = DaemonInstance::create(*compiled, services, **engine, limits);
+    CHECK(made.has_value());
 }

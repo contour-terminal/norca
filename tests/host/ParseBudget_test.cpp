@@ -110,12 +110,12 @@ TEST_CASE("ParseBudget: norca parses its largest gh reply", "[.measure]")
 
     // The engine the extension host creates, with the host's limits: memory and stack caps included.
     auto const limits = ExtensionLimits {};
-    auto const backend = vtextension::wasm::makeDefaultBackend();
+    auto const backend = vtextension::wasm::makeDefaultBackend(vtextension::wasm::BackendConfig {});
     auto engine = vtextension::Engine::create(*backend, vtextension::World::StatusLine, limits);
     REQUIRE(engine.has_value());
     auto const guard = backend->enterThread();
     REQUIRE(guard.has_value());
-    auto const module = (*engine)->runtime().load(toBytes(moduleBytes));
+    auto const module = (*engine)->runtime().load(vtextension::wasm::ModuleIdentity {}, toBytes(moduleBytes));
     REQUIRE(module.has_value());
     auto host = NoHost {};
     auto const instance = (*module)->instantiate(host);

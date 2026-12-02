@@ -414,7 +414,8 @@ struct NorcaWorld
                                       .localTime = localTime },
                 std::move(events),
                 std::move(post),
-                DaemonWorldWiring { .tabs = wiring.tabs, .actions = wiring.actions, .panes = *panes });
+                DaemonWorldWiring {
+                    .tabs = wiring.tabs, .actions = wiring.actions, .panes = *panes, .input = wiring.input });
             current = made;
             return std::shared_ptr<IDaemonWorldHosting> { std::move(made) };
         };
@@ -530,7 +531,7 @@ struct NorcaWorld
         if (!hosting)
             return false;
         auto const status = hosting->status(NorcaName);
-        return status && status->state == DaemonExtensionState::Running;
+        return status && status->state == vtcontrol::ExtensionState::Running;
     }
 
     /// @return Whether every command one poll runs was started, and none waits for its answer.
@@ -580,23 +581,8 @@ struct NorcaWorld
             std::move(pair.second),
             kind == ClientKind::Window ? windowHandshake(intent) : client::NativeClient::HandshakeOptions {},
             vtbackend::CommandBlockStoreLimits {},
-            client::NativeClient::UpdateHandler {},
-            client::NativeClient::ImageHandler {},
-            client::NativeClient::SessionEventHandler {},
-            client::NativeClient::LayoutHandler {},
-            client::NativeClient::PermissionHandler {},
-            client::LivenessPolicy {},
-            client::NativeClient::TabMergeRefusedHandler {},
-            client::NativeClient::MoveNodeRefusedHandler {},
-            client::NativeClient::LayoutBatchEndHandler {},
-            client::NativeClient::PanesReprojectedHandler {},
-            client::NativeClient::SwitchRequestHandler {},
-            client::NativeClient::PaneSummaryHandler {},
-            client::NativeClient::RaiseRoleHandler {},
-            client::NativeClient::WorkspaceMetaHandler {},
-            client::NativeClient::SnapshotProgressHandler {},
-            std::move(onConsent),
-            std::move(onExtensionEvent));
+            client::NativeClient::Handlers { .onDaemonConsent = std::move(onConsent),
+                                             .onExtensionEvent = std::move(onExtensionEvent) });
         return connection;
     }
 
@@ -624,7 +610,8 @@ struct NorcaWorld
     /// The store's directory.
     static constexpr auto NorcaStore = std::string_view { "/state/extensions/default/norca/store" };
 
-    std::unique_ptr<vtextension::wasm::IWasmBackend> backend = vtextension::wasm::makeDefaultBackend();
+    std::unique_ptr<vtextension::wasm::IWasmBackend> backend =
+        vtextension::wasm::makeDefaultBackend(vtextension::wasm::BackendConfig {});
     vtextension::testing::FixtureProcessRunner processRunner;
     std::optional<core::testing::ScopedTempDir> ownHome; ///< The world's own home, unless git runs for real.
     std::string home;                                    ///< Norca's `~`, symlinks resolved.

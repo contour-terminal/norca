@@ -19,7 +19,7 @@ TEST_CASE("DaemonGuest: [.measure] the callback that receives the largest reply"
     auto const directory = std::filesystem::path(NORCA_TEST_MEASURE_STORE_DIR);
     std::filesystem::remove_all(directory);
     auto const fileSystem = core::platform::NativeFileSystem {};
-    auto const locker = NativeFileLocker {};
+    auto const locker = vtpty::NativeFileLocker {};
     auto disk = FileExtensionStore::open(fileSystem, locker, directory, StoreLimits {});
     REQUIRE(disk.has_value());
     auto const withDisk = measureLargestCallback(*disk, seed, nullptr);

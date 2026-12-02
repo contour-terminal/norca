@@ -47,7 +47,6 @@
 #include <vtextension/Engine.hpp>
 #include <vtextension/ExtensionStore.hpp>
 #include <vtextension/FileExtensionStore.hpp>
-#include <vtextension/FileLocker.hpp>
 #include <vtextension/IDaemonHostServices.hpp>
 #include <vtextension/PaneService.hpp>
 #include <vtextension/World.hpp>
@@ -64,6 +63,7 @@
 #include <vtextension/testing/TestModules.hpp>
 #include <vtextension/wasm/DefaultBackend.hpp>
 #include <vtextension/wasm/WasmRuntime.hpp>
+#include <vtpty/FileLocker.hpp>
 
 namespace norca::hosttest
 {
@@ -159,9 +159,13 @@ class GuestRig
     /// Makes a runner on an engine of its own and runs its load.
     void startRunner()
     {
-        auto engine = Engine::create(*_backend, World::Daemon, daemonWorldLimits());
+        auto engine = Engine::create(*backend, World::Daemon, daemonWorldLimits());
         REQUIRE(engine.has_value());
-        auto compiled = CompiledExtension::load(**engine, norcaModule());
+        threadGuard.reset();
+        auto entered = backend->enterThread();
+        REQUIRE(entered.has_value());
+        threadGuard = std::move(*entered);
+        auto compiled = CompiledExtension::load(**engine, wasm::ModuleIdentity {}, norcaModule(), nullptr);
         REQUIRE(compiled.has_value());
         if (!_processes)
             makeProcesses(**compiled);
@@ -233,7 +237,11 @@ class GuestRig
     UnservedTabs tabs;         ///< This guest serves no tab here: its tab imports answer not-supported-yet.
     FakeFileReadService files; ///< It reads no file here: `file-read` answers not-supported-yet.
     UnservedPanes panes;       ///< It opens no pane here: the pane imports answer not-supported-yet.
-    ManualScheduler scheduler;
+    std::unique_ptr<wasm::IWasmBackend> backend = wasm::makeDefaultBackend(wasm::BackendConfig {});
+    /// This thread, prepared for the backend once an engine has brought its runtime up: the runner creates
+    /// its instance on the thread that makes it.
+    std::unique_ptr<wasm::IThreadGuard> threadGuard;
+    ManualScheduler scheduler { *backend };
     core::platform::ManualWallClock wallClock { std::chrono::system_clock::time_point {
         std::chrono::hours { 500'000 } } };
     vtbackend::LocalTimeConverter localTime { &vtbackend::systemLocalTime };
@@ -259,7 +267,6 @@ class GuestRig
         _processes = std::move(*processes);
     }
 
-    std::unique_ptr<wasm::IWasmBackend> _backend = wasm::makeDefaultBackend();
     std::optional<FileExtensionStore> _store;
     std::unique_ptr<DeclaredProcesses> _processes;
     std::unique_ptr<DaemonExtensionRunner> _runner; ///< Last: destroyed before what it reaches.
@@ -644,6 +651,8 @@ class MemoryStore final: public IExtensionStore
         return keys;
     }
 
+    [[nodiscard]] std::expected<bool, StoreError> isEmpty() const override { return _values.empty(); }
+
   private:
     std::map<std::string, std::string, std::less<>> _values;
 };
@@ -794,11 +803,13 @@ constexpr auto MeasuredRounds = 20;
 {
     auto unserved = UnservedTabs {};
     auto& tabs = servedTab != nullptr ? static_cast<IServedTabService&>(*servedTab) : unserved;
-    auto const backend = wasm::makeDefaultBackend();
+    auto const backend = wasm::makeDefaultBackend(wasm::BackendConfig {});
     auto const limits = measuredLimits();
     auto const engine = Engine::create(*backend, World::Daemon, limits);
     REQUIRE(engine.has_value());
-    auto const compiled = CompiledExtension::load(**engine, norcaModule());
+    auto const guard = backend->enterThread();
+    REQUIRE(guard.has_value());
+    auto const compiled = CompiledExtension::load(**engine, wasm::ModuleIdentity {}, norcaModule(), nullptr);
     REQUIRE(compiled.has_value());
     auto const pullRequests = readTestdata("github/prs-100.json");
     auto const info = DaemonHostInfo { .roots = norcaRoots(), .home = "/home/u", .utcOffsetMinutes = 0 };
@@ -859,9 +870,11 @@ class RepaintRig
                         ExtensionLimits limits = measuredLimits(),
                         MeasuredReads reads = {}):
         _limits { limits },
-        _backend { wasm::makeDefaultBackend() },
+        _backend { wasm::makeDefaultBackend(wasm::BackendConfig {}) },
         _engine { required(Engine::create(*_backend, World::Daemon, _limits)) },
-        _compiled { required(CompiledExtension::load(*_engine, norcaModule())) },
+        _threadGuard { required(_backend->enterThread()) },
+        _compiled { required(
+            CompiledExtension::load(*_engine, wasm::ModuleIdentity {}, norcaModule(), nullptr)) },
         _services { readTestdata(pullRequestsFixture), seed.runs, _store, tab, std::move(reads) },
         _instance { required(DaemonInstance::create(_compiled, _services, *_engine, _limits)) }
     {
@@ -935,6 +948,7 @@ class RepaintRig
     MemoryStore _store;
     std::unique_ptr<wasm::IWasmBackend> _backend;
     std::shared_ptr<Engine> _engine;
+    std::unique_ptr<wasm::IThreadGuard> _threadGuard; ///< This thread, prepared for the backend.
     std::shared_ptr<CompiledExtension> _compiled;
     MeasuredServices _services;
     std::unique_ptr<DaemonInstance> _instance;
