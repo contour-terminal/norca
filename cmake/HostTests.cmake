@@ -9,6 +9,7 @@
 #
 # Included last by the top-level CMakeLists.txt, after the guest's targets.
 
+set(NORCA_CONTOUR_CMAKE_ARGS "" CACHE STRING "Further arguments for Contour's configure, as a list: CI builds Contour's third parties from source when the system's were built against another standard library")
 option(NORCA_HOST_TESTS_ALLOW_UNPINNED "Let the host tests run against a Contour checkout that is not the commit contour/SOURCE names (local work only)" OFF)
 
 if(NOT NORCA_GUEST)
@@ -60,6 +61,7 @@ set(_norca_host_args
     -DCMAKE_EXE_LINKER_FLAGS=${CMAKE_EXE_LINKER_FLAGS}
     -DCMAKE_SHARED_LINKER_FLAGS=${CMAKE_SHARED_LINKER_FLAGS}
     -DCMAKE_MODULE_LINKER_FLAGS=${CMAKE_MODULE_LINKER_FLAGS})
+list(APPEND _norca_host_args ${NORCA_CONTOUR_CMAKE_ARGS})
 if(CMAKE_OSX_SYSROOT)
     list(APPEND _norca_host_args -DCMAKE_OSX_SYSROOT=${CMAKE_OSX_SYSROOT})
 endif()

@@ -82,6 +82,7 @@ jobs:
           -DCMAKE_CXX_FLAGS=-stdlib=libc++ -DCMAKE_EXE_LINKER_FLAGS=-stdlib=libc++
           -DWASI_SDK_PREFIX="${{ steps.wasi_sdk.outputs.prefix }}"
           -DNORCA_TESTING=OFF -DNORCA_HOST_TESTS=ON -DNORCA_CONTOUR_SOURCE_DIR="$PWD"
+          "-DNORCA_CONTOUR_CMAKE_ARGS=-DCMAKE_DISABLE_FIND_PACKAGE_Catch2=ON;-DCMAKE_DISABLE_FIND_PACKAGE_yaml-cpp=ON"
       - name: "Build"
         run: cmake --build build
       - name: "Test"
