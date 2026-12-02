@@ -3,10 +3,19 @@ name: Host tests
 # norca's own behaviour through a real Contour host (tests/host): Contour is built at the commit contour/SOURCE
 # names, in a build of its own (cmake/HostTests.cmake), and norca.wasm is loaded by its daemon world.
 #
-# workflow_dispatch only, for now: contour/SOURCE names a commit of the Contour branch that is not pushed, and a
-# job cannot fetch a commit that is not on the remote. Push and pull_request triggers (Linux on every push,
-# Windows on pull requests and tags) get enabled when contour/SOURCE names a pushed commit.
+# Linux runs on pushes to master and on pull requests; Windows on pull requests, tags and by hand (it is the slow job).
+# Contour is checked out by the full SHA contour/SOURCE holds: the commit is on a Contour branch, GitHub serves a
+# commit reachable from a branch by its SHA, so actions/checkout's shallow fetch of that one commit works. An
+# abbreviation cannot be fetched, which is why the pin file must hold all 40 digits.
 on:
+  push:
+    branches:
+      - master
+    tags:
+      - "*"
+  pull_request:
+    branches:
+      - master
   workflow_dispatch:
 
 concurrency:
@@ -74,6 +83,7 @@ jobs:
 
   windows:
     name: "Windows (MSVC)"
+    if: github.event_name != 'push' || startsWith(github.ref, 'refs/tags/')
     runs-on: windows-2025
     steps:
       - uses: actions/checkout@v4
